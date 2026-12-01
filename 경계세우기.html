@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나와 타인의 건강한 관계 맺기 (중3 수업용 웹앱)</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Jua -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        .font-title {
+            font-family: 'Jua', sans-serif;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .radio-btn:checked + label {
+            background-color: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+            font-weight: 700;
+            transform: scale(1.03);
+        }
+        .check-card:checked + label {
+            background-color: #eef2ff;
+            border-color: #6366f1;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+        }
+        .check-card:checked + label .check-icon {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+            color: white;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-20">
+
+    <!-- 상단 헤더 & 네비게이션 -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div>
+                    <span class="inline-block bg-white/20 text-xs font-bold px-2.5 py-1 rounded-full mb-1">중3 사회·정서 역량 강화 1차시 프로젝트</span>
+                    <h1 class="font-title text-2xl md:text-3xl tracking-wide">🤝 나도 소중하고, 너도 소중한 관계 맺기</h1>
+                </div>
+                <div class="flex items-center gap-2 text-sm bg-black/20 px-3 py-1.5 rounded-xl self-start md:self-auto">
+                    <span>👤 학번/이름:</span>
+                    <input type="text" id="studentInfo" placeholder="예: 30215 김민수" class="bg-white/90 text-slate-900 px-2.5 py-1 rounded-lg text-sm font-medium w-36 focus:outline-none focus:ring-2 focus:ring-yellow-300">
+                </div>
+            </div>
+
+            <!-- 4단계 수업 흐름 탭 버튼 -->
+            <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+                <button onclick="switchTab('step1')" id="btn-step1" class="tab-btn active bg-white text-indigo-700 font-bold py-2.5 px-3 rounded-xl shadow text-sm transition flex items-center justify-center gap-1.5">
+                    <span>1️⃣</span> 거리게임 & 연애밸런스
+                </button>
+                <button onclick="switchTab('step2')" id="btn-step2" class="tab-btn bg-white/15 hover:bg-white/25 text-white font-medium py-2.5 px-3 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                    <span>2️⃣</span> 자아존중감 검사
+                </button>
+                <button onclick="switchTab('step3')" id="btn-step3" class="tab-btn bg-white/15 hover:bg-white/25 text-white font-medium py-2.5 px-3 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                    <span>3️⃣</span> 경계진단 & 거절연습
+                </button>
+                <button onclick="switchTab('step4')" id="btn-step4" class="tab-btn bg-white/15 hover:bg-white/25 text-white font-medium py-2.5 px-3 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                    <span>4️⃣</span> 서·논술형 실전 미션
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- 알림 메시지 박스 -->
+        <div id="toastBox" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2.5 font-medium">
+            <span id="toastIcon">✅</span>
+            <span id="toastMsg">메시지 내용</span>
+        </div>
+
+        <!-- =====================================================================
+             [STEP 1] 메타버스 아케이드 게임 + 연인 사이 경계 밸런스 게임
+        ====================================================================== -->
+        <section id="step1" class="tab-content active space-y-6">
+            <!-- 교사용 45분 수업 지도안 아코디언 -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+                <button onclick="toggleTeacherGuide()" class="w-full flex items-center justify-between text-left font-bold text-amber-900">
+                    <span class="flex items-center gap-2">👩‍🏫 선생님용 45분 1차시 수업 설계 가이드 (클릭하여 펼치기/접기)</span>
+                    <span id="guideArrow" class="text-sm bg-amber-200 px-2.5 py-1 rounded-lg">펼치기 ▼</span>
+                </button>
+                <div id="teacherGuide" class="hidden mt-4 pt-4 border-t border-amber-200 text-sm text-amber-950 space-y-3">
+                    <div class="grid md:grid-cols-4 gap-3">
+                        <div class="bg-white p-3 rounded-xl border border-amber-100">
+                            <span class="font-bold text-indigo-600 block mb-1">도입 게임 (8분)</span>
+                            <p><b>고슴도치 메타버스 게임</b>으로 가시 충돌(집착)과 동결(단절)을 피해 황금 거리 유지 체험</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-amber-100">
+                            <span class="font-bold text-indigo-600 block mb-1">경계 밸런스 (8분)</span>
+                            <p><b>연인·썸 사이 허용 한계 밸런스 게임</b>(포기 선택지 포함)으로 나의 사적 경계선 탐색</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-amber-100">
+                            <span class="font-bold text-indigo-600 block mb-1">검사 & 거절 (14분)</span>
+                            <p>자아 존중감 검사 & 관계 경계 유형 진단 후 <b>거절의 3원칙</b> 실전 연습</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-amber-100">
+                            <span class="font-bold text-indigo-600 block mb-1">서·논술형 (15분)</span>
+                            <p>거절하기·나-전달법·성찰 논술 작성 후 패들렛/클래스룸에 결과 복사 제출</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [아케이드 게임] 메타버스 스타일: 고슴도치 황금 거리 서바이벌 -->
+            <div class="bg-slate-900 text-white rounded-3xl p-5 md:p-7 shadow-xl border border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-1 rounded-full">🕹️ 미니 메타버스 아케이드</span>
+                        <h2 class="font-title text-2xl md:text-3xl text-white mt-1.5">🦔 고슴도치 캠퍼스: 폭탄을 피해 황금 거리를 사수하라!</h2>
+                    </div>
+                    <button onclick="startHedgehogGame()" id="startGameBtn" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition text-sm self-start md:self-auto">
+                        ▶ 게임 시작 / 다시하기
+                    </button>
+                </div>
+
+                <!-- 게임 규칙 안내 바 -->
+                <div class="grid grid-cols-3 gap-2 mb-4 text-xs bg-slate-800/90 p-3 rounded-2xl border border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">💥</span>
+                        <div><b class="text-rose-400">너무 가까움 (빨간 원)</b><br><span class="text-slate-400">가시 폭탄 터짐! HP 감소</span></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🧡</span>
+                        <div><b class="text-emerald-400">황금 거리 (초록 링)</b><br><span class="text-slate-400">우정 온기 점수 상승!</span></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🥶</span>
+                        <div><b class="text-sky-400">너무 멀어짐 (혼자 구석)</b><br><span class="text-slate-400">외로움 빙결! HP 감소</span></div>
+                    </div>
+                </div>
+
+                <!-- HUD 상태창 -->
+                <div class="grid grid-cols-3 gap-3 mb-3 text-center">
+                    <div class="bg-slate-800 py-2 px-3 rounded-xl border border-slate-700">
+                        <span class="text-[11px] text-slate-400 block">남은 시간</span>
+                        <span id="gameTimer" class="font-title text-xl text-yellow-400">30.0초</span>
+                    </div>
+                    <div class="bg-slate-800 py-2 px-3 rounded-xl border border-slate-700">
+                        <span class="text-[11px] text-slate-400 block">우정 온기 점수</span>
+                        <span id="gameScore" class="font-title text-xl text-emerald-400">0점</span>
+                    </div>
+                    <div class="bg-slate-800 py-2 px-3 rounded-xl border border-slate-700">
+                        <span class="text-[11px] text-slate-400 block">나의 마음 HP</span>
+                        <div class="w-full bg-slate-700 h-3 rounded-full mt-1.5 overflow-hidden">
+                            <div id="gameHpBar" class="bg-rose-500 h-full transition-all duration-150" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 메타버스 캔버스 무대 -->
+                <div class="relative w-full h-[320px] sm:h-[360px] bg-slate-950 rounded-2xl overflow-hidden border-2 border-slate-700 select-none touch-none" id="gameContainer">
+                    <canvas id="metaverseCanvas" class="w-full h-full block"></canvas>
+                    <!-- 시작/종료 오버레이 -->
+                    <div id="gameOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                        <div class="text-5xl mb-3">🦔💥🧡🥶</div>
+                        <h3 id="overlayTitle" class="font-title text-2xl text-white mb-2">방향키(↑↓←→) 또는 화면 클릭/터치로 이동!</h3>
+                        <p id="overlayDesc" class="text-sm text-slate-300 max-w-md mb-5">친구 고슴도치들의 <b>초록색 도넛 링</b> 안에 들어가 온기를 나누세요!<br>빨간 원 안으로 파고들면 가시 폭탄이 터지고, 너무 멀리 도망가면 얼어붙습니다!</p>
+                        <button onclick="startHedgehogGame()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-3 rounded-2xl shadow-lg transition cursor-pointer">
+                            지금 바로 플레이하기 🚀
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [신규 활동] 연인·썸 사이 '어디까지 수용 가능할까?' 경계 밸런스 게임 (포기 포함) -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-pink-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">💘 경계 설정 밸런스 게임 (연인·썸 편)</span>
+                        <h2 class="font-title text-2xl text-slate-800 mt-1">⚖️ 연인 사이에 어디까지 수용 가능할까? (극한 밸런스)</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">교과서 25쪽 <b>"아무리 가까운 사이라도 허용하면 안 되는 최소한의 한계 정하기"</b> 체험! 둘 다 선 넘었다면 <b>[포기]</b>를 누르세요.</p>
+                    </div>
+                    <div class="bg-pink-50 text-pink-700 font-bold text-xs px-3.5 py-2 rounded-xl border border-pink-200 shrink-0 self-start">
+                        진행도: <span id="balProgress">1 / 5 라운드</span>
+                    </div>
+                </div>
+
+                <!-- 밸런스 게임 카드 영역 -->
+                <div id="balanceGameArea" class="mt-6">
+                    <!-- JS 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 교과서 핵심 개념 3가지 카드 -->
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:border-indigo-200 transition">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mb-4">💖</div>
+                    <h3 class="font-bold text-lg mb-2">1. 자아 존중감 (자존감)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">내가 사랑받을 만한 가치 있는 존재라고 믿는 마음입니다. <b>나와의 관계</b>가 먼저 건강해야 친구와도 좋은 관계를 맺을 수 있어요.</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:border-indigo-200 transition">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4">🚧</div>
+                    <h3 class="font-bold text-lg mb-2">2. 자아의 경계 세우기</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">집에 담벼락이 있듯 내 마음에도 '나'와 '너'를 구분하는 울타리가 필요합니다. 경계가 분명해야 나를 보호하고 상대를 존중할 수 있습니다.</p>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:border-indigo-200 transition">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mb-4">🗣️</div>
+                    <h3 class="font-bold text-lg mb-2">3. 균형 잡힌 자기표현 & 거절</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">무조건 참거나 화내지 않고, <b>멈춤(P)-자각(A)-조절(C)-표현(E)</b> 단계와 <b>거절의 3원칙</b>으로 정중하게 내 한계를 표현합니다.</p>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <button onclick="switchTab('step2')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-md transition inline-flex items-center gap-2">
+                    다음: 나의 자아 존중감 검사하기 <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [STEP 2] 로젠버그 자아 존중감 척도 검사
+        ====================================================================== -->
+        <section id="step2" class="tab-content space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1 rounded-full">심리 검사 ① (교과서 17쪽)</span>
+                        <h2 class="font-title text-2xl text-slate-800 mt-1">💎 현재 나의 자아 존중감은 몇 점일까?</h2>
+                        <p class="text-sm text-slate-500">로젠버그(Rosenberg) 자아 존중감 척도입니다. 평소 내 생각과 가장 가까운 곳에 체크하세요. (역채점 자동 계산)</p>
+                    </div>
+                    <button onclick="fillDemoSelfEsteem()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-2 rounded-xl self-start">⚡ 예시 응답 채우기</button>
+                </div>
+
+                <!-- 10문항 리스트 -->
+                <div id="rosenbergQuestions" class="divide-y divide-slate-100 mt-4">
+                    <!-- JS로 문항 렌더링 -->
+                </div>
+
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="calculateSelfEsteem()" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 px-8 rounded-2xl shadow-lg transition text-base">
+                        📊 자아 존중감 결과 확인하기
+                    </button>
+                </div>
+
+                <!-- 검사 결과 카드 -->
+                <div id="selfEsteemResult" class="hidden mt-8 bg-gradient-to-br from-rose-50 to-orange-50 border-2 border-rose-200 rounded-3xl p-6 md:p-8">
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <div class="bg-white w-32 h-32 rounded-full flex flex-col items-center justify-center shadow-md border-4 border-rose-400 shrink-0">
+                            <span class="text-xs font-bold text-slate-400">총점 (40점 만점)</span>
+                            <span id="seScoreDisplay" class="font-title text-4xl text-rose-600">0점</span>
+                        </div>
+                        <div class="text-center md:text-left">
+                            <span id="seBadge" class="inline-block bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">유형 분석</span>
+                            <h3 id="seTitle" class="font-title text-2xl text-slate-800 mb-2">결과 제목</h3>
+                            <p id="seDescription" class="text-sm text-slate-700 leading-relaxed">상세 설명</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('step1')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-6 rounded-2xl transition">← 이전</button>
+                <button onclick="switchTab('step3')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-md transition">다음: 경계진단 & 거절연습 →</button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [STEP 3] 자아의 경계 세우기 유형 진단 + 실전 '거절하기' 훈련
+        ====================================================================== -->
+        <section id="step3" class="tab-content space-y-6">
+            <!-- 1. 경계 유형 자가 진단 -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">심리 검사 ② (교과서 20~21쪽)</span>
+                        <h2 class="font-title text-2xl text-slate-800 mt-1">🛡️ 나의 관계 경계 세우기는 잘되고 있나요?</h2>
+                        <p class="text-sm text-slate-500">평소 친구나 가족과의 관계에서 나에게 해당하는 항목을 모두 선택해 보세요. (각 영역 7문항, 총 28문항)</p>
+                    </div>
+                    <div class="text-xs bg-indigo-50 text-indigo-700 px-3 py-2 rounded-xl font-medium">
+                        💡 팁: 어느 유형이든 <b>4개 이하</b>면 경계가 건강한 편이에요!
+                    </div>
+                </div>
+
+                <div id="boundaryQuestions" class="grid md:grid-cols-2 gap-6 mt-6"></div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="calculateBoundary()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-8 rounded-2xl shadow-lg transition text-base">
+                        🔍 나의 관계 경계 유형 분석하기
+                    </button>
+                </div>
+
+                <!-- 경계 검사 결과 영역 -->
+                <div id="boundaryResult" class="hidden mt-8 bg-slate-50 border-2 border-indigo-200 rounded-3xl p-6 md:p-8 space-y-6">
+                    <div class="text-center max-w-2xl mx-auto">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">진단 리포트</span>
+                        <h3 id="bdMainTitle" class="font-title text-2xl md:text-3xl text-slate-800 mt-2">결과 타이틀</h3>
+                        <p id="bdMainDesc" class="text-sm text-slate-600 mt-2 leading-relaxed">결과 요약</p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-4 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <div class="text-xs font-bold text-slate-500">A유형 (순응형)</div>
+                            <div id="scoreA" class="font-title text-2xl text-amber-500 my-1">0 / 7</div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="barA" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <div class="text-xs font-bold text-slate-500">B유형 (돌봄형)</div>
+                            <div id="scoreB" class="font-title text-2xl text-emerald-600 my-1">0 / 7</div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="barB" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <div class="text-xs font-bold text-slate-500">C유형 (방어형)</div>
+                            <div id="scoreC" class="font-title text-2xl text-sky-600 my-1">0 / 7</div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="barC" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center">
+                            <div class="text-xs font-bold text-slate-500">D유형 (지배형)</div>
+                            <div id="scoreD" class="font-title text-2xl text-purple-600 my-1">0 / 7</div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div id="barD" class="bg-purple-500 h-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="bdPrescription" class="bg-white p-5 rounded-2xl border border-indigo-100 text-sm text-slate-700 leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- 2. [복원 및 강화] 교과서 26~27쪽 실전 '거절하기' 연습 -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-emerald-200 space-y-6">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">실전 훈련 (교과서 26~27쪽)</span>
+                    <h2 class="font-title text-2xl text-slate-800 mt-1">🛑 거절은 상대를 미워하는 게 아니라 '요구'를 거절하는 것!</h2>
+                    <p class="text-sm text-slate-600 mt-1">거절의 3원칙(<b>① 멈춤으로 시간 벌기 ② 정중하되 명료하게 거절하기 ③ 대안 제시하기</b>)을 익히고 실전 상황에서 거절 대사를 골라보세요.</p>
+                </div>
+
+                <!-- 거절의 3원칙 요약 카드 -->
+                <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <span class="font-bold text-emerald-800 block mb-1">원칙 1. 시간 여유 두고 결정 (멈춤)</span>
+                        <p class="text-emerald-950">무조건 "응!" 하지 않고 "잠깐 생각해 보고 말해줄게"라며 내 상황을 먼저 살핍니다.</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <span class="font-bold text-emerald-800 block mb-1">원칙 2. 비판단적·명료한 거절</span>
+                        <p class="text-emerald-950">"그것도 혼자 못 해?" 같은 비난 없이, 나의 상황에 초점을 두어 안 된다고 분명히 말합니다.</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <span class="font-bold text-emerald-800 block mb-1">원칙 3. 유연하게 대안 제시</span>
+                        <p class="text-emerald-950">전부 들어주기 어렵다면 내가 가능한 범위 내에서 부분 수락하거나 다른 대안을 제안합니다.</p>
+                    </div>
+                </div>
+
+                <!-- 거절 시뮬레이션 3가지 상황 탭 -->
+                <div>
+                    <div class="flex gap-2 mb-3 overflow-x-auto pb-1">
+                        <button onclick="loadRefusal(0)" id="refBtn0" class="ref-btn bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">상황 1. 주말 놀이공원 권유</button>
+                        <button onclick="loadRefusal(1)" id="refBtn1" class="ref-btn bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl shrink-0">상황 2. 지갑 안 가져온 친구의 돈 부탁</button>
+                        <button onclick="loadRefusal(2)" id="refBtn2" class="ref-btn bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl shrink-0">상황 3. 단톡방 뒷담화 동조 강요</button>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-xl shrink-0">🗣️</div>
+                            <div class="bg-slate-800 rounded-2xl rounded-tl-none p-4 text-sm leading-relaxed border border-slate-700 flex-1">
+                                <span id="refTag" class="text-xs text-emerald-300 font-bold block mb-1">교과서 27쪽 실전 상황</span>
+                                <p id="refDialogue" class="text-slate-100 font-medium"></p>
+                            </div>
+                        </div>
+
+                        <div id="refChoices" class="space-y-2.5"></div>
+
+                        <div id="refFeedback" class="hidden bg-white/10 border border-white/20 rounded-xl p-4 text-xs sm:text-sm space-y-1.5">
+                            <div id="refResultBadge" class="font-bold text-yellow-300"></div>
+                            <p id="refResultText" class="text-slate-200 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('step2')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-6 rounded-2xl transition">← 이전</button>
+                <button onclick="switchTab('step4')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-md transition">다음: 서·논술형 실전 미션 →</button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [STEP 4] 중3 맞춤형 서·논술형 평가 & 활동지 제출
+        ====================================================================== -->
+        <section id="step4" class="tab-content space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100 space-y-8">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">수행·지필 연계 서·논술형 평가</span>
+                    <h2 class="font-title text-2xl text-slate-800 mt-1">✍️ 실전! 관계의 균형을 지키는 말하기 & 글쓰기</h2>
+                    <p class="text-sm text-slate-600 mt-1">오늘 배운 <b>자아의 경계, 거절의 3원칙, 나-전달법, 회복 대화</b>를 적용하여 아래 3가지 서·논술형 문항을 해결해 봅시다.</p>
+                </div>
+
+                <!-- [서술형 문항 1] 정중한 거절하기 -->
+                <div class="bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">서술형 1 (경계 세우기 & 거절의 원칙)</span>
+                        <span class="text-xs text-slate-500">배점 예시: 10점</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm space-y-2">
+                        <p class="font-bold text-slate-800">📱 [상황 제시]</p>
+                        <p class="text-slate-700 leading-relaxed">시험 기간 일주일 전, 친한 친구가 밤 10시에 메시지를 보냈다.<br>
+                        <span class="text-indigo-700 font-medium">"야, 나 이번 수행평가 보고서 하나도 못 썼는데 너 다 썼지? 참고만 할게 파일 좀 보내줘. 제발~"</span></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-2">
+                            Q1. 교과서의 <span class="text-indigo-600">'거절의 3원칙(멈춤, 비판단적·명료한 표현, 대안 제시)'</span>을 활용하여 친구의 마음이 상하지 않으면서도 나의 경계를 지키는 거절 답장을 작성하시오.
+                        </label>
+                        <textarea id="essay1" rows="3" placeholder="예: 너도 수행평가 때문에 많이 급하구나. 하지만 내가 열심히 작성한 과제라 파일을 그대로 보내주기는 어려워. 대신 내일 점심시간에 내가 자료 찾았던 사이트랑 목차 잡는 법을 알려줄게!" class="w-full p-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm"></textarea>
+                    </div>
+                    <button onclick="toggleHint('hint1')" class="text-xs font-bold text-indigo-600 hover:underline">💡 채점 기준 및 예시 답안 보기</button>
+                    <div id="hint1" class="hidden bg-indigo-50 p-3.5 rounded-xl text-xs text-indigo-950 space-y-1">
+                        <p><b>[채점 기준]</b> ① 상대를 비난하지 않는 표현을 사용했는가? ② 거절 의사를 명확히 밝혔는가? ③ 실행 가능한 대안을 제시했는가?</p>
+                        <p><b>[예시 답안]</b> "너도 시험 준비 때문에 많이 급하구나. 하지만 내가 밤새워 만든 과제라 파일을 그대로 공유해 주기는 어려워. 대신 내일 아침 자습 시간에 어떤 식으로 주제를 잡았는지 핵심만 설명해 줄게!"</p>
+                    </div>
+                </div>
+
+                <!-- [서술형 문항 2] 나-전달법으로 불편함 표현하기 -->
+                <div class="bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">서술형 2 (나-전달법 & 회복 대화)</span>
+                        <span class="text-xs text-slate-500">배점 예시: 10점</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm space-y-2">
+                        <p class="font-bold text-slate-800">💬 [상황 제시]</p>
+                        <p class="text-slate-700 leading-relaxed">단톡방이나 쉬는 시간에 친구가 내 외모나 별명을 가지고 자꾸 장난을 친다. 친구는 친해서 하는 장난이라고 생각하지만, 나는 자존심이 상하고 불쾌하다.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-2">
+                            Q2. 상대방을 공격하거나 비난하지 않고('너-전달법' 금지), <span class="text-indigo-600">'나(I)'를 주어로 시작하는 문장</span>으로 나의 감정과 바라는 점을 솔직하고 부드럽게 표현하시오.
+                        </label>
+                        <textarea id="essay2" rows="3" placeholder="예: 네가 재미있게 하려고 한 장난인 건 알지만, 나는 외모와 관련된 별명으로 불릴 때마다 마음이 위축되고 속상해. 앞으로는 내 이름으로 불러주면 좋겠어." class="w-full p-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm"></textarea>
+                    </div>
+                    <button onclick="toggleHint('hint2')" class="text-xs font-bold text-indigo-600 hover:underline">💡 채점 기준 및 예시 답안 보기</button>
+                    <div id="hint2" class="hidden bg-indigo-50 p-3.5 rounded-xl text-xs text-indigo-950 space-y-1">
+                        <p><b>[채점 기준]</b> ① '나'를 주어로 자신의 솔직한 감정(속상함, 불편함)을 드러냈는가? ② 구체적으로 원하는 행동 변화를 요청했는가?</p>
+                        <p><b>[예시 답안]</b> "네가 분위기를 띄우려고 한 말인 건 이해하지만, 나는 그 별명을 들을 때마다 존중받지 못하는 느낌이 들어서 속상해. 친한 사이일수록 서로 기분 상하지 않게 원래 이름으로 불러주면 고맙겠어."</p>
+                    </div>
+                </div>
+
+                <!-- [논술형 문항 3] 고슴도치 딜레마와 나의 검사 결과 성찰 -->
+                <div class="bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">논술형 3 (종합 성찰 에세이)</span>
+                        <span class="text-xs text-slate-500">배점 예시: 20점</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm space-y-2">
+                        <p class="font-bold text-slate-800">📝 [논제]</p>
+                        <p class="text-slate-700 leading-relaxed">인간관계에서 <b>'자아의 경계 세우기'</b>가 왜 중요한지 '고슴도치 딜레마'에 빗대어 설명하고, 오늘 실시한 <b>① 나의 자아 존중감 점수</b>와 <b>② 관계 경계 유형 결과</b>를 바탕으로 앞으로 친구들과 건강한 관계의 균형을 이루기 위한 나의 다짐을 논술하시오. (150자 내외)</p>
+                    </div>
+                    <div>
+                        <textarea id="essay3" rows="5" oninput="updateCharCount()" placeholder="여기에 논술형 답안을 작성하세요. (검사 결과를 먼저 진행하면 내용을 채우기 훨씬 쉬워요!)" class="w-full p-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm"></textarea>
+                        <div class="flex justify-between text-xs text-slate-500 mt-1">
+                            <span>필수 포함 키워드: <b>자아의 경계, 자타 식별(또는 자기 보호), 나의 검사 결과, 실천 방안</b></span>
+                            <span id="charCount">0자 작성됨</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleHint('hint3')" class="text-xs font-bold text-purple-600 hover:underline">💡 논술형 루브릭(평가 기준) 및 예시 답안 보기</button>
+                    <div id="hint3" class="hidden bg-purple-50 p-3.5 rounded-xl text-xs text-purple-950 space-y-1">
+                        <p><b>[루브릭]</b> 상: 경계 세우기의 의의를 타당하게 서술하고, 자신의 검사 결과를 정확히 인용하여 구체적 실천 다짐을 논리적으로 제시함.</p>
+                        <p><b>[예시 답안]</b> "고슴도치가 가시에 찔리지 않으면서 온기를 나누기 위해 적당한 거리를 찾듯, 인간관계에서도 나와 타인을 구분하고 스스로를 보호하기 위해 자아의 경계가 필요하다. 오늘 검사에서 나는 자아 존중감 31점, 순응형 경계 유형이 높게 나왔다. 그동안 친구와 불편해질까 봐 싫은 부탁도 거절하지 못했는데, 앞으로는 '멈춤'을 통해 내 감정을 먼저 살피고 정중하게 거절하며 나도 너도 소중한 수평적 관계를 만들어 가겠다."</p>
+                    </div>
+                </div>
+
+                <!-- 최종 결과물 리포트 생성 및 클립보드 복사 버튼 -->
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white text-center space-y-4">
+                    <h3 class="font-title text-xl">🎉 수고했습니다! 오늘의 학습 결과지를 제출해 보세요</h3>
+                    <p class="text-xs sm:text-sm text-indigo-100">아래 버튼을 누르면 나의 <b>검사 결과 + 서·논술형 답안</b>이 하나로 정리되어 클립보드에 복사됩니다.<br>패들렛(Padlet), 클래스룸, 구글 폼에 그대로 붙여넣어 제출하세요!</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <button onclick="generateAndCopyReport()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                            📋 전체 활동 결과 복사하기 (제출용)
+                        </button>
+                        <button onclick="previewReport()" class="bg-white/20 hover:bg-white/30 text-white font-bold py-3.5 px-6 rounded-xl transition">
+                            👀 내 결과지 미리보기
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reportPreviewBox" class="hidden bg-slate-900 text-slate-100 p-5 rounded-2xl text-xs font-mono whitespace-pre-wrap leading-relaxed"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. 전역 상태 & 공통 유틸리티 (복구 완료)
+        // ==========================================
+        const state = {
+            seScore: null,
+            seLevel: "미실시",
+            boundaryScores: { A: 0, B: 0, C: 0, D: 0 },
+            boundaryType: "미실시",
+            gameBestScore: 0,
+            balanceChoices: []
+        };
+
+        function switchTab(stepId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-700', 'font-bold', 'shadow');
+                btn.classList.add('bg-white/15', 'text-white', 'font-medium');
+            });
+            const activeBtn = document.getElementById('btn-' + stepId);
+            activeBtn.classList.remove('bg-white/15', 'text-white', 'font-medium');
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'font-bold', 'shadow');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTeacherGuide() {
+            const guide = document.getElementById('teacherGuide');
+            const arrow = document.getElementById('guideArrow');
+            guide.classList.toggle('hidden');
+            arrow.textContent = guide.classList.contains('hidden') ? '펼치기 ▼' : '접기 ▲';
+        }
+
+        function toggleHint(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = "✅") {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2. 메타버스 고슴도치 황금 거리 서바이벌 게임
+        // ==========================================
+        let gameLoopId = null;
+        let gameActive = false;
+        let gameTimeLeft = 30.0;
+        let gameScore = 0;
+        let gameHp = 100;
+        let player = { x: 200, y: 160, r: 18, speed: 4.5, status: 'safe' };
+        let npcs = [];
+        let particles = [];
+        const keys = {};
+
+        window.addEventListener('keydown', e => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && gameActive) {
+                e.preventDefault();
+            }
+            keys[e.key] = true;
+        });
+        window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+        function initGameEntities(w, h) {
+            player = { x: w / 2, y: h / 2, r: 18, speed: 4.5, status: 'safe' };
+            const names = ["민지", "지훈", "서연", "현우", "수빈"];
+            npcs = names.map((name, i) => ({
+                name,
+                x: (w / (names.length + 1)) * (i + 1),
+                y: i % 2 === 0 ? h * 0.28 : h * 0.72,
+                vx: (Math.random() - 0.5) * 2.8,
+                vy: (Math.random() - 0.5) * 2.8,
+                innerR: 44, // 빨간 폭탄 반경
+                outerR: 102 // 초록 황금거리 반경
+            }));
+            particles = [];
+        }
+
+        function spawnParticles(x, y, emoji, count = 3) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: -Math.random() * 3 - 1,
+                    emoji,
+                    life: 25
+                });
+            }
+        }
+
+        function startHedgehogGame() {
+            const canvas = document.getElementById('metaverseCanvas');
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth || 600;
+            canvas.height = container.clientHeight || 340;
+
+            document.getElementById('gameOverlay').classList.add('hidden');
+            gameActive = true;
+            gameTimeLeft = 30.0;
+            gameScore = 0;
+            gameHp = 100;
+            initGameEntities(canvas.width, canvas.height);
+
+            // 마우스 클릭 & 터치 드래그 이동 지원
+            let pointerTarget = null;
+            const setTarget = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                pointerTarget = { x: clientX - rect.left, y: clientY - rect.top };
+            };
+            canvas.onmousedown = e => setTarget(e.clientX, e.clientY);
+            canvas.onmousemove = e => { if (e.buttons === 1) setTarget(e.clientX, e.clientY); };
+            canvas.onmouseup = () => { pointerTarget = null; };
+            canvas.ontouchstart = e => { e.preventDefault(); if (e.touches[0]) setTarget(e.touches[0].clientX, e.touches[0].clientY); };
+            canvas.ontouchmove = e => { e.preventDefault(); if (e.touches[0]) setTarget(e.touches[0].clientX, e.touches[0].clientY); };
+            canvas.ontouchend = () => { pointerTarget = null; };
+
+            if (gameLoopId) cancelAnimationFrame(gameLoopId);
+            let lastTime = performance.now();
+
+            function loop(now) {
+                if (!gameActive) return;
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+
+                gameTimeLeft -= dt;
+                if (gameTimeLeft <= 0 || gameHp <= 0) {
+                    endHedgehogGame(gameHp <= 0 ? "💥 가시 폭탄 / 외로움으로 마음 HP가 소진되었어요!" : "🎉 30초 생존 성공! 완벽한 관계의 달인!");
+                    return;
+                }
+
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width;
+                const H = canvas.height;
+
+                let dx = 0, dy = 0;
+                if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
+                if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
+                if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
+                if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+
+                if (dx !== 0 || dy !== 0) {
+                    const len = Math.hypot(dx, dy);
+                    player.x += (dx / len) * player.speed;
+                    player.y += (dy / len) * player.speed;
+                } else if (pointerTarget) {
+                    const pdx = pointerTarget.x - player.x;
+                    const pdy = pointerTarget.y - player.y;
+                    const dist = Math.hypot(pdx, pdy);
+                    if (dist > 5) {
+                        player.x += (pdx / dist) * player.speed;
+                        player.y += (pdy / dist) * player.speed;
+                    }
+                }
+                player.x = Math.max(24, Math.min(W - 24, player.x));
+                player.y = Math.max(24, Math.min(H - 24, player.y));
+
+                let inDanger = false;
+                let inGolden = false;
+
+                npcs.forEach(npc => {
+                    npc.x += npc.vx;
+                    npc.y += npc.vy;
+                    if (npc.x < 45 || npc.x > W - 45) npc.vx *= -1;
+                    if (npc.y < 45 || npc.y > H - 45) npc.vy *= -1;
+
+                    const d = Math.hypot(player.x - npc.x, player.y - npc.y);
+                    if (d < npc.innerR) inDanger = true;
+                    else if (d <= npc.outerR) inGolden = true;
+                });
+
+                if (inDanger) {
+                    player.status = 'boom';
+                    gameHp -= 32 * dt;
+                    if (Math.random() < 0.25) spawnParticles(player.x, player.y, "💥", 2);
+                } else if (inGolden) {
+                    player.status = 'warm';
+                    gameScore += Math.round(130 * dt);
+                    gameHp = Math.min(100, gameHp + 8 * dt);
+                    if (Math.random() < 0.15) spawnParticles(player.x, player.y, "🧡", 1);
+                } else {
+                    player.status = 'cold';
+                    gameHp -= 10 * dt;
+                    if (Math.random() < 0.12) spawnParticles(player.x, player.y, "❄️", 1);
+                }
+
+                document.getElementById('gameTimer').textContent = `${Math.max(0, gameTimeLeft).toFixed(1)}초`;
+                document.getElementById('gameScore').textContent = `${gameScore}점`;
+                document.getElementById('gameHpBar').style.width = `${Math.max(0, gameHp)}%`;
+
+                ctx.clearRect(0, 0, W, H);
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+                for (let gy = 0; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+                npcs.forEach(npc => {
+                    ctx.beginPath();
+                    ctx.arc(npc.x, npc.y, npc.outerR, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+                    ctx.fill();
+                    ctx.strokeStyle = "rgba(52, 211, 153, 0.5)";
+                    ctx.setLineDash([5, 5]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.beginPath();
+                    ctx.arc(npc.x, npc.y, npc.innerR, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+                    ctx.fill();
+                    ctx.strokeStyle = "rgba(251, 113, 133, 0.75)";
+                    ctx.stroke();
+
+                    ctx.font = "28px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("🦔", npc.x, npc.y);
+
+                    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+                    ctx.fillRect(npc.x - 20, npc.y - 30, 40, 15);
+                    ctx.fillStyle = "#e2e8f0";
+                    ctx.font = "bold 10px sans-serif";
+                    ctx.fillText(npc.name, npc.x, npc.y - 22);
+                });
+
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 24, 0, Math.PI * 2);
+                ctx.fillStyle = player.status === 'boom' ? "rgba(244,63,94,0.45)" : player.status === 'warm' ? "rgba(250,204,21,0.45)" : "rgba(56,189,248,0.35)";
+                ctx.fill();
+
+                ctx.font = "32px sans-serif";
+                ctx.fillText(player.status === 'boom' ? "💥" : player.status === 'cold' ? "🥶" : "🦔", player.x, player.y);
+
+                ctx.fillStyle = "#facc15";
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillText("나(ME)", player.x, player.y - 26);
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                    ctx.font = "16px sans-serif";
+                    ctx.fillText(p.emoji, p.x, p.y);
+                });
+                particles = particles.filter(p => p.life > 0);
+
+                gameLoopId = requestAnimationFrame(loop);
+            }
+            gameLoopId = requestAnimationFrame(loop);
+        }
+
+        function endHedgehogGame(reason) {
+            gameActive = false;
+            if (gameScore > state.gameBestScore) state.gameBestScore = gameScore;
+            const overlay = document.getElementById('gameOverlay');
+            document.getElementById('overlayTitle').textContent = reason;
+            document.getElementById('overlayDesc').innerHTML = `최종 우정 온기 점수: <b class="text-emerald-400 text-lg">${gameScore}점</b> (최고 기록: ${state.gameBestScore}점)<br>너무 붙으면 가시에 찔리고, 너무 멀면 얼어붙는 '적정 거리'의 원리를 체감했나요?`;
+            overlay.classList.remove('hidden');
+            showToast(`게임 종료! 최종 점수 ${gameScore}점 달성!`, "🏆");
+        }
+
+        // ==========================================
+        // 3. [신규] 연인·썸 사이 허용 경계 밸런스 게임 (포기 포함)
+        // ==========================================
+        const balanceRounds = [
+            {
+                q: "Round 1. 연인의 스마트폰 & SNS 사생활 경계",
+                a: "사랑하니까 서로 휴대폰 비밀번호 공유 & 카톡 언제든 열람 가능",
+                b: "서로 휴대폰 절대 안 보고 SNS 비공개 계정도 터치 안 함 (무관심 느낌)",
+                giveup: "🏳️ 둘 다 내 경계선 밖이야! (사생활 침해도, 완전 방임도 연애 포기!)",
+                insight: "연인 사이에도 각자의 사적인 영역(비밀번호, 일기장 등)은 존중되어야 건강한 경계가 유지됩니다."
+            },
+            {
+                q: "Round 2. 이성 친구(여사친·남사친) 허용 범위",
+                a: "단둘이 노래방·영화관 가기 가능 (단, 사전에 보고만 하면 OK)",
+                b: "연애 시작과 동시에 모든 이성 친구 연락처 차단 & 단톡방 탈퇴",
+                giveup: "🏳️ 둘 다 못 견디겠다! (과한 질투 통제도, 단둘이 데이트 코스도 연애 포기!)",
+                insight: "서로의 인간관계를 통제하려 들면 '지배형' 경계가 되기 쉽습니다. 서로 납득할 수 있는 선을 대화로 조율해야 해요."
+            },
+            {
+                q: "Round 3. 연락 빈도와 실시간 위치 공유",
+                a: "10분 단위로 뭐 하는지 사진 찍어 보고 & 위치 추적 앱 필수 설치",
+                b: "바쁘면 하루에 한 번 '잘 자' 톡 하나만 와도 쿨하게 이해하기",
+                giveup: "🏳️ 둘 다 안 되겠다! (집착 감시도, 잠수 수준의 연락 두절도 연애 포기!)",
+                insight: "과도한 집착은 상대의 숨통을 조이고, 지나친 무관심은 정서적 단절을 부릅니다. 서로 편안한 연락 주기를 합의해 보세요."
+            },
+            {
+                q: "Round 4. 갈등이 생겼을 때 싸우는 방식",
+                a: "화나면 일단 연락 끊고 3일간 동굴 속으로 잠수 타기 (방어형)",
+                b: "감정 풀릴 때까지 새벽 4시라도 전화해서 끝장 토론하기 (지배형)",
+                giveup: "🏳️ 둘 다 숨 막혀서 못 사귄다! (잠수 이별도, 새벽 감정 폭격도 연애 포기!)",
+                insight: "갈등이 생겼을 땐 '멈춤(P)'으로 감정을 가라앉힌 뒤, '나-전달법'과 '회복 대화'로 푸는 것이 가장 성숙합니다."
+            },
+            {
+                q: "Round 5. 데이트 비용과 시간 투자",
+                a: "내가 연인을 너무 좋아하니까 내 용돈·시간 100% 다 쏟아붓기 (순응·돌봄형)",
+                b: "10원 단위까지 칼같이 더치페이하고 내 학원·취미 우선, 남는 시간만 만나기",
+                giveup: "🏳️ 둘 다 내 스타일 아니야! (일방적 희생도, 계산적인 관계도 연애 포기!)",
+                insight: "한쪽만 일방적으로 베푸는 관계는 곧 지치게 됩니다. '나도 소중하고 너도 소중한' 수평적 균형이 핵심이에요!"
+            }
+        ];
+
+        let curBalIdx = 0;
+
+        function renderBalanceGame() {
+            const area = document.getElementById('balanceGameArea');
+            const prog = document.getElementById('balProgress');
+
+            if (curBalIdx >= balanceRounds.length) {
+                prog.textContent = "5 / 5 완료!";
+                const giveupCount = state.balanceChoices.filter(c => c.choice === 'giveup').length;
+                area.innerHTML = `
+                    <div class="bg-gradient-to-br from-pink-50 to-purple-50 border-2 border-pink-200 rounded-2xl p-6 text-center space-y-4">
+                        <div class="text-4xl">💘⚖️🏳️</div>
+                        <h3 class="font-title text-2xl text-slate-800">나의 연애·관계 경계선 분석 완료!</h3>
+                        <p class="text-sm text-slate-700 max-w-xl mx-auto leading-relaxed">
+                            총 5라운드 중 <b>${giveupCount}번 [둘 다 안 되겠다(포기)]</b>를 선택했습니다!<br>
+                            나에게 맞지 않는 극단적인 조건에 <b>"아니오(포기)"</b>라고 말할 수 있는 것은, 그만큼 <b>나만의 건강한 경계 기준</b>이 분명하다는 증거입니다.
+                        </p>
+                        <div class="bg-white rounded-xl p-4 text-left text-xs space-y-2 max-w-2xl mx-auto border border-pink-100">
+                            ${state.balanceChoices.map((item, idx) => `
+                                <div class="pb-1.5 border-b border-slate-100 last:border-none">
+                                    <span class="font-bold text-pink-600">R${idx + 1}.</span> <span class="font-medium text-slate-800">${item.pickedText}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button onclick="resetBalanceGame()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow transition">
+                            🔄 밸런스 게임 다시 해보기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const r = balanceRounds[curBalIdx];
+            prog.textContent = `${curBalIdx + 1} / ${balanceRounds.length} 라운드`;
+
+            area.innerHTML = `
+                <div class="space-y-4">
+                    <h3 class="font-bold text-lg text-center text-slate-800 bg-slate-50 py-3 px-4 rounded-2xl border border-slate-200">${r.q}</h3>
+                    <div class="grid md:grid-cols-2 gap-3.5">
+                        <button onclick="pickBalance('A')" class="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 hover:border-indigo-500 text-left transition group">
+                            <span class="inline-block bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg mb-2">선택 A</span>
+                            <p class="font-bold text-sm sm:text-base text-slate-800 group-hover:text-indigo-900 leading-snug">${r.a}</p>
+                        </button>
+                        <button onclick="pickBalance('B')" class="p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/60 hover:bg-rose-100 hover:border-rose-500 text-left transition group">
+                            <span class="inline-block bg-rose-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg mb-2">선택 B</span>
+                            <p class="font-bold text-sm sm:text-base text-slate-800 group-hover:text-rose-900 leading-snug">${r.b}</p>
+                        </button>
+                    </div>
+                    <!-- 요청하신 '둘 다 안 되겠다(포기)' 선택지 -->
+                    <button onclick="pickBalance('giveup')" class="w-full p-3.5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-100 hover:bg-slate-200 hover:border-slate-500 text-slate-700 font-bold text-sm transition text-center">
+                        ${r.giveup}
+                    </button>
+                </div>
+            `;
+        }
+
+        function pickBalance(choice) {
+            const r = balanceRounds[curBalIdx];
+            const pickedText = choice === 'A' ? `[A] ${r.a}` : choice === 'B' ? `[B] ${r.b}` : r.giveup;
+            state.balanceChoices.push({ round: curBalIdx + 1, choice, pickedText });
+            showToast(r.insight, choice === 'giveup' ? "🏳️" : "💡");
+            curBalIdx++;
+            renderBalanceGame();
+        }
+
+        function resetBalanceGame() {
+            curBalIdx = 0;
+            state.balanceChoices = [];
+            renderBalanceGame();
+        }
+
+        // ==========================================
+        // 4. STEP 2: 로젠버그 자아 존중감 척도 (복구 완료)
+        // ==========================================
+        const seItems = [
+            { id: 1, text: "나는 전반적으로 나 자신에 만족한다.", reverse: false },
+            { id: 2, text: "내가 가치 없는 사람이라는 생각이 가끔 든다.", reverse: true },
+            { id: 3, text: "나는 여러 가지 장점이 있다고 생각한다.", reverse: false },
+            { id: 4, text: "나는 다른 사람이 하는 정도로 잘할 수 있다.", reverse: false },
+            { id: 5, text: "나에게는 별로 자랑스러워할 것들이 없다.", reverse: true },
+            { id: 6, text: "내가 쓸모없는 사람이라는 생각이 가끔 든다.", reverse: true },
+            { id: 7, text: "나는 적어도 다른 사람들과 동등한 가치가 있다.", reverse: false },
+            { id: 8, text: "내가 스스로를 더 존중해 주면 좋겠다는 바람이 있다.", reverse: true },
+            { id: 9, text: "전반적으로 나는 실패자라는 생각이 든다.", reverse: true },
+            { id: 10, text: "나는 내 자신에게 긍정적인 태도를 가지고 있다.", reverse: false }
+        ];
+
+        function renderRosenberg() {
+            const container = document.getElementById('rosenbergQuestions');
+            const options = ["매우 그렇지 않다", "그렇지 않다", "그렇다", "매우 그렇다"];
+
+            container.innerHTML = seItems.map(item => `
+                <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="text-sm sm:text-base font-medium text-slate-800">
+                        <span class="inline-block w-6 font-bold text-rose-500">${item.id}.</span> ${item.text}
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 shrink-0">
+                        ${options.map((opt, idx) => {
+                            const score = item.reverse ? (4 - idx) : (idx + 1);
+                            const inputId = `se_${item.id}_${idx}`;
+                            return `
+                                <div>
+                                    <input type="radio" name="se_${item.id}" id="${inputId}" value="${score}" class="hidden radio-btn">
+                                    <label for="${inputId}" class="block text-center text-xs py-2 px-2 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition select-none">
+                                        ${opt}
+                                    </label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function fillDemoSelfEsteem() {
+            seItems.forEach(item => {
+                const randIdx = Math.floor(Math.random() * 2) + 2;
+                const radio = document.getElementById(`se_${item.id}_${randIdx}`);
+                if (radio) radio.checked = true;
+            });
+            showToast("예시 응답이 자동 선택되었습니다. 결과 확인을 눌러보세요!", "✨");
+        }
+
+        function calculateSelfEsteem() {
+            let total = 0;
+            for (let item of seItems) {
+                const selected = document.querySelector(`input[name="se_${item.id}"]:checked`);
+                if (!selected) {
+                    showToast(`${item.id}번 문항에 응답해 주세요!`, "⚠️");
+                    return;
+                }
+                total += parseInt(selected.value);
+            }
+
+            state.seScore = total;
+            const resBox = document.getElementById('selfEsteemResult');
+            document.getElementById('seScoreDisplay').textContent = `${total}점`;
+
+            if (total >= 30) {
+                state.seLevel = "건강하고 바람직한 자아 존중감 (30점 이상)";
+                document.getElementById('seBadge').textContent = "건강한 자존감";
+                document.getElementById('seTitle').textContent = "스스로를 믿고 사랑할 줄 아는 단단한 마음!";
+                document.getElementById('seDescription').textContent = "자신의 장점뿐 아니라 부족한 점까지도 있는 그대로 수용할 줄 아는 건강한 상태입니다. 타인의 시선에 크게 흔들리지 않으며, 친구와도 수평적이고 독립적인 관계를 맺을 힘이 있습니다.";
+            } else if (total >= 20) {
+                state.seLevel = "자아 존중감 보통 수준 (20~29점)";
+                document.getElementById('seBadge').textContent = "보통 수준 (성장 중)";
+                document.getElementById('seTitle').textContent = "상황에 따라 흔들릴 수 있지만 충분히 성장하고 있어요!";
+                document.getElementById('seDescription').textContent = "평소에는 괜찮지만 시험 결과나 친구의 한마디에 자존감이 오르내릴 수 있습니다. 오늘의 감정과 잘한 점을 기록하는 '감정 일기'를 통해 나 자신을 더 자주 칭찬해 주세요.";
+            } else {
+                state.seLevel = "자아 존중감 낮은 편 (10~19점)";
+                document.getElementById('seBadge').textContent = "마음 돌봄 필요";
+                document.getElementById('seTitle').textContent = "지금은 나에게 따뜻한 응원이 가장 필요한 시기예요.";
+                document.getElementById('seDescription').textContent = "스스로에게 너무 엄격하거나 남들과 비교하며 위축되어 있을 수 있습니다. 실패는 누구나 겪는 과정일 뿐 나의 가치가 줄어드는 것이 아닙니다. 내가 좋아하는 것, 소중한 것을 떠올리며 나를 다독여 주세요.";
+            }
+
+            resBox.classList.remove('hidden');
+            resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast("자아 존중감 분석이 완료되었습니다!", "💖");
+        }
+
+        // ==========================================
+        // 5. STEP 3: 자아의 경계 세우기 유형 진단 & 거절 연습
+        // ==========================================
+        const boundaryData = [
+            {
+                type: "A",
+                name: "A 유형 (순응형)",
+                items: [
+                    "누군가와의 관계가 불편해지는 것을 못 견뎌 한다.",
+                    "특별한 이유 없이 가까운 상대가 나를 싫어하거나 떠나지 않을까 걱정한다.",
+                    "나의 진짜 모습을 알면 상대가 실망할 것이라는 두려움이 있다.",
+                    "거절이나 부탁, 그리고 솔직한 자기표현이 무척 어렵다.",
+                    "필요 이상으로 눈치를 보고 상대의 기분이나 비위를 맞추려고 애쓴다.",
+                    "상대와 가까워지는 것도 멀어지는 것도 힘들어 갈팡질팡한다.",
+                    "상대의 기대를 채우려 애쓰느라 정작 내 욕구가 무엇인지 잘 모른다."
+                ]
+            },
+            {
+                type: "B",
+                name: "B 유형 (돌봄형)",
+                items: [
+                    "상대가 원하지 않는데도 자꾸 뭔가를 베풀거나 조언을 해야 마음이 편하다.",
+                    "가까운 친구의 기분에 쉽게 휘둘리고, 상대의 기분을 내가 바꿔주려 애쓴다.",
+                    "문제가 있는 친구에게 끌리고 내가 대신 책임지려고 한다.",
+                    "희생하듯 힘든 일을 도맡아 하거나 끝까지 챙겨주려 한다.",
+                    "나와 상대의 경계를 구분하지 못하고 관계의 모든 일을 내 탓으로 여긴다.",
+                    "누군가를 도와야만 내가 가치 있는 사람이라고 느낀다.",
+                    "남의 감정과 욕구를 돌보느라 정작 내 감정과 욕구는 무시한다."
+                ]
+            },
+            {
+                type: "C",
+                name: "C 유형 (방어형)",
+                items: [
+                    "사람들과 함께 있는 자리에서 긴장을 내려놓지 못한다.",
+                    "기본적으로 사람을 쉽게 믿지 못하고 의도를 의심하게 된다.",
+                    "오래 알고 지낸 친구라도 깊은 친밀감을 느끼기가 어렵다.",
+                    "집단 안에서도 혼자 있으려 하고 도움을 청하기보다 혼자 해결하려 한다.",
+                    "옳고 그름을 따지는 대화는 잘하지만 감정을 나누는 대화는 피한다.",
+                    "내 생각에 갇혀 다른 사람의 의견이나 조언을 잘 받아들이지 못한다.",
+                    "겉으로는 독립적이지만 자기 보호에 급급해 속마음을 열지 못한다."
+                ]
+            },
+            {
+                type: "D",
+                name: "D 유형 (지배형)",
+                items: [
+                    "어디서든 관심의 중심에 서기를 원하고 사람들의 칭찬을 바란다.",
+                    "승부욕이 지나쳐 늘 우위에 서려고 하고, 나보다 잘난 친구를 크게 질투한다.",
+                    "나는 특별해서 다른 사람보다 특별한 대우를 받을 자격이 있다고 여긴다.",
+                    "갈등이 생기면 끝까지 밀어붙여 상대를 굴복시키려고 한다.",
+                    "다른 의견이나 가벼운 지적에도 지나치게 예민하고 쉽게 화를 낸다.",
+                    "친구를 깊이 사귀기보다 나에게 도움이 되거나 나를 돋보이게 하는 친구를 선호한다.",
+                    "현실적인 노력보다 갑작스러운 대성공이나 특별한 존재가 되는 상상에 자주 빠진다."
+                ]
+            }
+        ];
+
+        function renderBoundary() {
+            const container = document.getElementById('boundaryQuestions');
+            container.innerHTML = boundaryData.map(group => `
+                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+                    <h3 class="font-bold text-base text-slate-800 mb-3 flex items-center justify-between">
+                        <span>${group.name} 체크리스트</span>
+                        <span class="text-xs font-normal text-slate-500">해당 시 체크</span>
+                    </h3>
+                    <div class="space-y-2">
+                        ${group.items.map((text, idx) => {
+                            const cid = `bd_${group.type}_${idx}`;
+                            return `
+                                <div>
+                                    <input type="checkbox" id="${cid}" data-type="${group.type}" class="hidden check-card">
+                                    <label for="${cid}" class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer transition text-xs sm:text-sm text-slate-700 leading-snug select-none">
+                                        <span class="check-icon w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-xs shrink-0 mt-0.5">✓</span>
+                                        <span>${text}</span>
+                                    </label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function calculateBoundary() {
+            const counts = { A: 0, B: 0, C: 0, D: 0 };
+            document.querySelectorAll('.check-card:checked').forEach(cb => {
+                counts[cb.dataset.type]++;
+            });
+            state.boundaryScores = counts;
+
+            ['A', 'B', 'C', 'D'].forEach(t => {
+                document.getElementById('score' + t).textContent = `${counts[t]} / 7`;
+                document.getElementById('bar' + t).style.width = `${(counts[t] / 7) * 100}%`;
+            });
+
+            const maxVal = Math.max(counts.A, counts.B, counts.C, counts.D);
+            const topTypes = ['A', 'B', 'C', 'D'].filter(t => counts[t] === maxVal && maxVal > 0);
+
+            const titleEl = document.getElementById('bdMainTitle');
+            const descEl = document.getElementById('bdMainDesc');
+            const presEl = document.getElementById('bdPrescription');
+
+            const typeInfo = {
+                A: {
+                    label: "순응형 (눈치 보며 맞춰주는 착한 아이)",
+                    desc: "친구와 불편해지는 것이 두려워 거절이나 자기주장을 잘 못 하는 경향이 있습니다. 내 울타리가 너무 낮아 타인이 쉽게 침범할 수 있어요.",
+                    tip: "💊 <b>처방전:</b> 거절은 친구를 미워하는 것이 아니라 '부탁'을 거절하는 것뿐이에요! 부탁을 받으면 바로 '응!' 하지 말고 3초만 <b>멈춤(P)</b>을 연습해 보세요."
+                },
+                B: {
+                    label: "돌봄형 (과잉 책임지는 해결사)",
+                    desc: "친구가 기뻐야 나도 기쁘고, 친구의 문제까지 내가 해결해 주려다 지치기 쉽습니다. 내 영역을 넘어 타인의 영역까지 들어가는 경향이 있어요.",
+                    tip: "💊 <b>처방전:</b> 친구의 고민은 친구 스스로 해결할 몫입니다. 도와주기 전에 '내가 정말 감당할 수 있는 일인가?' 먼저 나의 감정을 살펴보세요."
+                },
+                C: {
+                    label: "방어형 (철벽 갑옷을 입은 독립가)",
+                    desc: "상처받지 않으려고 마음의 벽을 너무 두껍게 쌓아, 정작 가까운 친구와도 깊은 속마음을 나누기 어렵습니다.",
+                    tip: "💊 <b>처방전:</b> 믿을 만한 친구에게 작은 고민부터 조금씩 털어놓는 <b>'자기 개방'</b>을 시도해 보세요. 갑옷을 조금 내려놓아야 따뜻한 온기가 들어옵니다."
+                },
+                D: {
+                    label: "지배형 (인정과 우월감을 원하는 리더)",
+                    desc: "관심의 중심에 서고 싶고 내 뜻대로 상대를 움직이려 할 때 타인의 경계를 침범하기 쉽습니다. 사소한 비판에도 크게 상처받을 수 있어요.",
+                    tip: "💊 <b>처방전:</b> 나와 친구는 다를 뿐 '틀린 것'이 아닙니다. 상대를 이기려 하기보다 '넌 그렇게 느끼는구나'라며 상대의 입장을 질문해 보세요."
+                }
+            };
+
+            if (maxVal <= 4) {
+                const topNames = topTypes.length > 0 ? topTypes.map(t => typeInfo[t].label.split(' ')[0]).join(', ') : '균형';
+                state.boundaryType = `건강한 경계 유지 (최고 ${maxVal}개 - ${topNames} 경향)`;
+                titleEl.textContent = `🌟 축하합니다! 전반적으로 건강한 자아 경계를 가지고 있어요!`;
+                descEl.textContent = `모든 유형에서 4개 이하로 체크되었습니다. 나와 친구를 적절히 구분하며 균형 잡힌 관계를 맺고 있네요.`;
+                presEl.innerHTML = topTypes.length > 0
+                    ? `다만 상대적으로 점수가 높은 <b>[${topTypes.map(t => typeInfo[t].label).join(' / ')}]</b> 특성이 가끔 나타날 수 있습니다.<br>${typeInfo[topTypes[0]].tip}`
+                    : `지금처럼 나도 소중히 여기고 친구도 존중하는 태도를 꾸준히 유지해 보세요!`;
+            } else {
+                const primary = topTypes[0];
+                state.boundaryType = `${typeInfo[primary].label} (${maxVal}개)`;
+                titleEl.textContent = `🔎 당신은 [${typeInfo[primary].label}] 경향이 강해요!`;
+                descEl.textContent = typeInfo[primary].desc;
+                presEl.innerHTML = typeInfo[primary].tip;
+            }
+
+            const resBox = document.getElementById('boundaryResult');
+            resBox.classList.remove('hidden');
+            resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast("관계 경계 유형 진단이 완료되었습니다!", "🛡️");
+        }
+
+        // [복원] 실전 거절 연습 시뮬레이션
+        const refusalScenarios = [
+            {
+                tag: "교과서 27쪽 실전 상황: 주말 놀이공원 권유",
+                dialogue: "이번 주말에 친구들이랑 놀이공원 놀러 가려고 하는데 너도 무조건 같이 가자! 빠지면 섭섭하다~",
+                choices: [
+                    {
+                        text: "어... 나 사실 주말에 집에서 좀 쉬고 싶은데, 애들이 삐질까 봐 무서우니까 그냥 갈게!",
+                        badge: "⚠️ 순응형 반응 (경계 무너짐)",
+                        feedback: "내 체력과 휴식 욕구를 억누르고 상대의 기분에만 맞추면 결국 지치고 맙니다. 거절할 권리는 나에게 있어요!"
+                    },
+                    {
+                        text: "내가 지금 피곤해 죽겠는데 놀이공원을 왜 가니? 눈치 좀 챙겨라.",
+                        badge: "❌ 공격적 거절 (원칙 2 위반)",
+                        feedback: "거절 의사는 전달되었지만, 상대를 비난하는 표현 때문에 불필요한 갈등이 생깁니다."
+                    },
+                    {
+                        text: "같이 가자고 챙겨줘서 고마워! 그런데 이번 주말은 내가 체력 충전이 꼭 필요해서 집에서 쉬려고 해. 다음 시험 끝나고 같이 놀러 가자!",
+                        badge: "✅ 완벽한 거절! (감사 + 명료한 거절 + 대안 제시)",
+                        feedback: "상대를 비난하지 않고 내 상태를 명료하게 밝힌 뒤, 다음 약속이라는 대안까지 제시한 최고의 거절입니다!"
+                    }
+                ]
+            },
+            {
+                tag: "교실 현실 상황: 매점 가는 길 친구의 돈 부탁",
+                dialogue: "야 나 오늘 지갑 안 가져왔는데 5천 원만 빌려줘! 저번에 빌린 거랑 같이 다음 주에 꼭 갚을게~",
+                choices: [
+                    {
+                        text: "아... 응 알겠어. (속으로는 저번 돈도 안 갚아서 찝찝하지만 말을 못 함)",
+                        badge: "⚠️ 순응형 반응 (경계 침범 허용)",
+                        feedback: "불편함을 숨기고 계속 수락하면 상대는 내가 괜찮은 줄 알고 반복해서 선을 넘게 됩니다."
+                    },
+                    {
+                        text: "야, 넌 저번에 빌린 것도 안 갚고 또 빌려달라고 하냐? 진짜 양심 없다.",
+                        badge: "❌ 비난형 반응 (상대 공격)",
+                        feedback: "상대의 인격을 비난하면 관계가 크게 틀어집니다. 내 상황과 원칙에 초점을 맞추세요."
+                    },
+                    {
+                        text: "미안한데 내가 이번 달 용돈을 딱 맞춰 쓰고 있어서 돈을 더 빌려주기는 어려워. 대신 내 빵 반 나눠줄까?",
+                        badge: "✅ 건강한 경계 거절! (명료한 거절 + 부분 대안)",
+                        feedback: "금전 경계를 분명히 지키면서도 친구를 배려하는 대안을 제시해 우정과 자존감을 모두 지켰습니다!"
+                    }
+                ]
+            },
+            {
+                tag: "SNS/단톡방 상황: 다른 친구 뒷담화 동조 강요",
+                dialogue: "야, 아까 걔 발표할 때 표정 봤냐? 진짜 꼴보기 싫지 않냐? 너도 그렇게 생각하지? 빨리 맞장구쳐 봐.",
+                choices: [
+                    {
+                        text: "어... 그치, 좀 그렇긴 하더라... (마음에도 없는 동조를 함)",
+                        badge: "⚠️ 순응형 반응 (가치관 경계 상실)",
+                        feedback: "무리에서 소외될까 봐 내 가치관과 다른 말에 동조하면 나중에 스스로에게 실망하게 됩니다."
+                    },
+                    {
+                        text: "나는 남 험담하는 얘기에는 끼고 싶지 않아. 우리 딴 얘기하자!",
+                        badge: "✅ 단호하고 건강한 경계 표현!",
+                        feedback: "타인의 부정적인 감정에 휩쓸리지 않고 나의 대화 기준(경계)을 명확하게 선언한 멋진 태도입니다!"
+                    },
+                    {
+                        text: "(아무 대답도 안 하고 단톡방을 바로 나가버린다)",
+                        badge: "⚠️ 방어형 반응 (회피)",
+                        feedback: "상황을 피할 수는 있지만 오해를 살 수 있어요. 부드럽고 분명하게 내 의사를 밝히는 연습이 필요합니다."
+                    }
+                ]
+            }
+        ];
+
+        function loadRefusal(idx) {
+            document.querySelectorAll('.ref-btn').forEach((b, i) => {
+                if (i === idx) {
+                    b.classList.remove('bg-slate-100', 'text-slate-700');
+                    b.classList.add('bg-emerald-600', 'text-white');
+                } else {
+                    b.classList.remove('bg-emerald-600', 'text-white');
+                    b.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            const s = refusalScenarios[idx];
+            document.getElementById('refTag').textContent = s.tag;
+            document.getElementById('refDialogue').textContent = `"${s.dialogue}"`;
+            document.getElementById('refFeedback').classList.add('hidden');
+
+            document.getElementById('refChoices').innerHTML = s.choices.map((c, cIdx) => `
+                <button onclick="selectRefusalChoice(${idx}, ${cIdx})" class="w-full text-left p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm text-slate-100 transition">
+                    <span class="font-bold text-emerald-400 mr-1.5">선택 ${cIdx + 1}.</span> ${c.text}
+                </button>
+            `).join('');
+        }
+
+        function selectRefusalChoice(sIdx, cIdx) {
+            const choice = refusalScenarios[sIdx].choices[cIdx];
+            const fbBox = document.getElementById('refFeedback');
+            document.getElementById('refResultBadge').textContent = choice.badge;
+            document.getElementById('refResultText').textContent = choice.feedback;
+            fbBox.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 6. STEP 4: 서·논술형 글자 수 및 제출 리포트
+        // ==========================================
+        function updateCharCount() {
+            const len = document.getElementById('essay3').value.length;
+            document.getElementById('charCount').textContent = `${len}자 작성됨`;
+        }
+
+        function buildReportText() {
+            const info = document.getElementById('studentInfo').value.trim() || "미입력 학생";
+            const e1 = document.getElementById('essay1').value.trim() || "(미작성)";
+            const e2 = document.getElementById('essay2').value.trim() || "(미작성)";
+            const e3 = document.getElementById('essay3').value.trim() || "(미작성)";
+            const giveupCount = state.balanceChoices.filter(c => c.choice === 'giveup').length;
+
+            return `[사회·정서 수업 활동 결과지 - 나와 타인의 관계 맺기]
+■ 학생 정보: ${info}
+■ 1. 고슴도치 거리게임 최고점수: ${state.gameBestScore}점 / 연애 경계 밸런스 포기 횟수: ${giveupCount}회
+■ 2. 자아 존중감 검사: ${state.seScore !== null ? state.seScore + '점 - ' + state.seLevel : '미실시'}
+■ 3. 관계 경계 유형: ${state.boundaryType} (A:${state.boundaryScores.A} / B:${state.boundaryScores.B} / C:${state.boundaryScores.C} / D:${state.boundaryScores.D})
+
+[서·논술형 과제 답안]
+1) 정중한 거절하기(거절의 3원칙):
+${e1}
+
+2) 나-전달법으로 불편함 표현하기:
+${e2}
+
+3) 종합 성찰 논술:
+${e3}`;
+        }
+
+        function previewReport() {
+            const box = document.getElementById('reportPreviewBox');
+            box.textContent = buildReportText();
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function generateAndCopyReport() {
+            const text = buildReportText();
+            const box = document.getElementById('reportPreviewBox');
+            box.textContent = text;
+            box.classList.remove('hidden');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("결과지가 클립보드에 복사되었습니다! 제출창에 붙여넣기(Ctrl+V) 하세요.", "🎉");
+            } catch (err) {
+                showToast("복사에 실패했습니다. 아래 미리보기 창에서 직접 복사해 주세요.", "⚠️");
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // 초기 렌더링 실행
+        window.onload = function() {
+            renderBalanceGame();
+            renderRosenberg();
+            renderBoundary();
+            loadRefusal(0);
+        };
+    </script>
+</body>
+</html>
