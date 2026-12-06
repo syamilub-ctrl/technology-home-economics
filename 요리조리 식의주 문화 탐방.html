@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>요리조리 식의주 문화 탐방</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { jua: ['Jua', 'sans-serif'], dodum: ['Gowun Dodum', 'sans-serif'], sans: ['Noto Sans KR', 'sans-serif'] },
+          colors: { parchment: '#fdf6e3', ink: '#1e293b', navy: '#173052' }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Noto Sans KR', sans-serif; background: #0284c7; user-select: none; color: #1e293b; }
+    .font-jua { font-family: 'Jua', sans-serif; }
+    .font-dodum { font-family: 'Gowun Dodum', sans-serif; }
+    .rpg-btn { position: relative; border: 3px solid #1e293b; box-shadow: 0 4px 0 #1e293b, inset 0 2px 0 rgba(255,255,255,0.45); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .rpg-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #1e293b; }
+    .rpg-panel { background: #fdf6e3; border: 3px solid #1e293b; box-shadow: 0 6px 0 rgba(15,23,42,0.3); }
+    .passport-frame { background: #fdf8e7; border: 6px solid #1f6f43; box-shadow: 0 10px 30px rgba(15,23,42,0.45); }
+    .ribbon-banner { background: linear-gradient(180deg, #fef3c7 0%, #fde68a 55%, #f59e0b 100%); border: 3px solid #78350f; box-shadow: 0 4px 0 rgba(69,26,3,0.45); }
+    .arcade-joy-base { width: 104px; height: 104px; border-radius: 9999px; background: radial-gradient(circle at 35% 30%, #93c5fd 0%, #60a5fa 60%, #3b82f6 100%); border: 4px solid #1e293b; box-shadow: 0 5px 0 rgba(15,23,42,0.45), inset 0 3px 0 rgba(255,255,255,0.5); position: relative; touch-action: none; }
+    .arcade-joy-knob { width: 42px; height: 42px; border-radius: 9999px; background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%); border: 3.5px solid #1e293b; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    .joy-arrow { position: absolute; width: 0; height: 0; pointer-events: none; }
+    .joy-up { top: 7px; left: 50%; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid #fff; }
+    .joy-down { bottom: 7px; left: 50%; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid #fff; }
+    .joy-left { left: 7px; top: 50%; transform: translateY(-50%); border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 9px solid #fff; }
+    .joy-right { right: 7px; top: 50%; transform: translateY(-50%); border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid #fff; }
+    @keyframes stampDrop { 0% { transform: scale(2) rotate(-18deg); opacity: 0; } 70% { transform: scale(0.92) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-10deg); opacity: 1; } }
+    .stamp-anim { animation: stampDrop 0.45s cubic-bezier(.22,1.28,.56,1) forwards; }
+    @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    .skeleton-shimmer { background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%); background-size: 800px 100%; animation: shimmer 1.2s infinite linear; }
+    .photo-fade { opacity: 0; transition: opacity 0.3s ease; }
+    .photo-fade.loaded { opacity: 1; }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    @keyframes quakeShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes pendulumSwing { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+    @keyframes snowSlide { 0% { transform: translate(0,0); opacity: 1; } 100% { transform: translate(26px,22px); opacity: 0; } }
+    @keyframes floodRise { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .sim-flow { stroke-dasharray: 7 7; animation: flowDash 0.85s linear infinite; }
+    .sim-quake { animation: quakeShake 0.24s linear infinite; }
+    .sim-pendulum { transform-origin: 150px 36px; animation: pendulumSwing 1.4s ease-in-out infinite; }
+    .sim-snow { animation: snowSlide 1.4s linear infinite; }
+    .sim-flood { animation: floodRise 2s ease-in-out infinite; }
+    canvas#gameCanvas, canvas#miniGameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f3e8d2; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #b49a6d; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[160] opacity-0 pointer-events-none transition-all duration-300 -translate-y-2">
+    <div id="toastMsg" class="bg-navy text-amber-200 px-4 py-2 rounded-full shadow-xl text-xs sm:text-sm font-bold border-2 border-amber-300 whitespace-nowrap"></div>
+  </div>
+
+  <!-- Cloud Transition -->
+  <div id="cloudTransition" class="fixed inset-0 z-[130] bg-sky-200/95 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center">
+    <div class="text-center">
+      <div class="text-6xl animate-bounce mb-2">✈️</div>
+      <div id="transitionLabel" class="font-jua text-2xl text-navy">비행 중...</div>
+    </div>
+  </div>
+
+  <!-- 1. TITLE SCREEN -->
+  <section id="titleScreen" class="fixed inset-0 z-30 flex flex-col justify-between bg-gradient-to-b from-[#1e88e5] via-[#64b5f6] to-[#c8e6c9] overflow-y-auto">
+    <header class="flex items-center justify-between px-4 py-3">
+      <div class="bg-white/95 border-2 border-ink px-3 py-1 rounded-full font-jua text-xs sm:text-sm text-navy shadow">🌍 20개국 · 180문제 · 식의주 6종 게임</div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleSound()" class="rpg-btn bg-white px-3 py-1.5 rounded-xl font-jua text-xs sm:text-sm"><span class="sound-icon">🔊</span></button>
+        <button onclick="openModal('resetConfirmModal')" class="rpg-btn bg-rose-100 px-3 py-1.5 rounded-xl font-jua text-xs sm:text-sm text-rose-800">🔄 초기화</button>
+      </div>
+    </header>
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-3 text-center">
+      <div class="inline-flex items-center gap-1.5 bg-amber-300 text-ink font-jua text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-ink shadow mb-2">
+        <span>🍽️ 식</span><span>·</span><span>🧵 의</span><span>·</span><span>🏗️ 주(건설 기술)</span>
+      </div>
+      <h1 class="font-jua text-3xl sm:text-5xl text-white drop-shadow-[0_4px_0_#1e293b] leading-tight">요리조리 식의주 문화 탐방</h1>
+      <p class="mt-2 font-dodum font-bold text-navy text-xs sm:text-base bg-white/90 px-4 py-1.5 rounded-full border-2 border-ink/20 shadow-sm">
+        세계 20개국을 비행하며 식·의·주 문화와 건설 기술을 탐험해요!
+      </p>
+      <div id="titleCard" class="mt-5 w-full max-w-md rpg-panel rounded-3xl p-5 space-y-3"></div>
+    </main>
+    <footer class="text-center py-3 text-[11px] font-bold text-navy/80">요리조리 식의주 문화 탐방 · 태평양 중심 세계 지도 · 20개국 180문제 실사 · 기술·가정 미니오락실</footer>
+  </section>
+
+  <!-- 2. MAIN GAME SCREEN -->
+  <section id="gameScreen" class="fixed inset-0 z-10 hidden">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- TOP-LEFT HUD -->
+    <div class="fixed top-3 left-3 z-20 flex flex-col items-start gap-2">
+      <button onclick="openPassportModal('badges')" class="relative group focus:outline-none" title="여권 열기">
+        <div class="w-12 h-14 bg-[#1f5c34] border-[3px] border-ink rounded-lg shadow-[0_4px_0_#1e293b] flex flex-col items-center justify-center relative">
+          <div class="w-7 h-7 rounded-full border-2 border-amber-300 flex items-center justify-center text-amber-300 text-xs">🌐</div>
+          <div class="w-2.5 h-3 bg-rose-500 border border-ink absolute -bottom-2 left-2 rounded-b-sm"></div>
+        </div>
+        <span id="hudBadgeCount" class="absolute -top-2 -right-2 min-w-[24px] h-6 px-1 rounded-full bg-rose-500 border-2 border-white text-white font-jua text-xs flex items-center justify-center shadow">0</span>
+      </button>
+      <div class="bg-[#fef3c7] border-2 border-ink rounded-full px-2.5 py-0.5 shadow flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded-full bg-amber-400 border border-amber-800 text-[11px] font-black text-amber-950 flex items-center justify-center">C</span>
+        <span id="hudCoins" class="font-jua text-sm text-ink">0</span>
+      </div>
+    </div>
+
+    <!-- TOP-CENTER: World Banner -->
+    <div id="worldLocationBanner" class="fixed top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden">
+      <div id="seaBadge" class="hidden bg-sky-900/90 border-[3px] border-white text-white px-5 py-1.5 rounded-full shadow-xl text-center">
+        <div id="seaBadgeTitle" class="font-jua text-base leading-tight">태평양</div>
+        <div class="text-[11px] text-sky-200 font-bold">바다 위를 날고 있어요</div>
+      </div>
+      <div id="countryRibbon" class="hidden ribbon-banner px-6 py-1.5 rounded-xl text-center">
+        <div id="countryRibbonName" class="font-jua text-lg text-amber-950 leading-tight">대한민국</div>
+        <div id="countryRibbonRegion" class="text-[11px] font-bold text-amber-900/80">아시아·동남아</div>
+      </div>
+    </div>
+
+    <!-- TOP-CENTER: Village HUD -->
+    <div id="villageTopHud" class="fixed top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden flex-col items-center gap-1.5">
+      <div class="bg-[#fdf6e3] border-[3px] border-ink rounded-full px-4 py-1 shadow flex items-center gap-2">
+        <img id="villageFlagImg" src="" alt="" referrerpolicy="no-referrer" class="w-6 h-4 object-cover rounded border border-slate-400" />
+        <span id="villageNameText" class="font-jua text-base text-ink">대한민국</span>
+      </div>
+      <div id="villageProgressDots" class="flex items-center gap-2 bg-white/90 px-3 py-1 rounded-full border-2 border-ink/30 text-[11px] font-jua"></div>
+    </div>
+
+    <!-- TOP-RIGHT HUD -->
+    <div class="fixed top-3 right-3 z-20 flex flex-col items-end gap-2">
+      <div class="flex items-center gap-1.5">
+        <button onclick="goToTitleScreen()" class="rpg-btn bg-[#fdf6e3] px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm text-ink">🏠</button>
+        <button onclick="toggleSound()" class="rpg-btn bg-[#fdf6e3] w-9 h-9 rounded-full flex items-center justify-center text-sm"><span class="sound-icon">🔊</span></button>
+      </div>
+      <div id="worldRightControls" class="flex flex-col items-end gap-2">
+        <button onclick="changeZoom(0.2)" class="rpg-btn bg-[#fdf6e3] w-10 h-10 rounded-full font-black text-xl text-ink flex items-center justify-center">＋</button>
+        <button onclick="changeZoom(-0.2)" class="rpg-btn bg-[#fdf6e3] w-10 h-10 rounded-full font-black text-xl text-ink flex items-center justify-center">－</button>
+        <button onclick="openRadarModal()" class="rpg-btn bg-emerald-100 w-[76px] py-1.5 rounded-2xl flex flex-col items-center justify-center">
+          <span class="text-base">🗺️</span><span class="font-jua text-[11px] text-ink">20개국 지도</span>
+        </button>
+        <button onclick="openArcadeModal()" class="rpg-btn bg-[#fdf6e3] w-[76px] py-1.5 rounded-2xl flex flex-col items-center justify-center">
+          <span class="text-base">🕹️</span><span class="font-jua text-[11px] text-ink">미니오락실</span>
+        </button>
+        <button onclick="openPassportModal('album')" class="rpg-btn bg-sky-100 w-[76px] py-1.5 rounded-2xl flex flex-col items-center justify-center">
+          <span class="text-base">📸</span><span class="font-jua text-[11px] text-ink">사진첩</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTTOM-LEFT: Joystick -->
+    <div class="fixed bottom-4 left-4 z-20">
+      <div id="joystickBase" class="arcade-joy-base">
+        <div class="joy-arrow joy-up"></div><div class="joy-arrow joy-down"></div>
+        <div class="joy-arrow joy-left"></div><div class="joy-arrow joy-right"></div>
+        <div id="joystickKnob" class="arcade-joy-knob"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM-RIGHT: Action Button -->
+    <div class="fixed bottom-5 right-4 z-20">
+      <button id="btnVisitCountry" onclick="visitNearbyCountry()" disabled class="rpg-btn bg-slate-400/80 text-white/80 font-jua text-base px-6 py-3 rounded-2xl">방문하기</button>
+      <button id="btnBackToPlane" onclick="returnToWorldMap()" class="hidden rpg-btn bg-gradient-to-b from-sky-400 to-blue-600 text-white font-jua text-sm sm:text-base px-5 py-3 rounded-2xl">✈️ 비행기 타러 가기</button>
+    </div>
+  </section>
+
+  <!-- 3. ARRIVAL STAMP MODAL -->
+  <div id="arrivalStampModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="rpg-panel w-full max-w-sm rounded-3xl p-6 text-center relative mt-10">
+      <div class="w-28 h-28 rounded-full bg-[#fdf6e3] border-[4px] border-double border-rose-600 mx-auto -mt-20 mb-3 flex flex-col items-center justify-center shadow-lg stamp-anim">
+        <span class="text-xs text-rose-500">✈️ ARRIVAL</span>
+        <span id="arrivalStampCountry" class="font-jua text-lg text-rose-700 leading-tight px-1">대한민국</span>
+        <span id="arrivalStampDate" class="text-[11px] font-bold text-rose-600">2026.12.6</span>
+      </div>
+      <h3 id="arrivalTitle" class="font-jua text-2xl text-navy">대한민국에 도착했어요!</h3>
+      <p class="font-dodum text-sm text-slate-600 mt-1.5">마을을 걸으며 소품도 구경하고, 식·의·주 NPC 3명의 9문제를 풀어 배지를 획득하세요!</p>
+      <button onclick="closeModal('arrivalStampModal')" class="mt-5 w-full rpg-btn bg-emerald-500 text-white font-jua text-lg py-3 rounded-2xl">탐험 시작</button>
+    </div>
+  </div>
+
+  <!-- 4. CREATE PASSPORT MODAL -->
+  <div id="createPassportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="rpg-panel w-full max-w-md rounded-3xl overflow-hidden">
+      <div class="bg-navy text-amber-300 px-5 py-3.5 flex items-center justify-between border-b-[3px] border-ink">
+        <h2 class="font-jua text-xl">🛂 요리조리 식의주 여권 발급</h2>
+        <button onclick="closeModal('createPassportModal')" class="text-white text-2xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block font-jua text-sm text-navy mb-1">여행자 별칭</label>
+          <input id="inputNickname" type="text" maxlength="12" placeholder="예: 기술박사 민수, 탐험가 지우" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink/30 focus:border-sky-500 focus:outline-none font-bold bg-white" />
+        </div>
+        <div>
+          <label class="block font-jua text-sm text-navy mb-1.5">캐릭터 선택</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="pickBoy" onclick="selectAvatar('boy')" class="p-3 rounded-2xl border-[3px] border-sky-500 bg-sky-50 font-jua text-sm flex flex-col items-center gap-1"><span class="text-3xl">👦</span> 남자 여행자</button>
+            <button type="button" id="pickGirl" onclick="selectAvatar('girl')" class="p-3 rounded-2xl border-[3px] border-slate-200 bg-white font-jua text-sm flex flex-col items-center gap-1"><span class="text-3xl">👧</span> 여자 여행자</button>
+          </div>
+        </div>
+        <button onclick="finishCreatePassport()" class="w-full rpg-btn bg-amber-400 text-ink font-jua text-xl py-3 rounded-2xl">✈️ 20개국 세계여행 출발!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 20-COUNTRY RADAR MODAL -->
+  <div id="radarModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3">
+    <div class="rpg-panel w-full max-w-2xl max-h-[88vh] rounded-3xl flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-5 py-3.5 flex items-center justify-between border-b-[3px] border-ink shrink-0">
+        <div>
+          <h2 class="font-jua text-lg sm:text-xl text-amber-300">🗺️ 20개국 세계 지도 레이더</h2>
+          <div class="text-[11px] text-sky-200">나라를 누르면 비행기가 해당 나라로 자동 비행합니다!</div>
+        </div>
+        <button onclick="closeModal('radarModal')" class="text-2xl font-bold">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll space-y-4 flex-1" id="radarGridContainer"></div>
+    </div>
+  </div>
+
+  <!-- 6. EXPLORE & 3-QUESTION QUIZ MODAL -->
+  <div id="exploreModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3">
+    <div class="rpg-panel w-full max-w-2xl max-h-[92vh] rounded-3xl flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3 flex items-center justify-between border-b-[3px] border-ink shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="exploreFlagImg" src="" alt="" referrerpolicy="no-referrer" class="w-9 h-6 object-cover rounded border border-white/50 shrink-0" />
+          <div class="min-w-0">
+            <div id="exploreSubTitle" class="text-[11px] font-bold text-amber-200 truncate">대한민국 · 주(건설 기술)</div>
+            <h3 id="exploreTitle" class="font-jua text-lg sm:text-2xl leading-tight truncate">한옥</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('exploreModal')" class="w-9 h-9 rounded-full bg-white/20 text-xl font-bold flex items-center justify-center shrink-0">&times;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto custom-scroll space-y-4 flex-1">
+        <!-- STEP 1: LEARN -->
+        <div id="exploreStepLearn" class="space-y-3">
+          <div id="cultureLearnBlock" class="hidden space-y-3">
+            <div id="cultureRealPhotoCard" class="w-full h-52 sm:h-60 rounded-2xl overflow-hidden border-[3px] border-ink/20 bg-slate-200 relative"></div>
+            <div class="bg-white rounded-2xl p-3.5 border-2 border-amber-800/20 space-y-1">
+              <div class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">🌍 기후·자연환경과 생활 문화</div>
+              <p id="cultureDescText" class="font-dodum text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div id="techBlueprintBlock" class="hidden space-y-3">
+            <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-2xl gap-1 border border-slate-300">
+              <button id="btnDualPhoto" onclick="switchShelterView('photo')" class="py-2 rounded-xl font-jua text-xs sm:text-sm bg-white text-navy shadow">📷 실제 건축 사진</button>
+              <button id="btnDualXray" onclick="switchShelterView('xray')" class="py-2 rounded-xl font-jua text-xs sm:text-sm text-slate-600">🔬 건설 구조 투시도 (X-Ray)</button>
+            </div>
+            <div id="shelterPhotoPanel">
+              <div id="shelterMainPhotoCard" class="w-full h-52 sm:h-60 rounded-2xl overflow-hidden border-[3px] border-ink/20 bg-slate-200 relative"></div>
+            </div>
+            <div id="shelterXrayPanel" class="hidden bg-[#0f2540] rounded-2xl p-3.5 border-[3px] border-sky-400 text-white space-y-2.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="font-jua text-sm text-amber-300">📐 인터랙티브 건설 기술 투시도</div>
+                <div id="blueprintStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-300/50">기본 외관</div>
+              </div>
+              <div class="w-full h-44 bg-[#143052] rounded-xl border border-sky-400/30 relative overflow-hidden flex items-center justify-center">
+                <div id="blueprintSvgInner" class="relative z-10 w-full h-full flex items-center justify-center p-2"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="toggleBlueprintMode('xray')" class="rpg-btn bg-sky-500 text-white font-jua py-2 rounded-xl text-xs sm:text-sm">🔍 구조 투시 (X-Ray)</button>
+                <button onclick="toggleBlueprintMode('sim')" class="rpg-btn bg-amber-400 text-ink font-jua py-2 rounded-xl text-xs sm:text-sm">⚡ 환경·힘 시뮬레이션</button>
+              </div>
+              <div id="blueprintLiveCaption" class="text-xs text-sky-100 bg-white/10 rounded-xl px-3 py-2 font-dodum"></div>
+            </div>
+            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 space-y-1.5 text-xs">
+              <div class="font-jua text-sky-900 text-sm">🏗️ 핵심 건설 기술 원리</div>
+              <div><strong>🌦️ 환경:</strong> <span id="techTagEnv" class="font-dodum"></span></div>
+              <div><strong>🏗️ 핵심 기술:</strong> <span id="techTagCore" class="font-dodum"></span></div>
+              <div><strong>⚙️ 공학 원리:</strong> <span id="techTagPrinciple" class="font-dodum"></span></div>
+            </div>
+          </div>
+
+          <button id="btnGoToQuiz" onclick="startSpotQuiz()" class="w-full rpg-btn bg-emerald-500 text-white font-jua text-base sm:text-lg py-3 rounded-2xl">📝 3문제 퀴즈 도전하기 →</button>
+        </div>
+
+        <!-- STEP 2: 3-QUESTION QUIZ WITH REAL PHOTO PER QUESTION -->
+        <div id="exploreStepQuiz" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="spotQuizStepBadge" class="bg-sky-100 text-sky-900 font-jua text-xs sm:text-sm px-3 py-1 rounded-full border border-sky-300">문제 1 / 3</span>
+            <button onclick="toggleSpotHint()" class="text-xs font-jua bg-amber-100 text-amber-900 px-3 py-1 rounded-full border border-amber-300">💡 힌트</button>
+          </div>
+          <div id="spotHintBox" class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-xs font-dodum text-amber-900"></div>
+          <div id="quizPhotoThumb" class="w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-ink/20 bg-slate-200 relative"></div>
+          <p id="quizQuestionText" class="font-jua text-base sm:text-lg text-navy leading-snug bg-white p-3 rounded-2xl border-2 border-ink/15"></p>
+          <div id="quizOptionsBox" class="space-y-2"></div>
+          <div id="quizFeedbackBox" class="hidden p-3 rounded-2xl text-sm font-bold"></div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="showLearnStep()" class="text-xs sm:text-sm font-bold text-slate-600 px-3 py-2">← 설명 보기</button>
+            <button id="btnQuizNext" onclick="nextSpotQuiz()" class="hidden rpg-btn bg-sky-500 text-white font-jua px-5 py-2 rounded-xl">다음 문제 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. LIGHTBOX MODAL -->
+  <div id="photoLightboxModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/90 p-4" onclick="closeModal('photoLightboxModal')">
+    <div class="max-w-3xl w-full bg-white rounded-3xl p-3 space-y-2" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-2">
+        <div id="lightboxTitle" class="font-jua text-base sm:text-xl text-navy truncate">사진 크게 보기</div>
+        <button onclick="closeModal('photoLightboxModal')" class="w-9 h-9 rounded-full bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <div class="w-full max-h-[68vh] rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="확대 사진" referrerpolicy="no-referrer" class="max-w-full max-h-[68vh] object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. PAGINATED PASSPORT MODAL -->
+  <div id="passportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="passport-frame w-full max-w-3xl max-h-[92vh] rounded-[28px] flex flex-col overflow-hidden">
+      <div class="px-4 pt-4 pb-2 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="passportOwnerPill" class="bg-white border-2 border-ink/20 px-3 py-1 rounded-full font-jua text-sm text-navy">✈️ 여권</span>
+          <span id="passportBadgePill" class="bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-full font-jua text-xs sm:text-sm text-amber-900">배지 0 / 20</span>
+          <span id="passportCoinPill" class="bg-yellow-100 border-2 border-amber-400 px-2.5 py-1 rounded-full font-jua text-xs text-amber-950">🪙 0</span>
+        </div>
+        <button onclick="closeModal('passportModal')" class="w-9 h-9 rounded-full bg-rose-400 border-2 border-ink text-white text-xl font-bold shrink-0">&times;</button>
+      </div>
+      <div class="px-4 pb-2 flex gap-1.5 overflow-x-auto shrink-0">
+        <button id="tabBtnBadges" onclick="switchPassportTab('badges')" class="px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2">🎖 나라 배지</button>
+        <button id="tabBtnCulture" onclick="switchPassportTab('culture')" class="px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2">🍽️ 식의주 대회</button>
+        <button id="tabBtnTech" onclick="switchPassportTab('tech')" class="px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2">🏗️ 건설 대회</button>
+        <button id="tabBtnAlbum" onclick="switchPassportTab('album')" class="px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2">📸 사진첩</button>
+        <button id="tabBtnSave" onclick="switchPassportTab('save')" class="px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2">💾 기록 보관</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll flex-1">
+        <div id="passportTabBadges" class="space-y-4">
+          <div id="badgeMedalGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+          <div class="flex items-center justify-center gap-4 pt-2 border-t-2 border-dashed border-emerald-700/20">
+            <button onclick="changeBadgePage(-1)" class="rpg-btn bg-white w-10 h-9 rounded-full font-black text-navy">◀</button>
+            <span id="badgePageLabel" class="bg-white border-2 border-ink/20 px-4 py-1 rounded-full font-jua text-sm text-navy">1 / 2</span>
+            <button onclick="changeBadgePage(1)" class="rpg-btn bg-white w-10 h-9 rounded-full font-black text-navy">▶</button>
+          </div>
+        </div>
+        <div id="passportTabCulture" class="hidden space-y-3">
+          <div id="contestCultureIntro" class="bg-white rounded-2xl p-5 border-2 border-sky-200 text-center space-y-3">
+            <div class="text-5xl">🍽️🧵🏗️</div>
+            <h3 class="font-jua text-xl text-navy">20개국 식·의·주 180문제 퀴즈 대회</h3>
+            <p class="font-dodum text-sm text-slate-600">무작위 10문제가 실사 사진과 함께 출제됩니다!</p>
+            <div id="bestCultureLabel" class="font-jua text-sky-700">최고 점수: 0점</div>
+            <button onclick="startPassportContest('culture')" class="rpg-btn bg-sky-500 text-white font-jua text-lg px-8 py-2.5 rounded-2xl">🏆 대회 시작!</button>
+          </div>
+          <div id="contestCulturePlay" class="hidden space-y-3"></div>
+        </div>
+        <div id="passportTabTech" class="hidden space-y-3">
+          <div id="contestTechIntro" class="bg-white rounded-2xl p-5 border-2 border-amber-200 text-center space-y-3">
+            <div class="text-5xl">🏗️📐</div>
+            <h3 class="font-jua text-xl text-navy">20개국 건설 기술 마스터 대회</h3>
+            <p class="font-dodum text-sm text-slate-600">세계 건설 기술 60문제 중 10문제 도전!</p>
+            <div id="bestTechLabel" class="font-jua text-amber-700">최고 점수: 0점</div>
+            <button onclick="startPassportContest('tech')" class="rpg-btn bg-amber-400 text-ink font-jua text-lg px-8 py-2.5 rounded-2xl">🏗️ 대회 시작!</button>
+          </div>
+          <div id="contestTechPlay" class="hidden space-y-3"></div>
+        </div>
+        <div id="passportTabAlbum" class="hidden space-y-3">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 text-xs font-dodum flex items-center justify-between">
+            <span>📸 식·의·주 각 3문제를 완료하면 실사 폴라로이드가 수집됩니다!</span>
+            <span id="albumCountBadge" class="font-jua bg-amber-400 text-ink px-2.5 py-0.5 rounded-full">0 / 60</span>
+          </div>
+          <div id="photoAlbumGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+        <div id="passportTabSave" class="hidden space-y-3">
+          <div class="bg-white p-4 rounded-2xl border-2 border-ink/15 space-y-2">
+            <h4 class="font-jua text-base text-navy">📋 저장 코드 / JSON 내보내기</h4>
+            <textarea id="exportCodeArea" readonly rows="3" class="w-full p-2 text-xs font-mono bg-slate-50 border rounded-xl"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySaveCode()" class="rpg-btn bg-sky-500 text-white font-jua px-4 py-2 rounded-xl text-xs">📋 코드 복사</button>
+              <button onclick="downloadSaveJson()" class="rpg-btn bg-emerald-500 text-white font-jua px-4 py-2 rounded-xl text-xs">⬇ JSON 다운로드</button>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border-2 border-ink/15 space-y-2">
+            <h4 class="font-jua text-base text-navy">📂 저장 코드 / JSON 불러오기</h4>
+            <textarea id="importCodeArea" rows="3" placeholder="저장 코드를 붙여넣거나 JSON 파일을 여세요..." class="w-full p-2 text-xs font-mono bg-slate-50 border rounded-xl"></textarea>
+            <div class="flex flex-wrap gap-2 items-center">
+              <button onclick="applyImportCode()" class="rpg-btn bg-indigo-500 text-white font-jua px-4 py-2 rounded-xl text-xs">코드 불러오기</button>
+              <label class="rpg-btn bg-amber-100 text-ink font-jua px-4 py-2 rounded-xl text-xs cursor-pointer">📁 JSON 열기<input type="file" accept=".json" onchange="uploadSaveJson(event)" class="hidden" /></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. MIDDLE-SCHOOL 기술·가정 MINI ARCADE MODAL (식 2 · 의 2 · 주 2) -->
+  <div id="arcadeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3">
+    <div class="rpg-panel w-full max-w-md sm:max-w-lg max-h-[92vh] rounded-[28px] flex flex-col overflow-hidden">
+      <div class="px-5 pt-4 pb-2 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🕹️</span>
+          <h2 class="font-jua text-xl text-navy">요리조리 미니오락실</h2>
+          <span class="bg-[#fef3c7] border-2 border-amber-500 rounded-full px-2.5 py-0.5 font-jua text-xs text-amber-950 flex items-center gap-1">
+            <span class="w-4 h-4 rounded-full bg-amber-400 text-[10px] font-black flex items-center justify-center">C</span>
+            <span id="arcadeCoinNum">0</span>
+          </span>
+        </div>
+        <button onclick="closeArcadeModal()" class="w-9 h-9 rounded-full bg-rose-400 border-2 border-ink text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-4 pt-2 overflow-y-auto custom-scroll flex-1">
+        <div id="arcadeMenu" class="space-y-3">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 text-[11px] font-dodum text-amber-950">
+            💡 <strong>식 2 · 의 2 · 주 2</strong> 총 6종 게임을 바로 플레이할 수 있어요! 해당 나라 배지를 모으면 보상 코인이 <strong>2배</strong>!
+          </div>
+          <div id="arcadeGameList" class="space-y-3"></div>
+          <button onclick="closeArcadeModal()" class="mt-2 w-full rpg-btn bg-sky-400 text-white font-jua text-lg py-2.5 rounded-2xl">돌아가기</button>
+        </div>
+        <div id="arcadePlayWrap" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-jua gap-1">
+            <span id="mgTitle" class="text-navy truncate">미니게임</span>
+            <span id="mgTimer" class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full shrink-0">⏱ 45초</span>
+            <span id="mgScore" class="text-sky-700 shrink-0">점수: 0</span>
+          </div>
+          <div id="mgStageArea" class="w-full rounded-2xl overflow-hidden border-[3px] border-ink bg-slate-900 relative"></div>
+          <div id="mgControlsArea" class="space-y-2"></div>
+        </div>
+        <div id="arcadeResult" class="hidden text-center space-y-3.5 py-4">
+          <div class="text-6xl">🏆</div>
+          <h3 id="arcadeResTitle" class="font-jua text-2xl text-navy">챌린지 완료!</h3>
+          <p id="arcadeResScore" class="text-base font-bold text-purple-700"></p>
+          <p id="arcadeResReward" class="text-sm font-jua text-amber-600"></p>
+          <div class="flex justify-center gap-3">
+            <button onclick="showArcadeMenu()" class="rpg-btn bg-slate-200 text-ink font-jua px-5 py-2 rounded-xl">목록으로</button>
+            <button id="btnArcadeRetry" class="rpg-btn bg-emerald-500 text-white font-jua px-5 py-2 rounded-xl">다시 도전</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/75 p-4">
+    <div class="rpg-panel w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="font-jua text-xl text-rose-900">기록을 초기화할까요?</h3>
+      <p class="text-sm font-dodum text-slate-600">모은 20개국 배지, 180문제 기록, 코인이 모두 삭제됩니다.</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('resetConfirmModal')" class="flex-1 rpg-btn bg-slate-200 font-jua py-2.5 rounded-xl">취소</button>
+        <button onclick="confirmResetData()" class="flex-1 rpg-btn bg-rose-500 text-white font-jua py-2.5 rounded-xl">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. RETRO WEB AUDIO
+    ========================================================================= */
+    const SoundFX = {
+      ctx: null, enabled: true,
+      init() { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } if (this.ctx?.state === 'suspended') this.ctx.resume(); },
+      tone(f, type = 'square', dur = 0.08, vol = 0.06, slide = null) {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (!this.ctx) return;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, this.ctx.currentTime);
+          if (slide) o.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      click() { this.tone(660, 'triangle', 0.05, 0.08, 880); },
+      coin() { this.tone(987, 'square', 0.06, 0.06); setTimeout(() => this.tone(1318, 'square', 0.12, 0.06), 65); },
+      stamp() { this.tone(130, 'sawtooth', 0.12, 0.11, 65); },
+      correct() { this.tone(523, 'square', 0.07, 0.06); setTimeout(() => this.tone(659, 'square', 0.07, 0.06), 75); setTimeout(() => this.tone(784, 'square', 0.13, 0.07), 150); },
+      perfect() { this.tone(784, 'triangle', 0.06, 0.08); setTimeout(() => this.tone(1046, 'triangle', 0.14, 0.09), 60); },
+      tick() { this.tone(420, 'triangle', 0.03, 0.04); },
+      wrong() { this.tone(190, 'sawtooth', 0.14, 0.07, 110); }
+    };
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.querySelectorAll('.sound-icon').forEach(el => el.textContent = SoundFX.enabled ? '🔊' : '🔇');
+      showToast(SoundFX.enabled ? '🔊 사운드 ON' : '🔇 사운드 OFF');
+    }
+
+    /* =========================================================================
+       2. 20 COUNTRIES & 180 QUESTIONS (식3 · 의3 · 주3, EACH WITH REAL WIKI PHOTO)
+    ========================================================================= */
+    const COUNTRIES = [
+      { id:'korea', iso2:'kr', region:'아시아·동남아', name:'대한민국', lat:37.5, lon:127.0,
+        theme:{ ground:'#6ab04c', path:'#d1d5db', roof:'#334155', landmark:'hanok' },
+        props:[{type:'pine',x:175,y:610,msg:'소나무는 사계절 내내 푸르구나!'},{type:'lantern',x:290,y:515,msg:'밤을 밝히는 전통 석등이 멋져요!'},{type:'bench',x:720,y:590,msg:'한옥 처마 곡선이 정말 아름다워요.'}],
+        food:{ title:'비빔밥·김치', wiki:'Bibimbap', desc:'뚜렷한 사계절 덕분에 제철 나물 비빔밥과 겨울 대비 발효 김치 문화가 발달했습니다.',
+          q:[
+            ['비빔밥과 김치 같은 발효 저장 음식이 발달한 한국의 자연환경은?',['사계절이 뚜렷함','일 년 내내 열대 우림','비 없는 사막','만년설 극지'],0,'겨울에 신선한 채소를 구하기 어려웠어요.','Bibimbap'],
+            ['김치를 땅속 장독에 묻어 보관한 과학적 이유는?',['일정한 저온 유지로 발효 속도 조절','소금을 녹이기 위해','햇볕에 말리기 위해','얼려 깨뜨리려고'],0,'땅속은 온도 변화가 적어요.','Kimchi'],
+            ['비빔밥에 여러 색깔의 제철 나물을 고루 올리는 영양학적 장점은?',['다양한 영양소의 균형 섭취','매운맛만 강조','1년 장기 보관','고기만 섭취'],0,'탄수화물·비타민·무기질이 고루 들어 있어요.','Namul']
+          ]},
+        clothing:{ title:'한복', wiki:'Hanbok', desc:'품이 넉넉해 여름엔 바람이 잘 통하고 겨울엔 솜을 두어 보온하는 사계절 맞춤 의복입니다.',
+          q:[
+            ['한복이 한국의 사계절에 잘 적응하는 구조적 특징은?',['품이 넉넉해 통풍과 겹쳐 입기에 유리','비닐 방수 코팅','무거운 금속 갑옷','소매가 없음'],0,'여름엔 시원하고 겨울엔 겹쳐 입어요.','Hanbok'],
+            ['여름철 한복에서 바람이 잘 통하도록 주로 사용한 천연 직물은?',['모시와 삼베','북극곰 털','두꺼운 양모','합성 고무'],0,'한산 모시가 유명해요!','Ramie'],
+            ['겨울철 한복에서 보온을 높이기 위해 천 사이에 솜을 넣어 바느질하는 기법은?',['누비(누빔)','염색','방수 코팅','구멍 뚫기'],0,'공기층이 열을 가둬줘요.','Jeogori']
+          ]},
+        shelter:{ title:'한옥', wiki:'Hanok', simType:'ondol', shortTech:'온돌 복사열 & 목조 결구법',
+          env:'겨울엔 춥고 여름엔 무더운 사계절', core:'온돌 바닥 복사 난방 + 못 없는 목조 결구법', principle:'구들장이 열을 저장해 방바닥 전체로 복사열을 전달하고, 나무를 홈에 끼워 맞춰 지진 진동을 분산합니다.',
+          q:[
+            ['한옥에서 쇠못 없이 나무를 홈에 끼워 맞춰 하중을 분산하는 건설 기술은?',['목조 결구법(짜맞춤)','유리 커튼월','말뚝 파일 기초','현수교 케이블'],0,'나무를 퍼즐처럼 끼워 맞춰요.','Hanok'],
+            ['온돌이 아궁이 불길로 방 전체를 오래 따뜻하게 유지하는 열전달 원리는?',['구들장의 축열과 바닥 복사 난방','천장 선풍기 대류','얼음벽 단열','태양광 패널'],0,'돌이 열을 저장했다가 천천히 내보내요.','Ondol'],
+            ['한옥 처마가 여름과 겨울의 햇빛을 조절하는 패시브 건축 원리는?',['여름 높은 해는 가리고 겨울 낮은 해는 들임','일 년 내내 햇빛 차단','비를 집 안으로 모음','눈을 지붕에 쌓아둠'],0,'계절마다 태양 고도가 달라요.','Bukchon Hanok Village']
+          ]}
+      },
+      { id:'japan', iso2:'jp', region:'아시아·동남아', name:'일본', lat:35.7, lon:139.7,
+        theme:{ ground:'#78be54', path:'#cbd5e1', roof:'#b91c1c', landmark:'pagoda' },
+        props:[{type:'sakura',x:180,y:600,msg:'벚꽃 잎이 흩날리는 봄날이에요!'},{type:'lantern',x:690,y:520,msg:'신사 앞 돌석등이 고요하게 서 있어요.'},{type:'bench',x:720,y:650,msg:'눈 덮인 후지산이 멋지게 보여요!'}],
+        food:{ title:'초밥 (스시)', wiki:'Sushi', desc:'사면이 바다인 섬나라 환경 덕분에 신선한 해산물과 식초 밥을 결합한 초밥이 발달했습니다.',
+          q:[
+            ['일본에서 초밥 등 해산물 요리가 크게 발달한 지리적 배경은?',['사면이 바다인 섬나라','건조한 내륙 사막','만년설 고산','바다 없는 분지'],0,'바다에 둘러싸여 있어요.','Sushi'],
+            ['초밥을 만들 때 밥에 식초를 섞는 실용적인 이유는?',['식초의 산성으로 부패 방지와 감칠맛','밥을 얼리기 위해','바삭하게 튀기려고','검게 만들려고'],0,'식초에는 항균 효과가 있어요.','Nigirizushi'],
+            ['일본에서 된장국(미소시루)과 간장 등 발효 식품이 발달한 기후는?',['따뜻하고 습한 해양성 기후','영하 40도 툰드라','건조 사막','극지방 빙원'],0,'발효 미생물이 잘 자라는 환경이에요.','Miso soup']
+          ]},
+        clothing:{ title:'기모노·유카타', wiki:'Kimono', desc:'넓은 소매와 허리띠(오비)가 특징이며, 덥고 습한 여름에는 얇은 면 유카타를 입습니다.',
+          q:[
+            ['일본의 덥고 습한 여름 축제 때 입는 얇은 면 의복은?',['유카타','파카','델','판초'],0,'여름 불꽃축제 때 입어요.','Yukata'],
+            ['기모노의 소매가 넓고 겨드랑이 부분이 트여 있는 실용적 이유는?',['덥고 습한 기후에서 통풍을 돕기 위해','돌을 넣기 위해','눈을 막기 위해','방수 기능'],0,'공기가 드나드는 통로예요.','Kimono'],
+            ['기모노를 입을 때 허리에 넓게 둘러 옷을 고정하는 띠는?',['오비','사바이','타탄','클롬펀'],0,'두 글자 일본어예요.','Obi (sash)']
+          ]},
+        shelter:{ title:'목탑·면진 공법', wiki:'Hōryū-ji', simType:'seismic', shortTech:'적층고무 면진장치 & 내진 심주',
+          env:'지진이 매우 잦은 환태평양 지진대', core:'심주(중심 기둥) 제진 + 적층고무 면진장치', principle:'땅과 건물 사이 적층고무 베어링으로 지진 흔들림을 차단하고, 목탑 중앙 심주로 진동을 상쇄합니다.',
+          q:[
+            ['땅과 건물 사이에 적층고무 베어링을 두어 지진 흔들림을 차단하는 공법은?',['면진 공법','온돌 난방','급경사 지붕','윈드캐처'],0,'지진을 면(피)하게 해줘요.','Base isolation'],
+            ['일본 5층 목탑이 대지진에도 무너지지 않는 전통 제진 구조는?',['중앙의 독립된 심주(중심 기둥)','두꺼운 벽돌 외벽','지하 얼음 기초','유리 커튼월'],0,'가운데 기둥이 진자처럼 움직여요.','Hōryū-ji'],
+            ['일본 전통 가옥 바닥에 깔아 여름 습도를 조절하는 짚 바닥재는?',['다다미','구들장','대리석','철판'],0,'왕골을 엮어 만든 바닥재예요.','Tatami']
+          ]}
+      },
+      { id:'mongolia', iso2:'mn', region:'아시아·동남아', name:'몽골', lat:47.9, lon:106.9,
+        theme:{ ground:'#a3c953', path:'#eab308', roof:'#f8fafc', landmark:'ger' },
+        props:[{type:'horse',x:185,y:615,msg:'드넓은 초원을 달리는 몽골 말이에요!'},{type:'pine',x:720,y:580,msg:'초원 바람이 시원하게 불어와요.'},{type:'bench',x:260,y:515,msg:'밤에는 쏟아지는 은하수를 볼 수 있어요!'}],
+        food:{ title:'허르헉', wiki:'Khorkhog', desc:'불에 달군 강돌과 양고기를 솥에 넣어 열전도로 쪄 먹는 몽골 유목민의 전통 잔치 요리입니다.',
+          q:[
+            ['몽골의 허르헉은 양고기를 무엇과 함께 솥에 넣어 익힐까요?',['불에 뜨겁게 달군 돌','북극 얼음','라임즙','바닷물'],0,'강돌의 열전도를 이용해요.','Khorkhog'],
+            ['몽골 유목민의 식단에 육류와 유제품이 중심이 된 자연환경은?',['목축에 유리한 건조 초원','열대 우림','섬나라','빙하 극지'],0,'양·소·말을 기르며 이동해요.','Mongolian cuisine'],
+            ['몽골에서 말린 치즈(아롤)를 즐겨 먹는 실용적 이유는?',['이동 중 보관이 쉽고 열량 보충','얼음 간식용','생선 비린내 제거','비가 너무 많아서'],0,'유목 이동 시 상하지 않아야 해요.','Aaruul']
+          ]},
+        clothing:{ title:'델 (Deel)', wiki:'Deel (clothing)', desc:'초원의 큰 일교차와 강풍을 막고 말을 타기 편하게 만든 길고 넉넉한 전통 의복입니다.',
+          q:[
+            ['몽골 전통 의복 델이 길고 넉넉한 가장 큰 이유는?',['초원의 강풍과 큰 일교차 대비','열대 폭우 대비','수영용','모래놀이용'],0,'낮엔 햇볕, 밤엔 추위를 막아요.','Deel (clothing)'],
+            ['델을 입을 때 허리에 단단히 묶는 허리띠의 실용적 역할은?',['찬 바람 차단과 승마 시 허리 지지','물속 부력','소매 줄임','장식용만'],0,'틈새 바람을 막아줘요.','Mongolian clothing'],
+            ['몽골 전통 장화 앞코가 위로 휘어 올라간 이유는?',['초원 땅을 덜 파헤치고 말 등자에 잘 걸림','스케이트용','물고기 잡이용','눈사태 방지'],0,'승마 시 발이 안정적이에요.','Gutal']
+          ]},
+        shelter:{ title:'게르 (Ger)', wiki:'Yurt', simType:'wind_dome', shortTech:'접이식 격자 프레임 & 돔형 풍하중 분산',
+          env:'강풍이 불고 이동이 잦은 건조 초원', core:'접이식 격자 프레임 + 원형 공기역학 돔', principle:'원형 곡면이 초원의 강풍 저항을 줄여주고, 접이식 격자벽으로 2시간 만에 조립·해체합니다.',
+          q:[
+            ['게르가 초원의 강풍을 견디고 빠르게 이동할 수 있는 건설 원리는?',['접이식 격자 프레임과 원형 풍하중 분산','철근 콘크리트 벽','지하 암반 굴착','유리 커튼월'],0,'둥근 벽이 바람을 흘려보내요.','Yurt'],
+            ['게르 천장 중앙의 둥근 창(토노)이 하는 공학적 역할은?',['채광·연기 배출·서까래 지지','빗물 탱크','얼음 보관','엘리베이터'],0,'빛이 들어오고 연기가 나가요.','Toono'],
+            ['게르 외벽을 두꺼운 양모 펠트로 감싸는 이유는?',['가볍고 단열성이 뛰어나 혹한 차단','투명하게 보려고','물에 띄우려고','소리를 울리려고'],0,'양모 속 공기층이 단열을 해요.','Felt']
+          ]}
+      },
+      { id:'vietnam', iso2:'vn', region:'아시아·동남아', name:'베트남', lat:21.0, lon:105.8,
+        theme:{ ground:'#52b788', path:'#d4a373', roof:'#92400e', landmark:'stilt' },
+        props:[{type:'lantern_vn',x:185,y:590,msg:'호이안의 비단 등불이 반짝여요!'},{type:'palm',x:730,y:580,msg:'열대 야자수가 시원한 그늘을 만들어 줘요.'},{type:'bench',x:265,y:515,msg:'강가 수상 고상가옥이 신기해요!'}],
+        food:{ title:'쌀국수 (퍼)', wiki:'Pho', desc:'풍부한 쌀 생산량과 향긋한 허브·향신료가 어우러진 베트남 대표 국수 요리입니다.',
+          q:[
+            ['베트남 쌀국수(퍼)가 발달한 자연환경적 배경은?',['따뜻하고 비가 많아 쌀농사가 발달함','일 년 내내 눈','건조 사막','고산 지대'],0,'메콩·홍강 삼각주는 세계적 쌀 생산지예요.','Pho'],
+            ['쌀국수에 라임·고수 등 허브를 곁들이는 이유는?',['더운 날씨에 입맛을 돋우고 신선도 유지','얼음을 얼리려고','면을 굳히려고','단맛만 내려고'],0,'상큼한 향이 더위를 식혀줘요.','Vietnamese cuisine'],
+            ['베트남에서 라이스페이퍼에 신선한 채소와 새우를 싸 먹는 음식은?',['월남쌈 (고이꾸온)','치즈 퐁듀','피시 앤 칩스','푸틴'],0,'불을 덜 쓰고 먹는 건강식이에요.','Gỏi cuốn']
+          ]},
+        clothing:{ title:'아오자이·논라', wiki:'Áo dài', desc:'옆트임이 깊고 얇은 비단으로 만들어 덥고 습한 날씨에도 바람이 잘 통하는 전통 의복입니다.',
+          q:[
+            ['베트남 아오자이에 깊은 옆트임이 있는 실용적인 이유는?',['덥고 습한 날씨에 통풍과 활동성 향상','눈보라 차단','갑옷 겹쳐 입기','주머니 숨김'],0,'바람이 솔솔 통해요.','Áo dài'],
+            ['베트남 원뿔형 삿갓(논라)이 뾰족한 모양인 기후적 이유는?',['강한 햇볕 차단과 열대 폭우 배출','눈을 쌓아두려고','바람에 날리려고','무겁게 하려고'],0,'양산과 우산 역할을 동시에 해요.','Nón lá'],
+            ['아오자이를 만들 때 주로 쓰는 가볍고 시원한 소재는?',['비단(실크)과 얇은 면','두꺼운 양모','북극 모피','방수 고무'],0,'열대 기후에 쾌적한 소재예요.','Silk']
+          ]},
+        shelter:{ title:'수상 고상가옥', wiki:'Stilt house', simType:'flood_stilt', shortTech:'말뚝 파일 기초 & 중정 자연 통풍',
+          env:'우기 홍수가 잦고 고온다습한 하천·도심', core:'말뚝(파일) 기초 공법 + 튜브하우스 중앙 중정 환기', principle:'긴 말뚝으로 집을 띄워 홍수·습기를 피하고, 도심 튜브하우스는 중앙 중정으로 더운 공기를 위로 빼냅니다.',
+          q:[
+            ['베트남 수상 고상가옥이 우기 홍수와 지면 습기를 막는 기초 공법은?',['말뚝(파일) 기초 공법','온돌 구들장','얼음 돔','강철 커튼월'],0,'긴 기둥으로 바닥을 띄워요.','Stilt house'],
+            ['베트남 도심의 좁고 긴 집(튜브하우스)이 열기를 빼기 위해 중앙에 두는 공간은?',['하늘로 뚫린 중앙 중정(통풍 샤프트)','지하 보일러','밀폐 유리벽','얼음 창고'],0,'굴뚝 효과로 더운 공기가 빠져요.','Tube house'],
+            ['고상가옥 1층 기둥 사이 빈 공간의 주된 기능은?',['통풍 통로 및 그늘 휴식·보트 보관','난방 아궁이','눈 저장고','지하철역'],0,'바닥 아래 바람이 집을 식혀줘요.','Mekong Delta']
+          ]}
+      },
+      { id:'philippines', iso2:'ph', region:'아시아·동남아', name:'필리핀', lat:14.6, lon:121.0,
+        theme:{ ground:'#4ade80', path:'#fde68a', roof:'#a16207', landmark:'bahay' },
+        props:[{type:'palm',x:180,y:600,msg:'코코넛 야자수가 바닷바람에 흔들려요!'},{type:'bench',x:710,y:580,msg:'바하이 쿠보는 대나무로 지어 시원해요.'},{type:'flower',x:265,y:515,msg:'7천 개가 넘는 아름다운 섬나라예요!'}],
+        food:{ title:'아도보', wiki:'Philippine adobo', desc:'고기를 식초·간장·마늘에 조려 더운 열대 기후에서도 오래 보관하며 먹는 국민 요리입니다.',
+          q:[
+            ['필리핀 아도보에 식초를 듬뿍 넣어 조리는 실용적 이유는?',['더운 날씨에 음식 부패를 막기 위해','얼음을 얼리려고','매운맛 제거','투명하게 하려고'],0,'식초는 천연 방부제예요.','Philippine adobo'],
+            ['필리핀에서 간 얼음에 열대 과일과 연유를 올려 먹는 국민 디저트는?',['할로할로','치즈 퐁듀','스트룹와플','허르헉'],0,'섞어 먹는다는 뜻의 빙수예요.','Halo-halo'],
+            ['필리핀 요리에 코코넛 밀크와 칼라만시가 자주 쓰이는 이유는?',['열대 섬나라에서 풍부하게 자라서','유럽 수입만 해서','겨울 작물이라서','사막 식물이라서'],0,'주변에서 쉽게 구하는 열대 작물이에요.','Coconut milk']
+          ]},
+        clothing:{ title:'바롱 타갈로그', wiki:'Barong tagalog', desc:'파인애플 잎 섬유(피냐)로 짠 반투명 셔츠로 열대 기후에서 최고의 통기성을 자랑합니다.',
+          q:[
+            ['필리핀 전통 예복 바롱 타갈로그를 만드는 시원한 천연 재료는?',['파인애플 잎 섬유(피냐)','북극곰 털','두꺼운 양모','합성 비닐'],0,'열대 과일 잎에서 실을 뽑아요!','Barong tagalog'],
+            ['바롱 타갈로그를 바지 밖으로 내어 입는 실용적 이유는?',['옷 안으로 바람이 잘 통해 시원하게','허리띠가 없어서','눈을 털려고','주머니가 커서'],0,'통풍을 극대화하는 방식이에요.','Piña'],
+            ['바롱 타갈로그가 주로 착용되는 자리는?',['결혼식·국경일 등 공식 행사 예복','수영복','스키복','우주복'],0,'시원하면서 품격 있는 예복이에요.','Philippine traditional clothing']
+          ]},
+        shelter:{ title:'바하이 쿠보', wiki:'Bahay kubo', simType:'flood_stilt', shortTech:'대나무 경량 내진 결속 & 니파 지붕',
+          env:'태풍·폭우와 지진이 잦은 열대 섬나라', core:'탄성 대나무 경량 내진 결속 + 니파 야자 급경사 지붕', principle:'유연한 대나무를 밧줄로 묶어 지진 흔들림을 흡수하고, 가파른 지붕이 폭우를 빠르게 흘려보냅니다.',
+          q:[
+            ['필리핀 바하이 쿠보가 지진에 강하고 폭우를 잘 막는 건설 비결은?',['탄성 대나무 결속과 가파른 니파 지붕','무거운 콘크리트 벽','평평한 흙 지붕','얼음 아치'],0,'대나무는 휘어지지만 잘 안 부러져요.','Bahay kubo'],
+            ['바하이 쿠보 벽을 대나무 격자(사왈리)로 엮는 공학적 장점은?',['가볍고 틈새로 자연 통풍이 뛰어남','완벽 밀폐 방음','열기 보온','지하수 저장'],0,'바람이 벽을 통과해 시원해요.','Bamboo'],
+            ['바하이 쿠보를 이사할 때 이웃이 집을 통째로 들어 옮기는 전통 문화는?',['바야니한','온돌','폴더 간척','풍탑'],0,'가벼운 대나무 구조 덕분에 가능해요.','Bayanihan']
+          ]}
+      },
+      { id:'thailand', iso2:'th', region:'아시아·동남아', name:'태국', lat:13.7, lon:100.5,
+        theme:{ ground:'#65a30d', path:'#fcd34d', roof:'#eab308', landmark:'thai' },
+        props:[{type:'palm',x:185,y:600,msg:'황금빛 사원 지붕이 햇빛에 반짝여요!'},{type:'flower',x:715,y:580,msg:'화려한 열대 난초 꽃이 피어 있어요.'},{type:'bench',x:270,y:515,msg:'강 위 수상 시장이 활기차요!'}],
+        food:{ title:'팟타이', wiki:'Pad thai', desc:'쌀국수에 새우·숙주·땅콩·타마린드 소스를 센 불에 볶아내는 태국 대표 요리입니다.',
+          q:[
+            ['태국 팟타이에 라임·타마린드 등 산미와 향신료가 많이 쓰이는 이유는?',['더운 날씨에 입맛을 돋우고 신선도 유지','겨울 추위 대비','바다가 없어서','쌀이 없어서'],0,'새콤달콤한 맛이 더위를 날려줘요.','Pad thai'],
+            ['태국 요리 똠얌꿍과 팟타이에 빠지지 않는 대표 향신 소스는?',['피시소스(남플라)와 라임','치즈와 버터','메이플 시럽','올리브유만'],0,'해산물로 만든 감칠맛 소스예요.','Tom yum'],
+            ['태국에서 야시장 길거리 음식 문화가 크게 발달한 이유는?',['연중 따뜻한 기후로 선선한 밤에 야외 활동 편리','눈이 많이 와서','난방이 필수여서','밤에만 해가 떠서'],0,'더운 낮을 피해 저녁에 모여요.','Thai cuisine']
+          ]},
+        clothing:{ title:'춧타이', wiki:'Traditional Thai clothing', desc:'가볍고 광택이 아름다운 태국산 실크와 어깨에 두르는 얇은 천(사바이)이 특징입니다.',
+          q:[
+            ['태국 전통 의상 춧타이에 주로 쓰이는 가볍고 시원한 소재는?',['태국 실크(비단)','두꺼운 모피','방수 고무','양모 펠트'],0,'태국은 세계적 비단 생산국이에요.','Thai silk'],
+            ['태국 여성 전통 의상에서 한쪽 어깨에 비스듬히 두르는 얇은 숄은?',['사바이','오비','파카','판초'],0,'몸에 감아 입어 통풍이 좋아요.','Sabai'],
+            ['태국 전통 의복이 몸을 조이지 않는 드레이프 형태인 이유는?',['덥고 습한 날씨에 공기 순환을 돕기 위해','영하 추위 대비','등산 안전장치','비닐 방수'],0,'습기를 빠르게 날려줘요.','Traditional Thai clothing']
+          ]},
+        shelter:{ title:'르언타이 고상가옥', wiki:'Traditional Thai house', simType:'flood_stilt', shortTech:'조립식 목조 프레임 & 고상 구조',
+          env:'우기 범람이 잦은 강 유역', core:'못 없는 조립식 티크 목조 + 고상 홍수 방어', principle:'단단한 티크 나무 패널을 조립식으로 짜서 이동이 가능하고, 기둥을 안쪽으로 기울여 안정성을 높였습니다.',
+          q:[
+            ['태국 르언타이 가옥이 홍수를 피하고 분해·이동할 수 있는 기술은?',['조립식 목조 프레임과 고상 구조','유리 커튼월','지하 석조 아치','얼음 돔'],0,'벽 패널을 미리 짜서 끼워 맞춰요.','Traditional Thai house'],
+            ['르언타이 기둥을 안쪽으로 살짝 기울여 세우는 구조적 이유는?',['무게중심 안정과 수평 하중 저항 강화','지붕을 낮추려고','나무 절약','문을 좁히려고'],0,'사다리꼴이 옆 힘에 더 강해요.','Wat Arun'],
+            ['태국 전통 가옥에 주로 쓰이는 티크(Teak) 목재가 열대에 최적인 이유는?',['천연 유분이 있어 습기와 흰개미에 강함','물보다 무거워서','불에 잘 타서','종이처럼 얇아서'],0,'배를 만들 만큼 물에 강해요.','Teak']
+          ]}
+      },
+      { id:'indonesia', iso2:'id', region:'아시아·동남아', name:'인도네시아', lat:-6.2, lon:106.8,
+        theme:{ ground:'#22c55e', path:'#fde047', roof:'#7c2d12', landmark:'tongkonan' },
+        props:[{type:'palm',x:175,y:605,msg:'적도 열대 우림의 푸른 나무들이 가득해요!'},{type:'flower',x:725,y:575,msg:'향기로운 열대 향신료가 자라는 섬나라예요.'},{type:'bench',x:270,y:515,msg:'통코난의 배 모양 지붕이 하늘로 솟아 있어요!'}],
+        food:{ title:'나시고렝', wiki:'Nasi goreng', desc:'열대 향신료와 달콤한 케찹 마니스 소스로 밥을 볶아 부패를 막고 풍미를 높인 볶음밥입니다.',
+          q:[
+            ['인도네시아 나시고렝에 다양한 향신료가 들어가는 주된 이유는?',['덥고 습한 날씨에 부패 방지와 풍미 향상','눈이 많이 와서','곡물이 없어서','소금이 없어서'],0,'향신료 제도로 유명했어요.','Nasi goreng'],
+            ['인도네시아어로 "나시"와 "고렝"이 각각 뜻하는 말은?',['밥과 볶음','국수와 삶음','빵과 구움','고기와 찜'],0,'볶음밥이라는 뜻이에요!','Indonesian cuisine'],
+            ['나시고렝에 달콤하고 진한 색을 내는 인도네시아 전통 소스는?',['케찹 마니스 (달콤한 간장)','치즈 소스','토마토 케첩만','겨자 소스'],0,'야자 설탕이 들어간 간장이에요.','Sweet soy sauce']
+          ]},
+        clothing:{ title:'바틱 (Batik)', wiki:'Batik', desc:'밀랍으로 얇은 면직물에 전통 문양을 염색한 유네스코 무형문화유산 의복입니다.',
+          q:[
+            ['인도네시아 바틱이 열대 우림 기후에 적합한 이유는?',['얇고 통풍이 잘되는 천연 면직물이어서','두꺼운 털가죽이어서','금속 섬유여서','방수 비닐이어서'],0,'땀을 잘 흡수하고 시원해요.','Batik'],
+            ['바틱 천에 정교한 무늬를 염색할 때 물감을 막아주는 재료는?',['뜨겁게 녹인 밀랍(왁스)','시멘트','얼음 조각','밀가루'],0,'밀랍 방염 기법이에요.','Batik'],
+            ['인도네시아에서 바틱 셔츠는 주로 어떤 자리에서 입을까요?',['일상복은 물론 결혼식·공식 행사 정장','겨울 스키복','잠수복','방화복'],0,'매주 금요일 바틱의 날이 있어요.','Indonesian batik']
+          ]},
+        shelter:{ title:'통코난 가옥', wiki:'Tongkonan', simType:'flood_stilt', shortTech:'고상 파일 기초 & 배 모양 아치 지붕',
+          env:'스콜 폭우와 지진이 잦은 열대 우림', core:'말뚝 파일 기초 + 배 모양 거대 아치 지붕 자연 대류', principle:'높게 솟은 곡선 지붕이 빗물을 흘려보내고, 지붕 아래 공간으로 뜨거운 공기를 모아 배출합니다.',
+          q:[
+            ['통코난 가옥의 높고 웅장한 배 모양 지붕이 하는 역할은?',['폭우 배출과 더운 공기를 위로 빼는 자연 환기','눈을 쌓아두기 위해','지하 열기 가둠','태양열 모음'],0,'더운 공기는 위로 올라가요.','Tongkonan'],
+            ['통코난 가옥을 쇠못 없이 나무 짜맞춤으로 짓는 이유는?',['지진 흔들림을 유연하게 흡수하고 녹슬지 않음','나무가 없어서','못이 무거워서만','빨리 허물려고'],0,'불의 고리 지진대예요.','Tana Toraja'],
+            ['통코난 가옥이 바닥을 땅에서 높이 띄운 고상 구조인 이유는?',['지면의 습기·홍수·열대 해충 차단','눈사태 방지','지하 난방','지하 주차장'],0,'바닥 아래로 바람이 통해요.','Rumah adat']
+          ]}
+      },
+      { id:'uae', iso2:'ae', region:'중동·아프리카', name:'아랍에미리트', lat:25.2, lon:55.3,
+        theme:{ ground:'#f6c959', path:'#e2e8f0', roof:'#38bdf8', landmark:'burj' },
+        props:[{type:'camel',x:185,y:615,msg:'사막의 배 낙타가 여유롭게 쉬고 있어요!'},{type:'palm',x:725,y:580,msg:'오아시스 대추야자 나무가 달콤한 열매를 맺어요.'},{type:'bench',x:265,y:515,msg:'부르즈 할리파는 구름보다 더 높아요!'}],
+        food:{ title:'마크부스', wiki:'Kabsa', desc:'사프란·카다멈·말린 라임 등 중동 향신료로 지은 향긋한 밥에 고기를 얹어 먹는 환대 요리입니다.',
+          q:[
+            ['아랍에미리트 마크부스의 깊은 향을 내는 핵심 재료는?',['사프란·카다멈·말린 라임 등 중동 향신료','북극 연어','치즈 퐁듀','김치'],0,'향신료 무역로의 특징이에요.','Kabsa'],
+            ['사막 오아시스에서 자라 중동 사람들의 귀중한 에너지원이 되는 과일은?',['대추야자 (데이츠)','딸기','사과','체리'],0,'달콤하고 오래 보관할 수 있어요.','Date palm'],
+            ['마크부스를 큰 쟁반에 담아 손님과 함께 나누어 먹는 배경은?',['척박한 사막에서 나그네를 돕는 환대 문화','접시가 부족해서만','빨리 식히려고','혼자 먹으려고'],0,'사막의 따뜻한 공동체 문화예요.','Emirati cuisine']
+          ]},
+        clothing:{ title:'칸두라·아바야', wiki:'Thawb', desc:'사막의 강렬한 직사광선과 모래바람을 차단하고 옷 안쪽으로 공기가 순환하도록 만든 긴 의복입니다.',
+          q:[
+            ['두바이 등 사막에서 흰색의 긴 옷(칸두라)을 입는 과학적 이유는?',['태양열 반사와 피부 화상·모래바람 차단','눈보라 차단','비를 막기 위해','수영용'],0,'흰색은 빛을 반사해요.','Thawb'],
+            ['중동 남성들이 머리에 두르는 천(구트라)과 검은 끈(아갈)의 역할은?',['강한 햇볕과 사막 모래바람으로부터 보호','빙하 방한용','우산 대용','운동용'],0,'모래폭풍 때 얼굴을 감싸요.','Keffiyeh'],
+            ['사막에서 반팔보다 헐렁한 긴 옷이 더 시원한 원리는?',['직사광선 차단과 옷 내부 굴뚝 통풍 효과','땀이 안 나서','얼음이 들어서','바람 완전 차단'],0,'옷 안에 그늘이 생겨요.','Abaya']
+          ]},
+        shelter:{ title:'부르즈 할리파 (828m)', wiki:'Burj Khalifa', simType:'burj', shortTech:'Y자형 부벽 코어 & 나선형 단차',
+          env:'모래 연약 지반과 상공 초강풍·폭염 사막', core:'Y자형 부벽 코어 + 나선형 단차 와류 분산', principle:'Y자 중심 코어로 828m 무게를 지탱하고, 나선형 단차가 강풍 소용돌이(와류)를 깨뜨립니다.',
+          q:[
+            ['부르즈 할리파가 상공의 강풍 소용돌이(와류)를 분산시키는 설계 기술은?',['Y자형 부벽 코어와 나선형 단차(셋백)','온돌 구들장','급경사 박공지붕','말뚝 고상가옥'],0,'위로 갈수록 나선 모양으로 좁아져요.','Burj Khalifa'],
+            ['모래가 많은 두바이 연약 지반 위에 828m 무게를 지탱하는 기초 공법은?',['지하 50m까지 박은 192개 대형 말뚝(파일) 기초','흙벽돌 기초','나무 기둥 4개','얼음 기초'],0,'깊은 마찰 파일로 무게를 분산해요.','Deep foundation'],
+            ['50도 사막 폭염 속에서 부르즈 할리파 외벽 유리에 적용된 기술은?',['태양열 반사 특수 코팅 이중 유리 커튼월','일반 얇은 창문','종이 창호지','검은 철판'],0,'빛은 들이고 적외선 열기는 반사해요.','Dubai']
+          ]}
+      },
+      { id:'turkey', iso2:'tr', region:'중동·아프리카', name:'튀르키예', lat:39.9, lon:32.8,
+        theme:{ ground:'#d4a373', path:'#e5e7eb', roof:'#dc2626', landmark:'dome' },
+        props:[{type:'lantern_vn',x:185,y:590,msg:'하늘에 카파도키아 열기구가 둥실 떠올라요!'},{type:'bench',x:715,y:580,msg:'유럽과 아시아가 만나는 신비로운 나라예요.'},{type:'flower',x:265,y:515,msg:'튀르키예는 튤립의 원래 고향이에요!'}],
+        food:{ title:'케밥', wiki:'Kebab', desc:'유목 문화와 비옥한 고원의 식재료가 만나 고기를 꼬치에 구워 먹는 세계적인 요리로 발전했습니다.',
+          q:[
+            ['튀르키예 케밥이 세계적인 구이 요리로 발달한 배경은?',['유목 문화와 동서양 문명의 교차로','열대 우림 기후','남극 빙하','바다가 없어서'],0,'초원 유목민의 고기 구이가 발전했어요.','Kebab'],
+            ['회전하는 큰 고기 덩어리를 얇게 썰어 먹는 대표 케밥은?',['되네르 케밥','초밥','비빔밥','푸틴'],0,'"돌다"라는 뜻이에요.','Doner kebab'],
+            ['튀르키예 아이스크림(돈두르마)이 쫀득하게 늘어나 잘 녹지 않는 비결은?',['야생 난초 뿌리 가루(살렙) 첨가','얼음을 안 넣어서','소금을 많이 넣어서','버터만 써서'],0,'천연 점성 재료가 들어 있어요.','Dondurma']
+          ]},
+        clothing:{ title:'카프탄', wiki:'Kaftan', desc:'고원의 큰 일교차에 맞춰 비단·면 등 다양한 직물로 화려하게 수놓은 전통 긴 겉옷입니다.',
+          q:[
+            ['튀르키예 전통 의복 카프탄이 발달한 아나톨리아 고원의 기후는?',['낮과 밤의 일교차가 크고 계절 변화가 뚜렷함','일 년 내내 폭우','영하 50도 극지','적도 우림'],0,'겹쳐 입기 좋은 긴 겉옷이에요.','Kaftan'],
+            ['오스만 제국 카프탄이 화려한 비단과 금사로 장식된 역사적 이유는?',['동서양 실크로드 무역의 중심지여서','면화가 없어서','비닐이 유행해서','방수 목적만'],0,'실크로드 길목이었어요.','Silk Road'],
+            ['카프탄의 앞이 트여 있고 품이 넉넉한 디자인의 장점은?',['움직임이 편하고 계절별 안옷 조절 가능','수영 최적화','방탄 기능','우비 대용'],0,'여름엔 얇게, 겨울엔 털 안감을 더해요.','Ottoman clothing']
+          ]},
+        shelter:{ title:'아야 소피아·카파도키아', wiki:'Hagia Sophia', simType:'pendentive', shortTech:'펜덴티브 돔 & 응회암 지열 단열',
+          env:'지진이 잦고 일교차가 큰 고원·화산 지대', core:'펜덴티브(삼각궁륭) 돔 하중 분산 + 화산 응회암 지열 단열', principle:'거대한 원형 돔의 무게를 4개의 삼각형 아치로 기둥에 전달하고, 동굴 가옥은 화산암 지열로 냉난방을 해결합니다.',
+          q:[
+            ['아야 소피아에서 원형 돔 무게를 4개 기둥으로 분산하는 건축 기술은?',['펜덴티브(삼각궁륭) 돔 구조','말뚝 파일 기초','대나무 결속','온돌 구들장'],0,'원형 돔과 사각 평면을 연결해요.','Hagia Sophia'],
+            ['카파도키아 바위 동굴 가옥이 여름엔 시원하고 겨울엔 따뜻한 원리는?',['두꺼운 화산 응회암의 지열 축열·단열','에어컨 100대','얇은 유리 외벽','바람 구멍 없음'],0,'두꺼운 바위가 기온 변화를 막아요.','Cappadocia'],
+            ['아야 소피아 돔 아랫부분에 40개 창문을 빙 둘러 낸 공학적 효과는?',['돔 무게를 줄이고 환상적인 자연 채광','비를 들이려고','새집 용도','소리 차단'],0,'구조적 자중을 줄여줘요.','Pendentive']
+          ]}
+      },
+      { id:'egypt', iso2:'eg', region:'중동·아프리카', name:'이집트', lat:30.0, lon:31.2,
+        theme:{ ground:'#f59e0b', path:'#fde68a', roof:'#b45309', landmark:'pyramid' },
+        props:[{type:'camel',x:185,y:615,msg:'피라미드 앞 사막을 걷는 낙타예요!'},{type:'palm',x:725,y:580,msg:'나일강 주변에는 푸른 야자수가 자라요.'},{type:'bench',x:265,y:515,msg:'고대 이집트 건축 기술은 정말 놀라워요!'}],
+        food:{ title:'코샤리', wiki:'Koshary', desc:'나일강의 비옥한 땅에서 난 쌀·렌틸콩·파스타에 토마토 소스를 얹어 먹는 국민 음식입니다.',
+          q:[
+            ['이집트 코샤리의 주재료인 곡물이 풍부하게 생산되는 강은?',['나일강','아마존강','라인강','한강'],0,'이집트는 "이 강의 선물"이에요.','Koshary'],
+            ['코샤리에 고기 대신 렌틸콩과 병아리콩이 듬뿍 들어가는 장점은?',['저렴하고 풍부한 식물성 단백질 보충','단맛만 내려고','얼음처럼 먹으려고','파랗게 하려고'],0,'콩은 밭의 소고기예요.','Lentil'],
+            ['이집트 주식인 납작한 발효 빵(에이시) 문화가 고대부터 발달한 이유는?',['건조 기후와 나일강 유역의 풍부한 밀농사','쌀만 자라서','화덕이 얼음이라서','생선만 먹어서'],0,'인류 최초 발효 빵 문명이에요.','Aish Merahrah']
+          ]},
+        clothing:{ title:'갈라베야', wiki:'Galabeya', desc:'사막의 직사광선과 모래바람으로부터 피부를 보호하고 통풍을 돕는 긴 면 의복입니다.',
+          q:[
+            ['사막에서 갈라베야처럼 온몸을 덮는 헐렁한 옷을 입는 이유는?',['직사광선 차단과 옷 안쪽 공기 순환','눈밭 보행','비 차단','수영용'],0,'피부에 그늘을 만들어 화상을 막아요.','Galabeya'],
+            ['이집트 갈라베야의 주재료로 세계적으로 유명한 천연 섬유는?',['이집트산 고급 면(코튼)','북극곰 털','나일론 비닐','고무'],0,'나일강 삼각주 목화가 유명해요.','Cotton'],
+            ['갈라베야 목 부분이 트여 있는 디자인의 실용적 장점은?',['목 주변으로 뜨거운 공기가 빠져나가 시원함','넥타이 착용','눈 차단','모자 숨김'],0,'굴뚝 통풍 효과가 생겨요.','Egyptian clothing']
+          ]},
+        shelter:{ title:'흙벽돌 가옥·피라미드', wiki:'Siwa Oasis', simType:'windcatcher', shortTech:'고열용량 축열벽 & 윈드캐처',
+          env:'낮엔 폭염, 밤엔 추운 극심한 사막 일교차', core:'두꺼운 흙벽돌 축열 단열 + 윈드캐처(풍탑) 패시브 쿨링', principle:'흙벽돌이 낮의 열기를 막아 실내를 시원하게 지키고, 지붕 위 윈드캐처가 상공 바람을 실내로 끌어내립니다.',
+          q:[
+            ['이집트 사막 가옥에서 전기 없이 상공 바람을 끌어들여 냉방하는 장치는?',['윈드캐처(풍탑)','온돌 아궁이','면진 베어링','급경사 트러스'],0,'바람을 잡는 탑이에요!','Windcatcher'],
+            ['사막 가옥의 벽을 두꺼운 흙벽돌로 쌓고 창문을 작게 만드는 이유는?',['낮 폭염 차단과 밤 추위 대비 축열 단열','비가 많이 와서','유리가 많아서','지진 증가'],0,'열용량이 커서 일교차를 완충해요.','Mudbrick'],
+            ['이집트 전통 가옥 지붕이 평평한(평지붕) 기후적 이유는?',['비가 거의 안 오고 밤에 지붕에서 시원하게 쉼','눈이 많이 쌓여서','홍수 피하려고','풍차 설치'],0,'빗물을 흘려보낼 필요가 적어요.','Great Pyramid of Giza']
+          ]}
+      },
+      { id:'morocco', iso2:'ma', region:'중동·아프리카', name:'모로코', lat:31.6, lon:-8.0,
+        theme:{ ground:'#e07a5f', path:'#f4f1de', roof:'#b45309', landmark:'riad' },
+        props:[{type:'camel',x:185,y:615,msg:'사하라 사막의 붉은 모래언덕이 펼쳐져요!'},{type:'palm',x:725,y:580,msg:'리야드 정원 분수 소리가 시원해요.'},{type:'bench',x:265,y:515,msg:'아름다운 기하학 타일 장식이 눈부셔요!'}],
+        food:{ title:'타진 (Tagine)', wiki:'Tagine', desc:'원뿔형 뚜껑 냄비로 수증기를 응축해 물이 귀한 사막에서 최소한의 물로 익히는 스튜입니다.',
+          q:[
+            ['모로코 타진 냄비 뚜껑이 뾰족한 원뿔 모양인 과학적 이유는?',['수증기를 응축해 사막에서 물 절약','눈을 녹이려고','빨리 태우려고','장식용만'],0,'수증기가 식어 다시 떨어져요.','Tagine'],
+            ['모로코에서 민트 차를 높은 곳에서 따라 거품을 내어 주는 이유는?',['차를 식히고 향기를 퍼뜨리며 환대 전달','물을 흘리려고','얼음을 녹이려고','탄산 넣으려고'],0,'공기와 만나 향이 살아나요.','Maghrebi mint tea'],
+            ['모로코 전통 곡물 요리 쿠스쿠스를 만드는 주재료는?',['듀럼 밀가루 알갱이','생선 살','감자 껍질','옥수수 수염'],0,'증기로 빠르게 쪄 먹는 주식이에요.','Couscous']
+          ]},
+        clothing:{ title:'젤라바', wiki:'Djellaba', desc:'뾰족한 후드가 달린 헐렁한 전통 외투로 사막의 모래바람과 산악의 추위를 모두 막아줍니다.',
+          q:[
+            ['모로코 전통 의복 젤라바에 큰 모자(후드)가 달린 실용적 이유는?',['사막 모래바람·강한 햇볕·산악 추위 차단','수영용','장식용만','비옷 전용'],0,'사하라와 아틀라스 산맥이 있어요.','Djellaba'],
+            ['젤라바를 계절에 따라 다르게 만드는 소재 조합으로 알맞은 것은?',['여름엔 면·린넨, 겨울엔 두꺼운 양모','사계절 비닐','여름 털가죽, 겨울 모시','금속 사슬'],0,'여름은 덥고 겨울 산간은 추워요.','Moroccan clothing'],
+            ['모로코 전통 가죽 슬리퍼(바부슈)의 장점은?',['건조한 바닥에서 신고 벗기 편하고 통풍이 좋음','스키용','진흙 장화','등산 아이젠'],0,'부드러운 염소 가죽 공예예요.','Babouche']
+          ]},
+        shelter:{ title:'리야드·카스바', wiki:'Aït Benhaddou', simType:'windcatcher', shortTech:'다짐 흙벽 & 중정 증발 냉각',
+          env:'건조하고 뜨거운 사막과 고원 기후', core:'다짐 흙벽(Rammed Earth) + 리야드 중앙 중정 분수 증발 냉각', principle:'흙과 짚을 다져 만든 벽이 열기를 막고, 중앙 정원 분수가 물의 증발열로 온도를 낮춥니다.',
+          q:[
+            ['모로코 리야드 가옥이 집 한가운데 분수와 정원을 두는 공학적 이유는?',['물의 증발 냉각으로 실내 온도 낮춤','물고기 키우기만','눈 저장','지진 방지'],0,'물이 증발하며 주변 열을 빼앗아요.','Riad (architecture)'],
+            ['카스바 요새를 지을 때 흙과 짚을 거푸집에 넣고 단단히 다져 쌓는 공법은?',['다짐 흙벽 (라메드 어스)','철골 커튼월','목조 결구법','말뚝 파일 기초'],0,'주변 흙을 압축해 돌처럼 단단해요.','Aït Benhaddou'],
+            ['리야드 가옥이 바깥 도로 쪽엔 창문을 거의 안 내고 안쪽 중정으로만 내는 이유는?',['외부 열기·모래바람 차단과 사생활 보호','바깥 경치가 좋아서','도둑 유입','유리 절약만'],0,'뜨거운 바깥 공기를 막아줘요.','Rammed earth']
+          ]}
+      },
+      { id:'greece', iso2:'gr', region:'유럽', name:'그리스', lat:37.9, lon:23.7,
+        theme:{ ground:'#f8fafc', path:'#bae6fd', roof:'#0284c7', landmark:'santorini' },
+        props:[{type:'flower',x:185,y:600,msg:'하얀 벽과 파란 돔이 지중해와 어우러져요!'},{type:'bench',x:715,y:580,msg:'따사로운 지중해 햇살이 눈부셔요.'},{type:'lantern',x:265,y:515,msg:'고대 아치 건축 기술의 멋이 살아 있어요!'}],
+        food:{ title:'무사카', wiki:'Moussaka', desc:'지중해의 풍부한 햇빛을 받은 가지·토마토·올리브 오일과 고기를 겹겹이 구운 전통 요리입니다.',
+          q:[
+            ['그리스 무사카처럼 지중해 식단에 가지·올리브가 풍부한 이유는?',['여름철 햇볕이 풍부하고 건조한 지중해성 기후','일 년 내내 폭설','열대 우림','영하 30도 툰드라'],0,'올리브는 뜨거운 햇볕에 강해요.','Moussaka'],
+            ['그리스 샐러드와 무사카에 빠지지 않는 건강한 식물성 기름은?',['올리브 오일','고래 기름','버터만','코코넛 오일만'],0,'지중해의 황금 액체라 불려요.','Olive oil'],
+            ['그리스에서 양·염소 젖으로 만들어 소금물에 숙성한 대표 하얀 치즈는?',['페타 치즈','두부','모찌','푸틴 커드'],0,'산악 목축업이 발달했어요.','Feta']
+          ]},
+        clothing:{ title:'키톤', wiki:'Chiton (costume)', desc:'바느질을 최소화하고 밝은 린넨 천을 어깨에 고정해 주름을 잡아 입은 고대 그리스 의복입니다.',
+          q:[
+            ['그리스 키톤이 밝은 색의 얇은 린넨 천으로 만들어진 이유는?',['강한 태양열 반사와 뛰어난 통풍','극지방 추위 대비','폭우 차단','갑옷 대용'],0,'화창한 지중해 여름에 맞아요.','Chiton (costume)'],
+            ['고대 그리스 키톤을 입을 때 바느질 대신 어깨를 고정하던 도구는?',['브로치(핀)와 끈','지퍼','찍찍이','쇠못'],0,'네모난 천을 몸에 둘렀어요.','Fibula (brooch)'],
+            ['키톤 위에 쌀쌀한 겨울에 덧입던 두꺼운 양모 망토는?',['히마티온','유카타','아오자이','파카'],0,'겨울 비바람을 막아줬어요.','Himation']
+          ]},
+        shelter:{ title:'산토리니 백색 가옥', wiki:'Oia, Greece', simType:'arch_reflect', shortTech:'고반사 알베도 외벽 & 아치 볼트',
+          env:'햇볕이 강하고 바람이 센 화산 절벽', core:'흰 석회 고반사(알베도) 외벽 + 배럴 볼트 아치 천장', principle:'하얀 석회 벽이 태양열을 반사하고, 둥근 아치 천장이 기둥 없이 무게를 양옆으로 분산합니다.',
+          q:[
+            ['산토리니 가옥이 외벽을 하얀 석회로 칠하는 과학적 원리는?',['높은 반사율(알베도)로 태양 복사열 반사','열을 많이 흡수하려고','눈에 안 띄려고','방수만 하려고'],0,'흰색은 빛과 열을 튕겨내요.','Oia, Greece'],
+            ['산토리니 가옥 천장을 둥근 아치(볼트) 모양으로 만든 구조적 이유는?',['나무가 귀한 섬에서 돌만으로 지붕 하중을 양옆으로 분산','눈을 굴리려고','공을 굴리려고','굴뚝이 없어서'],0,'아치는 압축력으로 매우 튼튼해요.','Barrel vault'],
+            ['산토리니의 하얀 지붕 원리를 현대 도시 열섬 완화에 적용한 기술은?',['쿨루프 (Cool Roof) 고반사 도료','온돌 난방','심층 말뚝 기초','도개교 균형추'],0,'옥상을 흰색 반사 페인트로 칠해요.','Santorini']
+          ]}
+      },
+      { id:'switzerland', iso2:'ch', region:'유럽', name:'스위스', lat:46.9, lon:7.4,
+        theme:{ ground:'#e2e8f0', path:'#94a3b8', roof:'#78350f', landmark:'chalet' },
+        props:[{type:'pine_snow',x:185,y:600,msg:'알프스 전나무에 하얀 눈이 쌓였어요!'},{type:'snowman',x:715,y:585,msg:'마터호른 설산 아래 귀여운 눈사람이에요!'},{type:'bench',x:265,y:515,msg:'따뜻한 치즈 퐁듀 냄새가 솔솔 나요.'}],
+        food:{ title:'치즈 퐁듀', wiki:'Fondue', desc:'알프스 목축으로 얻은 우유를 치즈로 숙성해 긴 겨울을 버티며 녹여 먹는 전통 요리입니다.',
+          q:[
+            ['스위스 알프스에서 치즈 퐁듀가 발달한 자연환경적 배경은?',['고산 목축업과 긴 겨울철 식량 저장','열대 어업','사막 오아시스','열대 과일 농장'],0,'우유를 치즈로 오래 보관했어요.','Fondue'],
+            ['겨울철 딱딱하게 굳은 빵과 치즈를 맛있게 먹기 위해 탄생한 방식은?',['치즈를 냄비에 녹여 빵을 찍어 먹는 퐁듀','얼음물에 담그기','생선회와 비비기','햇볕에 말리기'],0,'따뜻한 불 위에서 녹여 먹어요.','Swiss cheese'],
+            ['알프스에서 여름엔 높은 산, 겨울엔 마을로 가축을 이동해 기르는 방식은?',['이목 (계절 이동 목축)','수상 양식','사막 유목','온실 재배'],0,'계절에 따라 풀을 찾아 이동해요.','Alpine transhumance']
+          ]},
+        clothing:{ title:'알프스 전통복', wiki:'Tracht', desc:'서늘한 알프스 산악 기후에 맞춰 튼튼한 양모와 화려한 자수로 만든 스위스 전통 의복입니다.',
+          q:[
+            ['스위스 알프스 전통복(트라흐트)에 두툼한 양모가 쓰이는 이유는?',['고도가 높고 서늘한 알프스 산악 기후 대비','열대 폭염 대비','사막 모래바람','수영용'],0,'여름에도 밤엔 쌀쌀해요.','Tracht'],
+            ['스위스 전통복이 주(칸톤)마다 다른 색과 자수를 가진 이유는?',['높은 산맥으로 지역이 나뉘어 고유 문화 발달','공장이 하나여서','법으로 통일해서','모두 사막이라서'],0,'알프스 골짜기마다 공동체가 있어요.','Swiss Alps'],
+            ['산악 추위를 막기 위해 전통복 위에 주로 걸치는 실용적 옷은?',['두꺼운 양모 조끼와 숄','얇은 모시','야자잎 모자','비닐 우비만'],0,'팔 움직임은 편하면서 몸통을 보온해요.','Wool']
+          ]},
+        shelter:{ title:'알프스 샬레', wiki:'Chalet', simType:'snow_roof', shortTech:'급경사 박공지붕 & 적설 트러스',
+          env:'폭설이 잦고 추운 알프스 고산 지대', core:'급경사 박공지붕 + 삼각 목조 트러스 + 통나무 단열', principle:'가파른 지붕으로 눈이 미끄러지게 하고, 삼각 목조 트러스로 무거운 적설 하중을 분산합니다.',
+          q:[
+            ['스위스 샬레가 엄청난 폭설의 무게를 견디는 지붕 기술은?',['급경사 박공지붕과 삼각 목조 트러스','평평한 흙 지붕','유리 커튼월','말뚝 고상 기초'],0,'눈이 미끄러지고 삼각형이 버텨요.','Chalet'],
+            ['알프스 샬레 외벽을 두꺼운 통나무로 쌓아 짓는 가장 큰 이유는?',['풍부한 침엽수 목재와 뛰어난 보온·단열 성능','돌이 없어서','물에 띄우려고','더 덥게 하려고'],0,'나무는 열전도율이 낮은 단열재예요.','Log cabin'],
+            ['샬레 지붕 처마를 길게 빼고 돌을 얹어두기도 하는 이유는?',['폭설로부터 외벽 보호와 알프스 강풍에 지붕 고정','지붕 무너뜨리려고','햇볕 100% 차단','새집 용도'],0,'강풍에 지붕이 날아가지 않게 눌러줘요.','Matterhorn']
+          ]}
+      },
+      { id:'netherlands', iso2:'nl', region:'유럽', name:'네덜란드', lat:52.4, lon:4.9,
+        theme:{ ground:'#84cc16', path:'#94a3b8', roof:'#ea580c', landmark:'windmill' },
+        props:[{type:'tulip',x:185,y:600,msg:'알록달록한 네덜란드 튤립 꽃밭이 예뻐요!'},{type:'bench',x:715,y:580,msg:'풍차가 천천히 돌며 습지 물을 퍼내요.'},{type:'flower',x:265,y:515,msg:'바다를 막아 땅을 만든 대단한 토목 기술!'}],
+        food:{ title:'스트룹와플·치즈', wiki:'Stroopwafel', desc:'얇은 와플 사이에 카라멜 시럽을 발라 따뜻한 차 위에 올려 녹여 먹는 국민 간식입니다.',
+          q:[
+            ['네덜란드 스트룹와플을 가장 맛있게 먹는 전통 방법은?',['따뜻한 찻잔 위에 올려 시럽을 녹여 먹기','얼음물에 담그기','불에 태우기','소금에 절이기'],0,'컵 열기로 시럽이 녹아요!','Stroopwafel'],
+            ['네덜란드에서 고다·에담 치즈 등 낙농업이 발달한 지리적 배경은?',['평탄하고 습한 간척지(폴더)의 푸른 목초지','높은 바위산','건조 사막','열대 정글'],0,'젖소가 풀을 뜯기 좋은 평야예요.','Gouda cheese'],
+            ['네덜란드 길거리에서 양파와 함께 먹는 북해 특산 생선 음식은?',['하링 (절인 청어)','매운 떡볶이','타진','허르헉'],0,'북해의 신선한 청어예요.','Soused herring']
+          ]},
+        clothing:{ title:'클롬펀 (나막신)', wiki:'Klomp', desc:'해수면보다 낮은 저지대의 진흙과 습기로부터 발을 완벽히 보호하는 나무 신발입니다.',
+          q:[
+            ['네덜란드에서 나무 신발(클롬펀)이 발달한 자연환경적 이유는?',['해수면보다 낮고 습한 진흙 저지대가 많아서','사막 모래가 뜨거워서','바위산이 많아서','일 년 내내 눈'],0,'진흙에서 발이 젖지 않아야 했어요.','Klomp'],
+            ['클롬펀이 현대에도 작업용 안전화로 인정받는 이유는?',['단단한 나무가 무거운 물체로부터 발가락 보호','고무처럼 늘어나서','물에 가라앉아서','접어서 보관'],0,'가볍고 튼튼한 나무로 깎았어요.','Clog'],
+            ['클롬펀을 신을 때 발을 편안하고 따뜻하게 하기 위해 함께 신는 것은?',['두꺼운 양모 양말','맨발만','비닐봉지','모래'],0,'쿠션과 보온 역할을 해줘요.','Dutch traditional clothing']
+          ]},
+        shelter:{ title:'간척 방조제·운하 가옥', wiki:'Kinderdijk', simType:'polder', shortTech:'심층 말뚝 기초 & 풍차 양수 공학',
+          env:'국토의 1/4이 해수면보다 낮은 저지대 습지', core:'심층 말뚝(파일) 기초 + 간척 방조제 + 풍차 양수 공학', principle:'습지 아래 단단한 층까지 말뚝을 박아 집을 세우고, 방조제와 풍차 펌프로 바닷물을 퍼냈습니다.',
+          q:[
+            ['네덜란드가 해수면보다 낮은 습지에 도시를 세운 토목·건설 기술은?',['간척 방조제, 풍차 양수, 심층 말뚝 기초','온돌 난방','얼음 돔','대나무 결속'],0,'바다를 막고 물을 퍼냈어요.','Kinderdijk'],
+            ['암스테르담 운하 가옥 꼭대기 지붕에 쇠고리(도르래)가 튀어나온 이유는?',['집이 좁고 계단이 가팔라 창문으로 가구를 끌어올리려고','깃발만 걸려고','새집 용도','풍차 날개용'],0,'운하 옆 땅값이 비싸 집 폭이 좁았어요.','Canal house'],
+            ['폭풍 해일로부터 국토를 지키기 위해 건설한 세계적 해안 방재 사업은?',['델타 프로젝트 (이동식 방조제·수문)','만리장성','파나마 운하','아스완 댐'],0,'폭풍 때 닫는 거대한 방조제예요.','Delta Works']
+          ]}
+      },
+      { id:'uk', iso2:'gb', region:'유럽', name:'영국', lat:51.5, lon:-0.1,
+        theme:{ ground:'#4d7c0f', path:'#64748b', roof:'#991b1b', landmark:'towerbridge' },
+        props:[{type:'bench',x:185,y:600,msg:'안개 낀 런던 템스강 위로 다리가 열려요!'},{type:'lantern',x:715,y:580,msg:'클래식한 영국 가로등이 분위기를 더해줘요.'},{type:'flower',x:265,y:515,msg:'비가 자주 내려 공원 잔디가 늘 푸르러요!'}],
+        food:{ title:'피시 앤 칩스', wiki:'Fish and chips', desc:'북해의 풍부한 흰살생선과 감자를 바삭하게 튀겨 먹는 영국의 대표 서민 요리입니다.',
+          q:[
+            ['영국 피시 앤 칩스가 국민 음식으로 자리 잡은 배경은?',['풍부한 북해 어장과 산업혁명기 간편한 고열량 식사','열대 과일이 많아서','사막 기후여서','쌀농사 발달'],0,'섬나라 생선과 감자가 만났어요.','Fish and chips'],
+            ['영국에서 오후에 따뜻한 홍차와 스콘을 즐기는 문화가 발달한 이유는?',['서늘하고 비가 잦은 날씨와 해상 무역','물이 얼어서','커피나무가 자라서','폭염 식히려고'],0,'습하고 쌀쌀한 날씨를 녹여줘요.','Afternoon tea'],
+            ['영국 피시 앤 칩스에 식초(몰트 비니거)를 뿌려 먹는 이유는?',['튀김의 느끼함을 잡고 감칠맛을 높이기 위해','생선을 얼리려고','매운맛 내려고','빨갛게 하려고'],0,'깔끔한 맛을 더해줘요.','British cuisine']
+          ]},
+        clothing:{ title:'타탄 킬트·트위드', wiki:'Kilt', desc:'비와 안개가 잦고 서늘한 영국 기후에 맞춰 방수성과 보온성이 좋은 양모 직물이 발달했습니다.',
+          q:[
+            ['영국에서 트위드·타탄 같은 두꺼운 양모 의복이 발달한 기후적 이유는?',['비와 안개가 잦고 서늘한 서안 해양성 기후','건조 사막','일 년 내내 40도','적도 정글'],0,'양모는 보온과 생활 방수가 돼요.','Tweed (cloth)'],
+            ['비가 자주 오는 영국 날씨 덕분에 탄생해 전 세계로 퍼진 대표 외투는?',['트렌치코트 (방수 개버딘 코트)','아오자이','유카타','판초'],0,'비를 튕겨내는 방수 직물이에요.','Trench coat'],
+            ['스코틀랜드 전통 의상 킬트의 격자무늬(타탄)가 원래 지니던 의미는?',['각 가문과 지역을 구별하는 고유 상징','날씨 예보','가격표','신발 사이즈'],0,'씨족의 역사가 담겨 있어요.','Kilt']
+          ]},
+        shelter:{ title:'타워 브리지·조적 주택', wiki:'Tower Bridge', simType:'bridge', shortTech:'도개교 균형추 & 이중 벽돌 단열',
+          env:'대형 선박이 오가는 템스강과 습한 기후', core:'도개교(Bascule) 균형추 개폐 + 현수 트러스 + 벽돌 단열', principle:'거대한 균형추로 무거운 다리 상판을 들어 올려 큰 배가 지나가게 하며, 벽돌 주택으로 습기를 막습니다.',
+          q:[
+            ['런던 타워 브리지에서 무거운 다리 상판을 쉽게 들어 올리는 원리는?',['도개교 균형추(카운터웨이트)와 강철 트러스','말뚝 고상 기초','윈드캐처','온돌 구들장'],0,'시소처럼 반대쪽에 추를 달았어요.','Tower Bridge'],
+            ['영국 주택들이 두꺼운 붉은 벽돌(조적조)과 굴뚝을 갖춘 이유는?',['습하고 서늘한 날씨에 습기 차단과 실내 보온','지진이 매일 나서','나무만 있어서','사막 열기 차단'],0,'벽돌은 비에 강하고 보온이 돼요.','Terraced house'],
+            ['타워 브리지 두 탑 꼭대기를 연결하는 수평 보행로의 구조적 역할은?',['현수 케이블의 수평 장력을 버티는 구조 보강','단순 전망대만','물탱크 저장','풍차 설치'],0,'양쪽 탑이 쓰러지지 않게 버텨줘요.','Bascule bridge']
+          ]}
+      },
+      { id:'canada', iso2:'ca', region:'아메리카·오세아니아', name:'캐나다', lat:63.7, lon:-68.5,
+        theme:{ ground:'#e0f2fe', path:'#bae6fd', roof:'#38bdf8', landmark:'igloo' },
+        props:[{type:'snowman',x:185,y:605,msg:'밤하늘에 초록빛 오로라가 춤을 춰요!'},{type:'pine_snow',x:715,y:580,msg:'눈으로 만든 이글루 안은 생각보다 따뜻해요!'},{type:'bench',x:265,y:515,msg:'영하 40도 추위도 과학으로 이겨내요.'}],
+        food:{ title:'푸틴·메이플', wiki:'Poutine', desc:'바삭한 감자튀김에 치즈 커드와 뜨거운 그레이비 소스를 부어 체온을 높여주는 대표 음식입니다.',
+          q:[
+            ['캐나다 푸틴처럼 겨울이 길고 추운 지역에서 고열량 음식이 발달한 이유는?',['영하의 추위에서 체온 유지 에너지가 필요해서','열대 과일이 많아서','더위를 식히려고','감자가 안 자라서'],0,'추울수록 열량이 많이 필요해요.','Poutine'],
+            ['캐나다 국기에도 그려진 단풍나무 수액으로 만드는 대표 특산물은?',['메이플 시럽','올리브 오일','피시소스','케찹 마니스'],0,'봄철 단풍나무 수액을 농축해요.','Maple syrup'],
+            ['북극권 이누이트족이 채소가 없는 환경에서 비타민을 섭취하던 방식은?',['신선한 생선과 해양 동물을 날것·얼려 섭취','열대 과일 재배','쌀농사','대추야자'],0,'열에 약한 비타민C를 보존했어요.','Inuit cuisine']
+          ]},
+        clothing:{ title:'이누이트 파카', wiki:'Amauti', desc:'북극권 이누이트족이 칼바람을 막기 위해 모자 테두리에 털을 달아 만든 최고의 방한 외투입니다.',
+          q:[
+            ['이누이트 파카가 극지방 혹한을 견디는 핵심 기능은?',['강력한 방풍과 체온 보온','시원한 통풍','수영 보조','태양열 반사만'],0,'영하 40도 칼바람을 막아요.','Parka'],
+            ['파카 모자 테두리에 긴 털(퍼)을 둘러 붙이는 과학적 이유는?',['얼굴로 부는 찬 바람의 흐름을 깨뜨려 동상 방지','멋있게만 보이려고','빗물 모으려고','소리 차단'],0,'따뜻한 공기 막을 만들어요.','Amauti'],
+            ['이누이트 여성 파카(아마우티) 등 쪽에 넓은 주머니가 있는 이유는?',['아기를 업고 엄마 체온으로 따뜻하게 보호','눈을 담으려고','음식 숨김','낙하산 대용'],0,'혹한에서 아기를 지키는 지혜예요.','Inuit clothing']
+          ]},
+        shelter:{ title:'이글루 (Igloo)', wiki:'Igloo', simType:'igloo', shortTech:'현수선 아치 돔 & 공기층 단열',
+          env:'나무가 없고 영하 40도에 달하는 북극 빙원', core:'현수선(Catenary) 압축 아치 돔 + 눈 공기층 단열 + 냉기 트랩', principle:'압축된 눈 블록을 돔으로 쌓아 지지대 없이 버티고, 낮은 입구가 무거운 찬 공기를 가둡니다.',
+          q:[
+            ['이글루가 지지대 없이 무너지지 않고 실내를 따뜻하게 지키는 원리는?',['현수선 압축 아치 돔과 낮은 입구 냉기 트랩','철골 커튼월','말뚝 파일 기초','목조 결구법'],0,'둥근 곡선이 압축력으로 버텨요.','Igloo'],
+            ['이글루 입구를 잠자는 바닥보다 낮게 파서 만드는 과학적 이유는?',['무거운 찬 공기는 아래에 가두고 따뜻한 공기는 위에 유지','기어 들어가기 재밌어서','물 유입','문 크게 하려고'],0,'대류 원리를 이용한 냉기 트랩이에요.','Catenary arch'],
+            ['이글루를 투명 얼음이 아니라 압축된 눈 블록으로 짓는 이유는?',['눈 속 수많은 미세 공기층이 뛰어난 단열재 역할','얼음이 없어서','눈이 더 무거워서','투명하게 보려고'],0,'공기층이 열 손실을 막아줘요.','Snow']
+          ]}
+      },
+      { id:'usa', iso2:'us', region:'아메리카·오세아니아', name:'미국', lat:40.7, lon:-74.0,
+        theme:{ ground:'#94a3b8', path:'#475569', roof:'#0ea5e9', landmark:'skyscraper' },
+        props:[{type:'bench',x:185,y:600,msg:'뉴욕 센트럴파크에서 마천루를 올려다봐요!'},{type:'lantern',x:715,y:580,msg:'하늘을 찌르는 초고층 빌딩들이 반짝여요.'},{type:'flower',x:265,y:515,msg:'빌딩 꼭대기엔 흔들림을 막는 거대한 추가 있어요!'}],
+        food:{ title:'바비큐·햄버거', wiki:'Barbecue in the United States', desc:'넓은 목축지와 다양한 이민자 문화가 만나 훈연 바비큐와 햄버거 등 풍성한 식문화가 발달했습니다.',
+          q:[
+            ['미국의 바비큐와 햄버거 문화가 발달한 배경은?',['넓은 목축지와 다문화 이민자·바쁜 도시 생활','바다가 없어서','일 년 내내 빙하','쌀만 재배해서'],0,'풍부한 축산물과 다문화가 만났어요.','Barbecue in the United States'],
+            ['미국 남부 정통 바비큐에서 고기를 낮은 온도 연기로 오래 익히는 이유는?',['질긴 고기를 부드럽게 하고 깊은 향과 보존성 향상','태우려고','얼리려고','물기 100% 제거'],0,'천천히 훈연하면 육즙이 살아나요.','Hamburger'],
+            ['미국에서 세계 각국 음식이 변형되어 사랑받는 사회적 배경은?',['여러 나라 이민자들이 모여 이룬 다문화 사회','전통 음식 금지','농사가 안 돼서','섬나라여서'],0,'문화의 용광로라 불려요.','American cuisine']
+          ]},
+        clothing:{ title:'데님·청바지', wiki:'Jeans', desc:'튼튼한 데님 천과 금속 리벳 보강 기술로 광부 작업복에서 시작해 세계인의 일상복이 되었습니다.',
+          q:[
+            ['미국의 데님 청바지가 처음 만들어진 원래 용도는?',['골드러시 광부 등 노동자의 튼튼한 작업복','왕실 예복','극지 털외투','수영복'],0,'거친 광산 일에도 안 찢어져야 했어요.','Jeans'],
+            ['청바지 주머니 모서리에 구리 금속 단추(리벳)를 박아둔 공학적 이유는?',['힘이 집중되는 주머니 끝이 찢어지는 것을 방지','무게 늘리려고','장식용만','자석용'],0,'응력 집중 부위를 보강했어요.','Denim'],
+            ['청바지가 짙은 파란색(인디고)으로 염색된 실용적 이유는?',['흙이나 기름때가 묻어도 티가 덜 나고 튼튼함','바다에서 잘 보이려고','빛 100% 반사','빨간 물감 부족'],0,'작업복은 오염에 강해야 해요.','Indigo dye']
+          ]},
+        shelter:{ title:'초고층 마천루', wiki:'Empire State Building', simType:'tmd', shortTech:'철골 커튼월 & TMD 제진장치',
+          env:'인구 밀집 대도시와 상공 강풍', core:'철골 구조 + 유리 커튼월 + 동조질량감쇠기(TMD)', principle:'강철 뼈대가 무게를 지탱하고 가벼운 커튼월로 감싸며, 꼭대기 거대한 추(TMD)가 바람 흔들림을 상쇄합니다.',
+          q:[
+            ['초고층 마천루 꼭대기에 설치해 강풍 흔들림을 상쇄하는 장치는?',['동조질량감쇠기 (TMD)','온돌 구들장','윈드캐처','말뚝 기초'],0,'거대한 진자가 반대 방향으로 흔들려요.','Tuned mass damper'],
+            ['외벽이 건물 무게를 지탱하지 않고 커튼처럼 걸려 있는 가벼운 외벽 공법은?',['커튼월 (Curtain Wall) 공법','다짐 흙벽','벽돌 조적조','통나무 벽'],0,'건물 무게를 크게 줄여줘요.','Curtain wall (architecture)'],
+            ['미국에서 초고층 마천루 시대를 연 두 가지 핵심 발명품은?',['강철(철골) 구조와 안전 엘리베이터','풍차와 나막신','아궁이와 구들장','얼음과 톱'],0,'높이 짓고 안전하게 오르내려야 해요!','Empire State Building']
+          ]}
+      },
+      { id:'peru', iso2:'pe', region:'아메리카·오세아니아', name:'페루', lat:-13.5, lon:-72.0,
+        theme:{ ground:'#65a30d', path:'#a8a29e', roof:'#57534e', landmark:'inca' },
+        props:[{type:'llama',x:185,y:615,msg:'안데스 고산의 귀여운 라마가 인사해요!'},{type:'flower',x:715,y:580,msg:'구름 위 공중 도시 마추픽추가 신비로워요.'},{type:'bench',x:265,y:515,msg:'돌 사이에 종이 한 장도 안 들어갈 만큼 정밀해요!'}],
+        food:{ title:'세비체', wiki:'Ceviche', desc:'태평양의 신선한 생선을 상큼한 라임즙에 절여 익히고 안데스 옥수수·고구마를 곁들여 먹는 요리입니다.',
+          q:[
+            ['페루 세비체는 신선한 생선을 무엇에 절여 익혀 먹을까요?',['상큼한 라임즙','뜨거운 치즈','소금물 얼음','된장'],0,'산성 과즙으로 단백질을 익혀요.','Ceviche'],
+            ['페루 안데스 산맥이 원산지이며 세계 식량으로 퍼진 대표 작물은?',['감자와 퀴노아','쌀과 보리','올리브','대추야자'],0,'페루에는 수천 종의 감자가 있어요!','Quinoa'],
+            ['세비체에 달콤한 고구마와 큰 옥수수를 곁들이는 이유는?',['새콤·매콤한 맛을 중화하고 탄수화물 보충','얼리려고','향신료 제거','장식용만'],0,'해산물과 고산 농산물의 조화예요.','Peruvian cuisine']
+          ]},
+        clothing:{ title:'안데스 판초', wiki:'Poncho', desc:'일교차가 큰 안데스 고산 지대에서 가볍고 따뜻한 알파카 털로 짜서 걸치는 전통 의복입니다.',
+          q:[
+            ['페루 안데스 판초를 주로 어떤 동물의 털로 짤까요?',['알파카·라마','북극곰','악어','펭귄'],0,'안데스 고산에 사는 낙타과 동물이에요.','Alpaca'],
+            ['판초가 소매 없이 머리만 넣어 걸치는 단순한 형태인 실용적 이유는?',['큰 일교차에 빠르게 입고 벗으며 팔 움직임이 자유로움','바느질 실이 없어서만','수영용','더위 증가'],0,'변덕스러운 산악 날씨에 딱 맞아요.','Poncho'],
+            ['페루 고산 사람들이 귀를 덮는 털모자(추요)를 쓰는 이유는?',['해발 3,000m 이상 고산의 찬 바람과 자외선 차단','잠수용','비만 막으려고','장식용만'],0,'고도가 높아 바람이 매서워요.','Chullo']
+          ]},
+        shelter:{ title:'마추픽추 석조 건축', wiki:'Machu Picchu', simType:'seismic', shortTech:'무모르타르 정밀 맞물림 & 경사벽',
+          env:'지진이 잦고 가파른 안데스 고산 절벽', core:'무모르타르 다각형 정밀 맞물림 + 사다리꼴 내진 경사벽', principle:'시멘트 없이 돌을 퍼즐처럼 맞물려 지진 시 돌이 미세하게 움직이며 에너지를 흡수한 뒤 제자리에 안착합니다.',
+          q:[
+            ['마추픽추 석조 건축이 시멘트 없이도 대지진에 무너지지 않는 비결은?',['다각형 돌의 정밀 맞물림과 사다리꼴 경사벽','접착제 코팅','얼음 지붕','유리 커튼월'],0,'돌들이 퍼즐처럼 맞물려 있어요.','Machu Picchu'],
+            ['마추픽추 문과 창문을 위가 좁은 사다리꼴로 만든 구조적 이유는?',['무게중심을 낮춰 지진 시 벽체 붕괴 방지','문을 작게 하려고','햇빛 차단','돌 절약만'],0,'아래가 넓을수록 안정적이에요.','Inca architecture'],
+            ['가파른 산비탈의 마추픽추가 폭우에도 산사태가 안 나는 토목 기술은?',['계단식 테라스와 지하 자갈 배수층','진흙 바닥','말뚝 기둥','얼음 방조제'],0,'빗물이 자갈층으로 안전하게 빠져요.','Anden']
+          ]}
+      },
+      { id:'brazil', iso2:'br', region:'아메리카·오세아니아', name:'브라질', lat:-15.8, lon:-47.9,
+        theme:{ ground:'#22c55e', path:'#fef08a', roof:'#f8fafc', landmark:'brasilia' },
+        props:[{type:'palm',x:185,y:600,msg:'열정적인 삼바 리듬이 들리는 것 같아요!'},{type:'flower',x:715,y:580,msg:'아마존의 푸른 열대 식물이 가득해요.'},{type:'bench',x:265,y:515,msg:'브라질리아 대성당의 곡선 기둥이 예술이에요!'}],
+        food:{ title:'페이조아다', wiki:'Feijoada', desc:'검은콩과 돼지고기를 푹 끓여 쌀밥·오렌지 조각과 함께 먹는 브라질 국민 스튜입니다.',
+          q:[
+            ['브라질 국민 음식 페이조아다의 주재료는?',['검은콩과 돼지고기','생선회와 식초밥','감자튀김과 치즈','양고기와 달군 돌'],0,'브라질어로 콩에서 온 이름이에요.','Feijoada'],
+            ['기름진 페이조아다에 신선한 오렌지 조각을 함께 곁들이는 이유는?',['비타민C와 산미가 소화를 돕고 철분 흡수 향상','차갑게 하려고','색깔 맞춤','단맛만'],0,'느끼함을 싹 잡아줘요.','Brazilian cuisine'],
+            ['브라질 넓은 목초지의 소고기를 꼬치에 꿰어 숯불에 구워 먹는 요리는?',['슈하스코','초밥','비빔밥','타진'],0,'남미 카우보이 전통 바비큐예요.','Churrasco']
+          ]},
+        clothing:{ title:'바이아나 의상', wiki:'Baiana', desc:'풍성한 흰색 레이스 치마와 터번으로 이루어져 열대 해안의 강한 햇볕을 반사합니다.',
+          q:[
+            ['브라질 바이아나 전통 의상이 밝은 흰색 면·레이스인 이유는?',['더운 열대 기후에서 햇볕을 반사하고 시원하게','눈보라 차단','고산 추위','방수 목적'],0,'통풍이 잘되는 흰색 면이에요.','Salvador, Bahia'],
+            ['바이아나 의상에서 머리에 흰 천을 감는 터번의 실용적 역할은?',['강한 열대 햇볕 차단과 물건을 머리에 이기 편함','겨울 귀마개','수영모','안전모'],0,'자외선 차단과 쿠션 역할이에요.','Turban'],
+            ['브라질 리우 카니발 축제 의상이 화려하고 가벼운 깃털·비즈인 이유는?',['남반구 한여름 축제에서 춤추기 편하고 시원하게','방한 보온','무겁게 하려고','비 차단'],0,'2~3월 브라질은 뜨거운 여름이에요.','Rio Carnival']
+          ]},
+        shelter:{ title:'브라질리아 대성당', wiki:'Cathedral of Brasília', simType:'arch_reflect', shortTech:'철근 콘크리트 쉘 & 하이퍼볼릭 기둥',
+          env:'강한 햇볕과 넓은 대지의 현대 계획도시', core:'철근 콘크리트 얇은 쉘 + 16개 하이퍼볼릭 곡선 기둥', principle:'16개 쌍곡선 기둥이 서로 기대어 힘을 분산함으로써 기둥 없는 열린 공간과 자연 채광을 구현했습니다.',
+          q:[
+            ['브라질리아 대성당에서 16개 곡선 콘크리트 기둥이 서로 기대어 만드는 구조는?',['하이퍼볼릭 곡선 기둥과 철근 콘크리트 쉘','목조 결구법','온돌 난방','말뚝 고상가옥'],0,'쌍곡선 기둥들이 왕관처럼 지탱해요.','Cathedral of Brasília'],
+            ['대성당 주변을 얕은 물(수공간)로 감싸 설계한 친환경 효과는?',['물의 증발 냉각으로 주변 열기를 식힘','홍수 방치','수영장 겸용','스케이트장'],0,'건조한 고원 수도의 열기를 식혀요.','Brasília'],
+            ['브라질의 계획 수도 브라질리아를 하늘에서 보면 어떤 모양일까요?',['비행기 (날개 편 새) 모양','삼각형 피라미드','별 모양','미로 모양'],0,'모더니즘 도시 계획의 상징이에요.','Plano Piloto']
+          ]}
+      },
+      { id:'australia', iso2:'au', region:'아메리카·오세아니아', name:'호주', lat:-33.9, lon:151.2,
+        theme:{ ground:'#eab308', path:'#cbd5e1', roof:'#f8fafc', landmark:'opera' },
+        props:[{type:'kangaroo',x:185,y:615,msg:'호주 아웃백의 캥거루가 깡충깡충 뛰어요!'},{type:'palm',x:725,y:580,msg:'시드니 항구의 푸른 바닷바람이 상쾌해요!'},{type:'bench',x:265,y:515,msg:'조개 지붕이 모두 하나의 구에서 나왔대요!'}],
+        food:{ title:'미트파이', wiki:'Meat pie (Australia and New Zealand)', desc:'호주의 넓은 목초지에서 자란 소고기를 바삭한 페이스트리에 담아 간편하게 먹는 국민 음식입니다.',
+          q:[
+            ['호주에서 미트파이가 국민 간식으로 발달한 산업적 배경은?',['넓은 목초지의 풍부한 목축업(소고기)','만년설 빙하','열대 쌀농사','사막 오아시스만'],0,'소와 양을 많이 길러요.','Meat pie (Australia and New Zealand)'],
+            ['호주 사람들이 빵에 발라 먹는 짭짤한 갈색 효모 스프레드는?',['베지마이트','초콜릿만','된장','땅콩버터만'],0,'비타민B가 풍부한 국민 아침 식사예요.','Vegemite'],
+            ['호주에서 크리스마스(12월)에 해변 바비큐를 즐기는 이유는?',['남반구에 위치해 12월이 한여름이어서','얼음이 없어서만','실내 요리 금지','눈이 많아서'],0,'한국과 계절이 정반대예요!','Australian cuisine']
+          ]},
+        clothing:{ title:'아쿠브라 모자', wiki:'Akubra', desc:'호주 아웃백의 강렬한 자외선과 뜨거운 햇볕을 막아주는 넓은 챙의 전통 펠트 모자입니다.',
+          q:[
+            ['호주 전통 모자 아쿠브라의 챙이 넓게 만들어진 가장 큰 이유는?',['강렬한 호주 태양의 자외선으로부터 얼굴·목 보호','눈을 담으려고','장식용만','수영용'],0,'호주는 자외선 지수가 매우 높아요.','Akubra'],
+            ['호주 해변에서 긴팔 래시가드와 선글라스를 필수 착용하는 이유는?',['오존층이 얇고 일조량이 강해 자외선 차단 필수','바닷물이 얼어서','모래바람만','유행만'],0,'학교에서도 모자 착용이 필수예요.','Rash guard'],
+            ['호주 아웃백 목동들이 비바람과 가시덤불을 막기 위해 입는 코트는?',['드리자본 (방수 오일스킨 코트)','유카타','아오자이','한복'],0,'기름을 먹인 방수 면 코트예요.','Driza-Bone']
+          ]},
+        shelter:{ title:'시드니 오페라 하우스', wiki:'Sydney Opera House', simType:'arch_reflect', shortTech:'프리캐스트 구면 쉘 & 해수 냉각',
+          env:'바닷바람이 강하고 햇볕이 따가운 항구 해안', core:'프리캐스트 콘크리트 구면 쉘 + 해수 냉각 시스템', principle:'모든 조개 지붕을 하나의 구(Sphere)에서 잘라낸 동일 곡률로 표준화하고, 항구 바닷물로 친환경 냉방을 합니다.',
+          q:[
+            ['시드니 오페라 하우스 조개 지붕을 정밀 시공하고 건물을 식히는 기술은?',['프리캐스트 구면 콘크리트 쉘과 해수 냉각','온돌 난방','급경사 목조 트러스','윈드캐처'],0,'모든 곡면이 하나의 구에서 나왔어요!','Sydney Opera House'],
+            ['오페라 하우스 지붕에 100만 장 이상의 흰색 광택 타일을 붙인 이유는?',['빗물에 먼지가 씻기는 자가 세정 효과와 빛 반사','무게 늘리려고','열 흡수','미끄럼틀'],0,'스스로 깨끗해지는 외장 기술이에요.','Sydney Harbour'],
+            ['항구의 차가운 바닷물을 끌어와 냉방에 쓰는 친환경 공법의 장점은?',['냉각탑과 전기 소비를 크게 줄이는 저탄소 냉방','바닷물 식수화','난방만 함','파도 차단'],0,'자연 해수열을 에너지를 아끼는 데 썼어요.','Seawater air conditioning']
+          ]}
+      }
+    ];
+
+    /* =========================================================================
+       3. REAL PHOTO LOADER (WIKIPEDIA ACTION API + JSONP FALLBACK)
+    ========================================================================= */
+    const PhotoLoader = {
+      cache: {}, jsonpId: 0,
+      jsonp(url) {
+        return new Promise((res, rej) => {
+          const cb = '__wk_' + (++this.jsonpId) + '_' + Date.now();
+          const s = document.createElement('script'); let done = false;
+          const clean = () => { try { delete window[cb]; } catch (e) {} s.remove(); };
+          const t = setTimeout(() => { if (!done) { done = true; clean(); rej(); } }, 7000);
+          window[cb] = (d) => { if (!done) { done = true; clearTimeout(t); clean(); res(d); } };
+          s.onerror = () => { if (!done) { done = true; clearTimeout(t); clean(); rej(); } };
+          s.src = url + '&callback=' + cb; document.head.appendChild(s);
+        });
+      },
+      async fetchApi(url) {
+        try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (e) {}
+        try { return await this.jsonp(url.replace('&origin=*', '')); } catch (e) { return null; }
+      },
+      async getPhotoUrl(wikiTitle) {
+        if (!wikiTitle) return null;
+        if (this.cache[wikiTitle]) return this.cache[wikiTitle];
+        const url = `https://en.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=720&format=json&origin=*&titles=${encodeURIComponent(wikiTitle)}`;
+        const d = await this.fetchApi(url);
+        let src = null;
+        if (d?.query?.pages) {
+          for (const p of Object.values(d.query.pages)) {
+            const s = p.thumbnail?.source;
+            if (s && !s.toLowerCase().includes('.svg')) { src = s; break; }
+          }
+        }
+        if (!src) {
+          const cUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(wikiTitle + ' filetype:bitmap')}&gsrlimit=4&prop=imageinfo&iiprop=url|mime&iiurlwidth=720&format=json&origin=*`;
+          const cd = await this.fetchApi(cUrl);
+          if (cd?.query?.pages) {
+            for (const p of Object.values(cd.query.pages)) {
+              const info = p.imageinfo?.[0];
+              if (info && (info.mime === 'image/jpeg' || info.mime === 'image/webp')) { src = info.thumburl || info.url; break; }
+            }
+          }
+        }
+        if (src) this.cache[wikiTitle] = src;
+        return src;
+      }
+    };
+    function getFlagUrl(iso2) { return `https://flagcdn.com/w80/${iso2}.png`; }
+
+    function mountRealPhoto(container, wikiTitle, captionText, showZoom = true) {
+      if (!container) return;
+      container.innerHTML = `<div class="w-full h-full skeleton-shimmer flex items-center justify-center text-xs font-bold text-slate-500">📷 실사 사진 불러오는 중...</div>`;
+      const showRetry = () => {
+        container.innerHTML = `<div class="w-full h-full bg-slate-100 flex flex-col items-center justify-center p-2 text-center gap-1.5">
+          <div class="text-[11px] font-bold text-slate-600">사진을 불러오지 못했어요</div>
+          <button type="button" class="retry-btn bg-navy text-white text-[11px] font-jua px-3 py-1 rounded-full">🔄 사진 다시 불러오기</button>
+        </div>`;
+        container.querySelector('.retry-btn').onclick = () => { delete PhotoLoader.cache[wikiTitle]; mountRealPhoto(container, wikiTitle, captionText, showZoom); };
+      };
+      PhotoLoader.getPhotoUrl(wikiTitle).then(url => {
+        if (!url) { showRetry(); return; }
+        container.innerHTML = '';
+        const wrap = document.createElement('div'); wrap.className = 'w-full h-full relative bg-slate-200 overflow-hidden';
+        const img = document.createElement('img'); img.src = url; img.alt = captionText; img.referrerPolicy = 'no-referrer';
+        img.className = 'w-full h-full object-cover photo-fade cursor-pointer';
+        img.onload = () => img.classList.add('loaded'); img.onerror = showRetry;
+        if (showZoom) img.onclick = () => openLightbox(url, captionText);
+        wrap.appendChild(img);
+        const cap = document.createElement('div');
+        cap.className = 'absolute bottom-2 left-2 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full pointer-events-none';
+        cap.textContent = `📷 ${captionText}`; wrap.appendChild(cap);
+        if (showZoom) {
+          const zb = document.createElement('button'); zb.type = 'button';
+          zb.className = 'absolute top-2 right-2 bg-white/95 text-navy text-xs font-jua px-2.5 py-1 rounded-full shadow border border-navy/20';
+          zb.textContent = '🔍 확대'; zb.onclick = (e) => { e.stopPropagation(); openLightbox(url, captionText); };
+          wrap.appendChild(zb);
+        }
+        container.appendChild(wrap);
+      });
+    }
+    function openLightbox(url, title) {
+      SoundFX.click();
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxImg').src = url;
+      openModal('photoLightboxModal');
+    }
+
+    /* =========================================================================
+       4. CONSTRUCTION X-RAY & FORCE SIMULATOR
+    ========================================================================= */
+    function renderBlueprintSvg(country, xray, sim) {
+      const wOp = xray ? '0.25' : '0.94', sOp = xray ? '1' : '0.2', simOp = sim ? '1' : '0';
+      const t = country.shelter.simType;
+      if (t === 'burj') return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <rect x="20" y="145" width="260" height="12" fill="#d97706" rx="3"/>
+        <g opacity="${wOp}"><rect x="132" y="14" width="36" height="131" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><rect x="116" y="52" width="68" height="93" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/><rect x="100" y="92" width="100" height="53" fill="#0284c7" stroke="#e0f2fe" stroke-width="2"/></g>
+        <g opacity="${sOp}"><line x1="150" y1="18" x2="150" y2="145" stroke="#fde047" stroke-width="5"/><path d="M150 92 L112 145 M150 92 L188 145" stroke="#f97316" stroke-width="3.5"/></g>
+        <g opacity="${simOp}"><path d="M18 40 Q75 40 125 30 Q180 20 280 54" fill="none" stroke="#7dd3fc" stroke-width="3" class="sim-flow"/><text x="150" y="170" text-anchor="middle" font-size="10" fill="#fde047" font-family="Jua">💨 나선형 단차 강풍 와류 분산!</text></g>
+      </svg>`;
+      if (t === 'seismic') return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <g class="${sim ? 'sim-quake' : ''}"><rect x="20" y="142" width="260" height="12" fill="#475569" rx="3"/><rect x="46" y="52" width="70" height="90" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2" opacity="${wOp}"/><text x="81" y="42" text-anchor="middle" font-size="10" fill="#fca5a5" font-family="Jua">일반 건물</text></g>
+        <g><rect x="174" y="46" width="84" height="82" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5" opacity="${wOp}"/><rect x="184" y="128" width="20" height="14" fill="#ef4444" stroke="#fde047" stroke-width="2" rx="3"/><rect x="228" y="128" width="20" height="14" fill="#ef4444" stroke="#fde047" stroke-width="2" rx="3"/><text x="216" y="36" text-anchor="middle" font-size="10" fill="#4ade80" font-family="Jua">면진/내진</text></g>
+        <text x="150" y="170" text-anchor="middle" font-size="10" fill="#fde047" font-family="Jua" opacity="${simOp}">🛡️ 지진 진동 차단 및 에너지 흡수!</text>
+      </svg>`;
+      if (t === 'flood_stilt' || t === 'polder') return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <g class="${sim ? 'sim-flood' : ''}"><rect x="20" y="132" width="260" height="24" fill="#0284c7" rx="4" opacity="${sim ? '0.88' : '0.4'}"/></g>
+        <rect x="86" y="98" width="10" height="56" fill="#713f12" stroke="#fde047" stroke-width="${xray?2:0}"/><rect x="145" y="98" width="10" height="56" fill="#713f12" stroke="#fde047" stroke-width="${xray?2:0}"/><rect x="204" y="98" width="10" height="56" fill="#713f12" stroke="#fde047" stroke-width="${xray?2:0}"/>
+        <rect x="74" y="64" width="152" height="34" fill="#a16207" stroke="#fde68a" stroke-width="2" opacity="${wOp}"/>
+        <path d="M52 66 Q150 12 248 66 Z" fill="#15803d" stroke="#86efac" stroke-width="2.5" opacity="${wOp}"/>
+        <g opacity="${simOp}"><path d="M35 118 L265 118" stroke="#38bdf8" stroke-width="3.5" class="sim-flow"/><text x="150" y="170" text-anchor="middle" font-size="10" fill="#86efac" font-family="Jua">🌊 말뚝 기초 홍수 방어 + 자연 통풍</text></g>
+      </svg>`;
+      if (t === 'snow_roof') return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <rect x="20" y="144" width="260" height="12" fill="#e2e8f0" rx="3"/><rect x="80" y="80" width="140" height="64" fill="#92400e" stroke="#f59e0b" stroke-width="2" opacity="${wOp}"/><polygon points="48,82 150,22 252,82" fill="#78350f" stroke="#fff" stroke-width="4" opacity="${wOp}"/>
+        <g opacity="${sOp}" stroke="#fde047" stroke-width="2.5"><polygon points="64,80 150,30 236,80" fill="none"/><line x1="150" y1="30" x2="150" y2="80"/></g>
+        <g opacity="${simOp}"><circle cx="176" cy="40" r="6" fill="#fff" class="sim-snow"/><circle cx="204" cy="56" r="6" fill="#fff" class="sim-snow"/><text x="150" y="170" text-anchor="middle" font-size="10" fill="#e0f2fe" font-family="Jua">❄️ 급경사 적설 미끄러짐 + 삼각 트러스</text></g>
+      </svg>`;
+      if (t === 'tmd') return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <rect x="20" y="144" width="260" height="12" fill="#475569" rx="3"/><rect x="108" y="20" width="84" height="124" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2" opacity="${wOp}"/>
+        <g class="${sim ? 'sim-pendulum' : ''}"><line x1="150" y1="26" x2="150" y2="58" stroke="#f97316" stroke-width="3"/><circle cx="150" cy="64" r="12" fill="#f59e0b" stroke="#fff" stroke-width="2"/></g>
+        <g opacity="${simOp}"><path d="M22 46 L96 46 M22 70 L96 70" stroke="#7dd3fc" stroke-width="3.5" class="sim-flow"/><text x="150" y="170" text-anchor="middle" font-size="10" fill="#fde047" font-family="Jua">💨 강풍 흔들림 상쇄 TMD 제진장치!</text></g>
+      </svg>`;
+      return `<svg viewBox="0 0 300 175" class="w-full h-full">
+        <rect x="35" y="130" width="230" height="22" fill="#64748b" rx="3"/><rect x="75" y="72" width="150" height="58" fill="#fef3c7" stroke="#b45309" stroke-width="2" opacity="${wOp}"/>
+        <path d="M26 74 Q150 18 274 74 L256 82 Q150 40 44 82 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+        <g opacity="${sOp}" stroke="#38bdf8" stroke-width="2.5"><line x1="75" y1="72" x2="225" y2="72"/><line x1="75" y1="130" x2="225" y2="130"/></g>
+        <g opacity="${simOp}"><path d="M55 141 L240 141" stroke="#f97316" stroke-width="4" class="sim-flow"/><path d="M105 128 L105 102 M150 128 L150 102 M195 128 L195 102" stroke="#ef4444" stroke-width="2.5" class="sim-flow"/><text x="150" y="170" text-anchor="middle" font-size="10" fill="#fde047" font-family="Jua">⚡ ${country.shelter.shortTech} 작동 중!</text></g>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       5. STATE & PERSISTENCE
+    ========================================================================= */
+    const STORAGE_KEY = 'yorijori_culture_v8';
+    let state = {
+      passport: null, coins: 15, progress: {},
+      bestScores: { culture: 0, tech: 0, nutri: 0, recipe: 0, sew: 0, laundry: 0, bridge: 0, tower: 0 }
+    };
+    let selectedAvatar = 'boy', currentScreen = 'title', activeCountry = null, activeSpotKey = null;
+    let spotQuizIdx = 0, spotQuizLocked = false, blueprintXray = false, blueprintSim = false;
+    let badgePage = 0, contestMode = 'culture', contestList = [], contestIdx = 0, contestScore = 0;
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} updateHud(); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) { const p = JSON.parse(raw); if (p) state = { ...state, ...p, bestScores: { ...state.bestScores, ...(p.bestScores || {}) } }; }
+      } catch (e) {}
+    }
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { passport: null, coins: 15, progress: {}, bestScores: { culture: 0, tech: 0, nutri: 0, recipe: 0, sew: 0, laundry: 0, bridge: 0, tower: 0 } };
+      closeModal('resetConfirmModal');
+      goToTitleScreen();
+      showToast('🔄 모든 기록이 초기화되었습니다.');
+    }
+    function isCountryCompleted(cid) {
+      const p = state.progress[cid];
+      return !!(p && (p.food || 0) >= 3 && (p.clothing || 0) >= 3 && (p.shelter || 0) >= 3);
+    }
+    function getCompletedCountryCount() { return COUNTRIES.filter(c => isCountryCompleted(c.id)).length; }
+    function updateHud() {
+      const cnt = getCompletedCountryCount();
+      const bEl = document.getElementById('hudBadgeCount'); if (bEl) bEl.textContent = cnt;
+      const cEl = document.getElementById('hudCoins'); if (cEl) cEl.textContent = state.coins;
+      const acEl = document.getElementById('arcadeCoinNum'); if (acEl) acEl.textContent = state.coins;
+    }
+
+    /* =========================================================================
+       6. TITLE & PASSPORT CREATION
+    ========================================================================= */
+    function renderTitleCard() {
+      const card = document.getElementById('titleCard');
+      if (!card) return;
+      if (state.passport) {
+        const cnt = getCompletedCountryCount();
+        card.innerHTML = `<div class="flex items-center justify-center gap-2 font-jua text-lg text-navy">
+            <span class="text-2xl">${state.passport.avatar === 'girl' ? '👧' : '👦'}</span>
+            <span>${state.passport.nickname} 탐험가님, 환영해요!</span>
+          </div>
+          <div class="text-xs font-bold text-slate-600">획득 배지 <span class="text-rose-600 font-jua text-sm">${cnt} / 20</span> · 보유 코인 <span class="text-amber-600 font-jua text-sm">C ${state.coins}</span></div>
+          <button onclick="startGame()" class="w-full rpg-btn bg-emerald-500 text-white font-jua text-xl py-3.5 rounded-2xl">✈️ 이어서 세계여행 하기</button>
+          <button onclick="openCreatePassport()" class="w-full rpg-btn bg-white text-navy font-jua text-sm py-2.5 rounded-2xl">🛂 새 여권 만들기</button>`;
+      } else {
+        card.innerHTML = `<div class="text-4xl">🛂✈️</div>
+          <p class="font-dodum text-sm text-slate-700">나만의 여행 여권을 발급하고 전 세계 20개국의 식·의·주와 건설 기술을 탐험해 보세요!</p>
+          <button onclick="openCreatePassport()" class="w-full rpg-btn bg-amber-400 text-ink font-jua text-xl py-3.5 rounded-2xl">🛂 여권 생성하고 출발하기</button>`;
+      }
+    }
+    function openCreatePassport() { SoundFX.click(); openModal('createPassportModal'); }
+    function selectAvatar(av) {
+      SoundFX.click(); selectedAvatar = av;
+      document.getElementById('pickBoy').className = av === 'boy'
+        ? 'p-3 rounded-2xl border-[3px] border-sky-500 bg-sky-50 font-jua text-sm flex flex-col items-center gap-1'
+        : 'p-3 rounded-2xl border-[3px] border-slate-200 bg-white font-jua text-sm flex flex-col items-center gap-1';
+      document.getElementById('pickGirl').className = av === 'girl'
+        ? 'p-3 rounded-2xl border-[3px] border-pink-500 bg-pink-50 font-jua text-sm flex flex-col items-center gap-1'
+        : 'p-3 rounded-2xl border-[3px] border-slate-200 bg-white font-jua text-sm flex flex-col items-center gap-1';
+    }
+    function finishCreatePassport() {
+      const nick = (document.getElementById('inputNickname').value || '').trim() || '탐험가';
+      state.passport = { nickname: nick, avatar: selectedAvatar };
+      saveState(); closeModal('createPassportModal'); startGame();
+    }
+    function startGame() {
+      SoundFX.click();
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      updateHud();
+      returnToWorldMap(true);
+    }
+    function goToTitleScreen() {
+      SoundFX.click(); currentScreen = 'title';
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('titleScreen').classList.remove('hidden');
+      renderTitleCard();
+    }
+
+    /* =========================================================================
+       7. PACIFIC-CENTERED INLINE WORLD MAP & FLYING MODE
+    ========================================================================= */
+    const MAP_W = 2400, MAP_H = 1200;
+    function lonToX(lon) {
+      const shifted = ((lon - 160 + 540) % 360) - 180; // -180..+180 centered at 160E (Pacific)
+      return ((shifted + 180) / 360) * MAP_W;
+    }
+    function latToY(lat) {
+      return ((82 - lat) / 145) * MAP_H;
+    }
+
+    const INLINE_WORLD_POLYGONS = [
+      // Eurasia (Europe -> Middle East -> Siberia -> Korea -> SE Asia)
+      { type:'land', pts:[[-9,37],[-9,43],[-4,48],[2,51],[8,54],[10,58],[5,61],[12,68],[26,71],[42,68],[60,70],[80,73],[105,76],[135,71],[165,66],[175,62],[162,55],[155,51],[141,53],[135,44],[129,41],[129,35],[126,35],[125,39],[121,40],[118,38],[122,31],[118,24],[109,21],[108,16],[109,11],[104,10],[101,13],[103,2],[100,6],[98,16],[92,22],[87,21],[80,8],[73,19],[68,24],[58,23],[55,26],[48,30],[56,22],[53,16],[44,13],[39,21],[34,28],[35,33],[36,36],[27,37],[26,41],[23,37],[20,40],[14,45],[16,40],[12,42],[7,44],[3,43],[-2,36]] },
+      // Japan
+      { type:'land', pts:[[130,31],[133,34],[137,35],[141,38],[141,42],[145,44],[141,45],[139,40],[135,36],[131,34]] },
+      // Philippines
+      { type:'land', pts:[[120,18],[122,18],[125,13],[126,7],[122,6],[120,10],[119,14]] },
+      // Indonesia (Sumatra, Java, Borneo, Sulawesi, Papua)
+      { type:'land', pts:[[95,5],[100,1],[105,-5],[103,-6],[98,0]] },
+      { type:'land', pts:[[106,-6],[114,-7],[114,-8.5],[106,-7.5]] },
+      { type:'land', pts:[[109,1],[117,6],[118,1],[116,-4],[110,-3]] },
+      { type:'land', pts:[[131,-1],[141,-3],[148,-9],[141,-9],[134,-4]] },
+      // UK & Ireland
+      { type:'land', pts:[[-5,50],[1,51],[0,54],[-3,58],[-6,57],[-5,52]] },
+      { type:'land', pts:[[-10,52],[-6,52],[-6,55],[-10,54]] },
+      // Africa
+      { type:'land', pts:[[-6,35],[10,37],[12,33],[25,31],[33,31],[40,20],[51,12],[49,4],[41,-2],[40,-15],[35,-24],[28,-33],[18,-34],[15,-26],[12,-16],[12,-5],[9,4],[2,6],[-8,5],[-17,14],[-16,21],[-12,28]] },
+      // North America
+      { type:'land', pts:[[-166,65],[-162,55],[-148,60],[-136,58],[-125,49],[-122,37],[-115,31],[-105,20],[-92,15],[-84,10],[-79,9],[-83,15],[-88,21],[-96,20],[-97,27],[-89,30],[-82,25],[-80,31],[-75,36],[-70,42],[-63,45],[-56,48],[-64,53],[-62,60],[-76,62],[-80,53],[-92,57],[-95,66],[-115,70],[-138,70],[-156,71]] },
+      // Greenland
+      { type:'land', pts:[[-52,60],[-43,60],[-22,70],[-18,81],[-45,83],[-65,76],[-54,68]] },
+      // South America
+      { type:'land', pts:[[-78,9],[-72,12],[-61,10],[-50,1],[-35,-6],[-38,-14],[-41,-22],[-52,-33],[-63,-41],[-67,-54],[-74,-53],[-73,-41],[-71,-30],[-71,-18],[-81,-5],[-79,2]] },
+      // Australia & NZ
+      { type:'land', pts:[[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[149,-20],[153,-28],[150,-37],[141,-38],[136,-35],[129,-32],[115,-34],[113,-26]] },
+      { type:'land', pts:[[167,-46],[174,-41],[178,-37],[173,-35],[171,-43]] },
+      // Deserts (Sahara, Arabia, Outback)
+      { type:'desert', pts:[[-14,18],[12,16],[31,18],[32,29],[10,32],[-8,30]] },
+      { type:'desert', pts:[[37,28],[48,29],[56,24],[52,17],[42,17]] },
+      { type:'desert', pts:[[117,-22],[136,-20],[140,-29],[128,-30],[117,-29]] }
+    ];
+
+    const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+    let viewW = window.innerWidth, viewH = window.innerHeight;
+    function resizeCanvas() {
+      viewW = window.innerWidth; viewH = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = viewW * dpr; canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+    const plane = { x: lonToX(127), y: latToY(36), angle: -0.4, speed: 2.15, autoTarget: null };
+    let mapZoom = 1.0, nearbyCountry = null;
+    const clouds = Array.from({ length: 14 }, (_, i) => ({
+      x: (i * 190) % MAP_W, y: 120 + (i * 83) % 920, r: 36 + (i % 4) * 14, vx: 0.22 + (i % 3) * 0.08
+    }));
+    const joyVec = { x: 0, y: 0 }, keys = {};
+
+    function changeZoom(delta) {
+      SoundFX.click();
+      mapZoom = Math.max(0.65, Math.min(1.65, +(mapZoom + delta).toFixed(2)));
+    }
+    function getOceanName(x, y) {
+      const shifted = (x / MAP_W) * 360 - 180;
+      const lon = ((shifted + 160 + 540) % 360) - 180;
+      const lat = 82 - (y / MAP_H) * 145;
+      if (lat > 66) return '북극해';
+      if (lon > 128 && lon < 141 && lat > 34 && lat < 44) return '동해';
+      if (lon > 105 && lon < 121 && lat > 4 && lat < 23) return '남중국해';
+      if (lon > 48 && lon < 57 && lat > 23 && lat < 30) return '페르시아만';
+      if (lon > -6 && lon < 36 && lat > 30 && lat < 44) return '지중해';
+      if (lon > 40 && lon < 110 && lat < 20) return '인도양';
+      if ((lon > 135 || lon < -80) && lat > -55 && lat < 60) return '태평양';
+      return '대서양';
+    }
+
+    function updateWorldMap() {
+      let ix = joyVec.x, iy = joyVec.y;
+      if (keys['ArrowLeft'] || keys['a'] || keys['A']) ix -= 1;
+      if (keys['ArrowRight'] || keys['d'] || keys['D']) ix += 1;
+      if (keys['ArrowUp'] || keys['w'] || keys['W']) iy -= 1;
+      if (keys['ArrowDown'] || keys['s'] || keys['S']) iy += 1;
+
+      if (Math.hypot(ix, iy) > 0.1) {
+        plane.autoTarget = null;
+        const n = Math.hypot(ix, iy);
+        plane.x = (plane.x + (ix / n) * plane.speed + MAP_W) % MAP_W;
+        plane.y = Math.max(40, Math.min(MAP_H - 40, plane.y + (iy / n) * plane.speed));
+        plane.angle = Math.atan2(iy, ix);
+      } else if (plane.autoTarget) {
+        const tx = lonToX(plane.autoTarget.lon), ty = latToY(plane.autoTarget.lat);
+        let dx = tx - plane.x;
+        if (dx > MAP_W / 2) dx -= MAP_W;
+        if (dx < -MAP_W / 2) dx += MAP_W;
+        const dy = ty - plane.y, dist = Math.hypot(dx, dy);
+        if (dist < 12) { plane.autoTarget = null; }
+        else {
+          const sp = Math.min(4.2, plane.speed * 1.6);
+          plane.x = (plane.x + (dx / dist) * sp + MAP_W) % MAP_W;
+          plane.y += (dy / dist) * sp;
+          plane.angle = Math.atan2(dy, dx);
+        }
+      }
+
+      clouds.forEach(c => { c.x = (c.x + c.vx) % MAP_W; });
+
+      // Check nearby country
+      let best = null, bestD = 54;
+      COUNTRIES.forEach(c => {
+        const cx = lonToX(c.lon), cy = latToY(c.lat);
+        let dx = Math.abs(cx - plane.x); if (dx > MAP_W / 2) dx = MAP_W - dx;
+        const d = Math.hypot(dx, cy - plane.y);
+        if (d < bestD) { bestD = d; best = c; }
+      });
+      nearbyCountry = best;
+
+      const seaEl = document.getElementById('seaBadge'), ribEl = document.getElementById('countryRibbon'), btnEl = document.getElementById('btnVisitCountry');
+      if (nearbyCountry) {
+        seaEl.classList.add('hidden'); ribEl.classList.remove('hidden');
+        document.getElementById('countryRibbonName').textContent = nearbyCountry.name;
+        document.getElementById('countryRibbonRegion').textContent = `${nearbyCountry.region} · ${nearbyCountry.shelter.shortTech}`;
+        btnEl.disabled = false;
+        btnEl.className = 'rpg-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-jua text-base px-6 py-3 rounded-2xl';
+      } else {
+        ribEl.classList.add('hidden'); seaEl.classList.remove('hidden');
+        document.getElementById('seaBadgeTitle').textContent = getOceanName(plane.x, plane.y);
+        btnEl.disabled = true;
+        btnEl.className = 'rpg-btn bg-slate-400/80 text-white/80 font-jua text-base px-6 py-3 rounded-2xl';
+      }
+    }
+
+    function drawPolySet(offsetX) {
+      INLINE_WORLD_POLYGONS.forEach(poly => {
+        ctx.beginPath();
+        poly.pts.forEach(([lon, lat], idx) => {
+          const x = lonToX(lon) + offsetX, y = latToY(lat);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        if (poly.type === 'land') {
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 18; ctx.stroke();
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 9; ctx.stroke();
+          ctx.fillStyle = '#65a30d'; ctx.fill();
+          ctx.strokeStyle = '#365314'; ctx.lineWidth = 2.5; ctx.stroke();
+        } else if (poly.type === 'desert') {
+          ctx.fillStyle = '#fbbf24'; ctx.fill();
+        }
+      });
+    }
+
+    function drawMiniPin(c, offsetX, time) {
+      const x = lonToX(c.lon) + offsetX, y = latToY(c.lat);
+      if (x < -80 || x > MAP_W + 80) return;
+      const done = isCountryCompleted(c.id);
+      const bob = Math.sin(time * 0.004 + x * 0.02) * 2.5;
+
+      // Ground anchor & red stem
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 24 + bob); ctx.stroke();
+
+      // Miniature island disc
+      const py = y - 26 + bob;
+      ctx.fillStyle = done ? '#fde047' : '#86efac'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(x, py, 20, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Tiny landmark silhouette
+      ctx.fillStyle = c.theme.roof; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
+      if (c.theme.landmark === 'burj' || c.theme.landmark === 'skyscraper') {
+        ctx.fillRect(x - 4, py - 22, 8, 20); ctx.strokeRect(x - 4, py - 22, 8, 20);
+      } else if (c.theme.landmark === 'pyramid') {
+        ctx.beginPath(); ctx.moveTo(x - 12, py - 2); ctx.lineTo(x, py - 18); ctx.lineTo(x + 12, py - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(x - 10, py - 12, 20, 10); ctx.strokeRect(x - 10, py - 12, 20, 10);
+        ctx.fillStyle = c.theme.roof; ctx.beginPath(); ctx.moveTo(x - 13, py - 12); ctx.lineTo(x, py - 20); ctx.lineTo(x + 13, py - 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      if (done) {
+        ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⭐', x + 15, py - 14);
+      }
+    }
+
+    function renderWorldMap(time) {
+      // Ocean gradient
+      const og = ctx.createLinearGradient(0, 0, 0, viewH);
+      og.addColorStop(0, '#0284c7'); og.addColorStop(0.5, '#0369a1'); og.addColorStop(1, '#075985');
+      ctx.fillStyle = og; ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.translate(viewW / 2, viewH / 2);
+      ctx.scale(mapZoom, mapZoom);
+      ctx.translate(-plane.x, -plane.y);
+
+      // Subtle lat/lon grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
+      for (let gx = -MAP_W; gx <= MAP_W * 2; gx += 150) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, MAP_H); ctx.stroke(); }
+      for (let gy = 0; gy <= MAP_H; gy += 150) { ctx.beginPath(); ctx.moveTo(-MAP_W, gy); ctx.lineTo(MAP_W * 2, gy); ctx.stroke(); }
+
+      // Wrapped continents & country pins
+      [-MAP_W, 0, MAP_W].forEach(ox => {
+        drawPolySet(ox);
+        COUNTRIES.forEach(c => drawMiniPin(c, ox, time));
+      });
+
+      // Moving clouds with ground shadows
+      [-MAP_W, 0, MAP_W].forEach(ox => {
+        clouds.forEach(cl => {
+          const cx = cl.x + ox, cy = cl.y;
+          ctx.fillStyle = 'rgba(15,23,42,0.18)';
+          ctx.beginPath(); ctx.arc(cx + 12, cy + 28, cl.r, 0, Math.PI * 2); ctx.arc(cx + 38, cy + 32, cl.r * 0.78, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.beginPath(); ctx.arc(cx, cy, cl.r, 0, Math.PI * 2); ctx.arc(cx + 26, cy + 4, cl.r * 0.78, 0, Math.PI * 2); ctx.arc(cx - 24, cy + 6, cl.r * 0.72, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+      ctx.restore();
+
+      // Centered Red Propeller Airplane
+      ctx.save();
+      ctx.translate(viewW / 2, viewH / 2);
+      // Shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      ctx.beginPath(); ctx.ellipse(8, 22, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(plane.angle + Math.PI / 2);
+      // Wings
+      ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-28, -5, 56, 12, 6); ctx.fill(); ctx.stroke();
+      // Tail wing
+      ctx.beginPath(); ctx.roundRect(-12, 14, 24, 7, 3); ctx.fill(); ctx.stroke();
+      // Fuselage
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Cockpit
+      ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.ellipse(0, -3, 5, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Spinning Propeller
+      const propW = Math.abs(Math.sin(time * 0.04)) * 18 + 4;
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-propW / 2, -25, propW, 4);
+      ctx.restore();
+    }
+
+    function openRadarModal() {
+      SoundFX.click();
+      const box = document.getElementById('radarGridContainer');
+      const regions = ['아시아·동남아', '중동·아프리카', '유럽', '아메리카·오세아니아'];
+      box.innerHTML = regions.map(reg => {
+        const list = COUNTRIES.filter(c => c.region === reg);
+        return `<div>
+          <div class="font-jua text-sm text-navy mb-2">${reg}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${list.map(c => {
+              const done = isCountryCompleted(c.id);
+              return `<button onclick="flyToCountry('${c.id}')" class="p-2.5 rounded-2xl border-2 ${done ? 'bg-amber-50 border-amber-400' : 'bg-white border-slate-200'} flex items-center gap-2 text-left hover:border-sky-400">
+                <img src="${getFlagUrl(c.iso2)}" alt="" referrerpolicy="no-referrer" class="w-7 h-5 object-cover rounded border border-slate-300 shrink-0" />
+                <div class="min-w-0">
+                  <div class="font-jua text-xs text-ink truncate">${done ? '🏅 ' : ''}${c.name}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${c.shelter.shortTech}</div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      openModal('radarModal');
+    }
+
+    function flyToCountry(cid) {
+      const c = COUNTRIES.find(x => x.id === cid);
+      if (!c) return;
+      SoundFX.click(); closeModal('radarModal');
+      plane.autoTarget = c;
+      showToast(`✈️ ${c.name}(으)로 자동 비행을 시작합니다!`);
+    }
+
+    function visitNearbyCountry() {
+      if (!nearbyCountry) return;
+      SoundFX.click();
+      enterVillage(nearbyCountry);
+    }
+
+    function returnToWorldMap(instant = false) {
+      currentScreen = 'world'; activeCountry = null;
+      document.getElementById('villageTopHud').classList.add('hidden');
+      document.getElementById('btnBackToPlane').classList.add('hidden');
+      document.getElementById('worldLocationBanner').classList.remove('hidden');
+      document.getElementById('worldRightControls').classList.remove('hidden');
+      document.getElementById('btnVisitCountry').classList.remove('hidden');
+      if (!instant) showToast('✈️ 세계 지도 비행 모드로 돌아왔어요!');
+    }
+
+    /* =========================================================================
+       8. 16-BIT PIXEL RPG VILLAGE & INTERACTIVE PROPS
+    ========================================================================= */
+    const player = { x: 450, y: 630, dir: 0, walkTick: 0 };
+    const weatherParticles = Array.from({ length: 24 }, () => ({ x: Math.random() * 900, y: Math.random() * 820, s: 2 + Math.random() * 3 }));
+
+    function enterVillage(country) {
+      activeCountry = country; currentScreen = 'village';
+      player.x = 450; player.y = 640; player.dir = 0;
+      document.getElementById('worldLocationBanner').classList.add('hidden');
+      document.getElementById('worldRightControls').classList.add('hidden');
+      document.getElementById('btnVisitCountry').classList.add('hidden');
+      document.getElementById('villageTopHud').classList.remove('hidden');
+      document.getElementById('villageTopHud').classList.add('flex');
+      document.getElementById('btnBackToPlane').classList.remove('hidden');
+
+      document.getElementById('villageFlagImg').src = getFlagUrl(country.iso2);
+      document.getElementById('villageNameText').textContent = country.name;
+      updateVillageHudDots();
+
+      // Arrival stamp popup
+      const d = new Date();
+      document.getElementById('arrivalStampCountry').textContent = country.name;
+      document.getElementById('arrivalStampDate').textContent = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+      document.getElementById('arrivalTitle').textContent = `${country.name}에 도착했어요!`;
+      SoundFX.stamp();
+      openModal('arrivalStampModal');
+    }
+
+    function updateVillageHudDots() {
+      if (!activeCountry) return;
+      const p = state.progress[activeCountry.id] || {};
+      const items = [
+        { k: 'food', label: '🍽️ 식', cnt: p.food || 0 },
+        { k: 'clothing', label: '🧵 의', cnt: p.clothing || 0 },
+        { k: 'shelter', label: '🏗️ 주', cnt: p.shelter || 0 }
+      ];
+      document.getElementById('villageProgressDots').innerHTML = items.map(it => {
+        const done = it.cnt >= 3;
+        return `<span class="px-2 py-0.5 rounded-full ${done ? 'bg-amber-300 text-ink' : 'bg-slate-200 text-slate-600'}">${it.label} ${it.cnt}/3${done ? '✅' : ''}</span>`;
+      }).join('');
+    }
+
+    function getVillageNpcs(c) {
+      return [
+        { key: 'food', x: 245, y: 540, label: `💡 요리사 (${c.food.title})`, robe: '#ea580c', hat: c.id === 'vietnam' ? 'nonla' : 'chef' },
+        { key: 'clothing', x: 450, y: 510, label: `💡 의복 장인 (${c.clothing.title})`, robe: '#db2777', hat: c.id === 'korea' ? 'gat' : 'turban' },
+        { key: 'shelter', x: 655, y: 540, label: `💡 건축 기술자 (${c.shelter.title})`, robe: '#0284c7', hat: 'helmet' }
+      ];
+    }
+
+    function updateVillage() {
+      if (!activeCountry) return;
+      let ix = joyVec.x, iy = joyVec.y;
+      if (keys['ArrowLeft'] || keys['a'] || keys['A']) ix -= 1;
+      if (keys['ArrowRight'] || keys['d'] || keys['D']) ix += 1;
+      if (keys['ArrowUp'] || keys['w'] || keys['W']) iy -= 1;
+      if (keys['ArrowDown'] || keys['s'] || keys['S']) iy += 1;
+
+      if (Math.hypot(ix, iy) > 0.1) {
+        const n = Math.hypot(ix, iy);
+        player.x = Math.max(95, Math.min(805, player.x + (ix / n) * 3.1));
+        player.y = Math.max(430, Math.min(720, player.y + (iy / n) * 3.1));
+        player.walkTick += 0.25;
+      }
+
+      // Check NPC proximity
+      const npcs = getVillageNpcs(activeCountry);
+      for (const npc of npcs) {
+        if (Math.hypot(player.x - npc.x, player.y - npc.y) < 42) {
+          player.y += 46; // step back gently so modal doesn't re-trigger
+          joyVec.x = 0; joyVec.y = 0;
+          openSpotModal(activeCountry, npc.key);
+          break;
+        }
+      }
+    }
+
+    function drawCountryLandmark(c, cx, cy, time) {
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.5;
+      // Plaza base
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(-210, -40, 420, 175, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(0, 95, 36, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      const lm = c.theme.landmark;
+      if (lm === 'burj' || lm === 'skyscraper') {
+        ctx.fillStyle = '#0ea5e9'; ctx.fillRect(-24, -170, 48, 210); ctx.strokeRect(-24, -170, 48, 210);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-44, -100, 88, 140); ctx.strokeRect(-44, -100, 88, 140);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(-3, -205, 6, 35);
+      } else if (lm === 'pyramid') {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.moveTo(-120, 45); ctx.lineTo(-30, -95); ctx.lineTo(60, 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.moveTo(10, 45); ctx.lineTo(80, -65); ctx.lineTo(145, 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (lm === 'ger' || lm === 'igloo') {
+        ctx.fillStyle = lm === 'igloo' ? '#e0f2fe' : '#f8fafc';
+        ctx.beginPath(); ctx.arc(0, 35, 95, Math.PI, 0); ctx.lineTo(95, 50); ctx.lineTo(-95, 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.fillRect(-20, 5, 40, 45); ctx.strokeRect(-20, 5, 40, 45);
+      } else if (lm === 'windmill') {
+        ctx.fillStyle = '#9a3412'; ctx.beginPath(); ctx.moveTo(-45, 50); ctx.lineTo(-22, -70); ctx.lineTo(22, -70); ctx.lineTo(45, 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(0, -55); ctx.rotate(time * 0.0015);
+        ctx.fillStyle = '#fef3c7';
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-5, 0, 10, 82); ctx.strokeRect(-5, 0, 10, 82); }
+        ctx.restore();
+      } else if (lm === 'opera') {
+        ctx.fillStyle = '#f8fafc';
+        [[-85, 65], [-20, 85], [45, 65]].forEach(([ox, h]) => {
+          ctx.beginPath(); ctx.moveTo(ox - 35, 45); ctx.quadraticCurveTo(ox, 45 - h * 1.4, ox + 45, 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      } else {
+        // Traditional Grand Palace / Roofed Landmark (Hanok, Pagoda, Chalet, Thai, etc.)
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(-130, -35, 260, 85); ctx.strokeRect(-130, -35, 260, 85);
+        ctx.fillStyle = '#78350f';
+        [-65, 0, 65].forEach(dx => { ctx.beginPath(); ctx.roundRect(dx - 18, 5, 36, 45, [14, 14, 0, 0]); ctx.fill(); ctx.stroke(); });
+        ctx.fillStyle = c.theme.roof;
+        ctx.beginPath(); ctx.moveTo(-165, -32); ctx.quadraticCurveTo(0, -55, 165, -32); ctx.lineTo(125, -85); ctx.quadraticCurveTo(0, -72, -125, -85); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawProp(p) {
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+      if (p.type === 'pine' || p.type === 'pine_snow') {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-6, -12, 12, 22); ctx.strokeRect(-6, -12, 12, 22);
+        ctx.fillStyle = p.type === 'pine_snow' ? '#e0f2fe' : '#15803d';
+        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(0, -48); ctx.lineTo(26, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'sakura') {
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-6, -12, 12, 22);
+        ctx.fillStyle = '#f9a8d4'; ctx.beginPath(); ctx.arc(0, -30, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'palm') {
+        ctx.fillStyle = '#92400e'; ctx.fillRect(-5, -28, 10, 38);
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.ellipse(-18, -32, 18, 7, -0.3, 0, Math.PI * 2); ctx.ellipse(18, -32, 18, 7, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'snowman') {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.arc(0, -20, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (p.type === 'camel' || p.type === 'llama' || p.type === 'horse' || p.type === 'kangaroo') {
+        const em = { camel:'🐪', llama:'🦙', horse:'🐎', kangaroo:'🦘' }[p.type];
+        ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(em, 0, 6);
+      } else if (p.type === 'tulip' || p.type === 'flower') {
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.type === 'tulip' ? '🌷' : '🌺', 0, 6);
+      } else if (p.type === 'lantern' || p.type === 'lantern_vn') {
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.type === 'lantern_vn' ? '🏮' : '🪨', 0, 6);
+      } else {
+        ctx.fillStyle = '#b45309'; ctx.fillRect(-24, -8, 48, 12); ctx.strokeRect(-24, -8, 48, 12);
+      }
+      ctx.restore();
+    }
+
+    function drawPixelPerson(x, y, robeColor, label, isPlayer = false, walk = 0) {
+      const bob = Math.abs(Math.sin(walk)) * 3.5;
+      ctx.save(); ctx.translate(x, y - bob);
+      // Shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.beginPath(); ctx.ellipse(0, 18 + bob, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+      // Body
+      ctx.fillStyle = robeColor; ctx.beginPath(); ctx.roundRect(-11, -6, 22, 22, 6); ctx.fill(); ctx.stroke();
+      // Head
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -16, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Hat / Hair
+      ctx.fillStyle = isPlayer ? '#92400e' : '#1e293b';
+      ctx.beginPath(); ctx.arc(0, -20, 12, Math.PI, 0); ctx.fill(); ctx.stroke();
+      if (isPlayer) {
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-8, -23, 6, 4); ctx.fillRect(2, -23, 6, 4); // aviator goggles
+      }
+      ctx.restore();
+
+      if (label) {
+        ctx.font = 'bold 11px Jua, sans-serif';
+        const tw = ctx.measureText(label).width + 18;
+        ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 56, tw, 22, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.fillText(label, x, y - 41);
+      }
+    }
+
+    function renderVillage(time) {
+      if (!activeCountry) return;
+      const c = activeCountry;
+      ctx.fillStyle = c.theme.ground; ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.translate(viewW / 2 - player.x, viewH / 2 - player.y);
+
+      // Stone walkway & river at bottom
+      ctx.fillStyle = c.theme.path; ctx.fillRect(365, 360, 170, 380);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.strokeRect(365, 360, 170, 380);
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 740, 900, 140);
+
+      // Landmark at top center
+      drawCountryLandmark(c, 450, 270, time);
+
+      // Props & proximity speech bubble
+      let activeBubble = null;
+      c.props.forEach(p => {
+        drawProp(p);
+        if (Math.hypot(player.x - p.x, player.y - p.y) < 55) activeBubble = p.msg;
+      });
+
+      // 3 NPCs (식 · 의 · 주)
+      getVillageNpcs(c).forEach(n => drawPixelPerson(n.x, n.y, n.robe, n.label, false, 0));
+
+      // Player
+      const pCol = state.passport?.avatar === 'girl' ? '#f43f5e' : '#eab308';
+      drawPixelPerson(player.x, player.y, pCol, null, true, player.walkTick);
+
+      if (activeBubble) {
+        ctx.font = 'bold 12px Jua, sans-serif';
+        const bw = ctx.measureText(activeBubble).width + 24;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(player.x - bw / 2, player.y - 68, bw, 28, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.fillText(activeBubble, player.x, player.y - 50);
+      }
+
+      // Subtle weather particles
+      ctx.fillStyle = c.id === 'japan' ? '#f9a8d4' : (c.id === 'canada' || c.id === 'switzerland') ? '#fff' : 'rgba(255,255,255,0.45)';
+      weatherParticles.forEach(wp => {
+        wp.y = (wp.y + 0.7) % 800; wp.x = (wp.x + Math.sin(time * 0.002 + wp.y * 0.01) * 0.4 + 900) % 900;
+        ctx.beginPath(); ctx.arc(wp.x, wp.y, wp.s, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       9. EXPLORE & 3-QUESTION QUIZ MODAL
+    ========================================================================= */
+    function openSpotModal(country, key) {
+      SoundFX.click();
+      activeCountry = country; activeSpotKey = key;
+      const item = country[key];
+      const catNames = { food: '식(음식 문화)', clothing: '의(의복 문화)', shelter: '주(주거·건설 기술)' };
+      document.getElementById('exploreFlagImg').src = getFlagUrl(country.iso2);
+      document.getElementById('exploreSubTitle').textContent = `${country.name} · ${catNames[key]}`;
+      document.getElementById('exploreTitle').textContent = item.title;
+
+      if (key === 'shelter') {
+        document.getElementById('cultureLearnBlock').classList.add('hidden');
+        document.getElementById('techBlueprintBlock').classList.remove('hidden');
+        switchShelterView('photo');
+        mountRealPhoto(document.getElementById('shelterMainPhotoCard'), item.wiki, `${country.name} ${item.title}`);
+        blueprintXray = false; blueprintSim = false;
+        updateBlueprintView();
+        document.getElementById('techTagEnv').textContent = item.env;
+        document.getElementById('techTagCore').textContent = item.core;
+        document.getElementById('techTagPrinciple').textContent = item.principle;
+      } else {
+        document.getElementById('techBlueprintBlock').classList.add('hidden');
+        document.getElementById('cultureLearnBlock').classList.remove('hidden');
+        mountRealPhoto(document.getElementById('cultureRealPhotoCard'), item.wiki, `${country.name} ${item.title}`);
+        document.getElementById('cultureDescText').textContent = item.desc;
+      }
+
+      const solved = (state.progress[country.id]?.[key]) || 0;
+      document.getElementById('btnGoToQuiz').textContent = `📝 3문제 퀴즈 도전하기 (${solved}/3 완료) →`;
+      showLearnStep();
+      openModal('exploreModal');
+    }
+
+    function switchShelterView(mode) {
+      SoundFX.click();
+      const isPhoto = mode === 'photo';
+      document.getElementById('shelterPhotoPanel').classList.toggle('hidden', !isPhoto);
+      document.getElementById('shelterXrayPanel').classList.toggle('hidden', isPhoto);
+      document.getElementById('btnDualPhoto').className = isPhoto ? 'py-2 rounded-xl font-jua text-xs sm:text-sm bg-white text-navy shadow' : 'py-2 rounded-xl font-jua text-xs sm:text-sm text-slate-600';
+      document.getElementById('btnDualXray').className = !isPhoto ? 'py-2 rounded-xl font-jua text-xs sm:text-sm bg-white text-navy shadow' : 'py-2 rounded-xl font-jua text-xs sm:text-sm text-slate-600';
+    }
+    function toggleBlueprintMode(which) {
+      SoundFX.click();
+      if (which === 'xray') blueprintXray = !blueprintXray;
+      if (which === 'sim') blueprintSim = !blueprintSim;
+      updateBlueprintView();
+    }
+    function updateBlueprintView() {
+      if (!activeCountry) return;
+      document.getElementById('blueprintSvgInner').innerHTML = renderBlueprintSvg(activeCountry, blueprintXray, blueprintSim);
+      const st = blueprintXray && blueprintSim ? '🔍 X-Ray + ⚡ 시뮬레이션' : blueprintXray ? '🔍 구조 투시(X-Ray)' : blueprintSim ? '⚡ 환경·힘 시뮬레이션' : '기본 외관';
+      document.getElementById('blueprintStatusBadge').textContent = st;
+      document.getElementById('blueprintLiveCaption').textContent = activeCountry.shelter.principle;
+    }
+
+    function showLearnStep() {
+      document.getElementById('exploreStepLearn').classList.remove('hidden');
+      document.getElementById('exploreStepQuiz').classList.add('hidden');
+    }
+    function startSpotQuiz() {
+      SoundFX.click(); spotQuizIdx = 0;
+      document.getElementById('exploreStepLearn').classList.add('hidden');
+      document.getElementById('exploreStepQuiz').classList.remove('hidden');
+      renderSpotQuiz();
+    }
+    function renderSpotQuiz() {
+      const qArr = activeCountry[activeSpotKey].q[spotQuizIdx];
+      spotQuizLocked = false;
+      document.getElementById('spotQuizStepBadge').textContent = `문제 ${spotQuizIdx + 1} / 3`;
+      document.getElementById('spotHintBox').classList.add('hidden');
+      document.getElementById('spotHintBox').textContent = `💡 힌트: ${qArr[3]}`;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('btnQuizNext').classList.add('hidden');
+      mountRealPhoto(document.getElementById('quizPhotoThumb'), qArr[4], `${activeCountry.name} 참고 실사`, true);
+      document.getElementById('quizQuestionText').textContent = `Q${spotQuizIdx + 1}. ${qArr[0]}`;
+      document.getElementById('quizOptionsBox').innerHTML = qArr[1].map((opt, i) =>
+        `<button onclick="answerSpotQuiz(${i})" class="spot-opt w-full text-left p-3 rounded-2xl border-2 border-slate-300 bg-white hover:border-sky-400 font-bold text-sm transition">${i + 1}. ${opt}</button>`
+      ).join('');
+    }
+    function toggleSpotHint() { SoundFX.click(); document.getElementById('spotHintBox').classList.toggle('hidden'); }
+    function answerSpotQuiz(idx) {
+      if (spotQuizLocked) return;
+      spotQuizLocked = true;
+      const qArr = activeCountry[activeSpotKey].q[spotQuizIdx], ans = qArr[2];
+      const btns = document.querySelectorAll('.spot-opt');
+      btns.forEach((b, i) => {
+        if (i === ans) b.className = 'spot-opt w-full text-left p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-100 font-bold text-sm text-emerald-950';
+        else if (i === idx) b.className = 'spot-opt w-full text-left p-3 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-sm text-rose-950';
+      });
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden');
+      if (idx === ans) {
+        SoundFX.correct();
+        state.coins += 5;
+        if (!state.progress[activeCountry.id]) state.progress[activeCountry.id] = {};
+        const prev = state.progress[activeCountry.id][activeSpotKey] || 0;
+        const wasDone = isCountryCompleted(activeCountry.id);
+        state.progress[activeCountry.id][activeSpotKey] = Math.max(prev, spotQuizIdx + 1);
+        if (!wasDone && isCountryCompleted(activeCountry.id)) {
+          state.coins += 20;
+          showToast(`🏅 축하합니다! [${activeCountry.name}] 나라 배지 획득! (+20 코인)`);
+        }
+        saveState(); updateVillageHudDots();
+        fb.className = 'p-3 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        fb.textContent = `⭕ 정답입니다! (+5 코인) — ${qArr[3]}`;
+      } else {
+        SoundFX.wrong();
+        fb.className = 'p-3 rounded-2xl text-xs sm:text-sm font-bold bg-rose-100 text-rose-900 border border-rose-300';
+        fb.textContent = `❌ 아쉬워요! 정답은 "${qArr[1][ans]}"입니다. (${qArr[3]})`;
+      }
+      const nxt = document.getElementById('btnQuizNext');
+      nxt.classList.remove('hidden');
+      nxt.textContent = spotQuizIdx < 2 ? '다음 문제 →' : '완료하기 🎉';
+    }
+    function nextSpotQuiz() {
+      SoundFX.click();
+      if (spotQuizIdx < 2) { spotQuizIdx++; renderSpotQuiz(); }
+      else { closeModal('exploreModal'); }
+    }
+
+    /* =========================================================================
+       10. PAGINATED PASSPORT, CONTESTS, ALBUM & SAVE/LOAD
+    ========================================================================= */
+    function openPassportModal(tab = 'badges') {
+      SoundFX.click();
+      document.getElementById('passportOwnerPill').textContent = `✈️ ${state.passport?.nickname || '여행자'}의 여권`;
+      document.getElementById('passportBadgePill').textContent = `배지 ${getCompletedCountryCount()} / 20`;
+      document.getElementById('passportCoinPill').textContent = `🪙 ${state.coins}`;
+      switchPassportTab(tab);
+      openModal('passportModal');
+    }
+    function switchPassportTab(tab) {
+      const tabs = ['badges', 'culture', 'tech', 'album', 'save'];
+      tabs.forEach(t => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        document.getElementById('passportTab' + cap).classList.toggle('hidden', t !== tab);
+        document.getElementById('tabBtn' + cap).className = t === tab
+          ? 'px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2 border-ink bg-navy text-amber-300'
+          : 'px-3 py-1.5 rounded-full font-jua text-xs sm:text-sm whitespace-nowrap border-2 border-ink/20 bg-white text-ink';
+      });
+      if (tab === 'badges') renderBadgeGrid();
+      if (tab === 'culture') document.getElementById('bestCultureLabel').textContent = `최고 점수: ${state.bestScores.culture}점`;
+      if (tab === 'tech') document.getElementById('bestTechLabel').textContent = `최고 점수: ${state.bestScores.tech}점`;
+      if (tab === 'album') renderPhotoAlbum();
+      if (tab === 'save') document.getElementById('exportCodeArea').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    }
+    function renderBadgeGrid() {
+      const slice = COUNTRIES.slice(badgePage * 10, badgePage * 10 + 10);
+      document.getElementById('badgePageLabel').textContent = `${badgePage + 1} / 2`;
+      document.getElementById('badgeMedalGrid').innerHTML = slice.map(c => {
+        const done = isCountryCompleted(c.id);
+        return `<button onclick="closeModal('passportModal'); flyToCountry('${c.id}')" class="flex flex-col items-center gap-1 p-2 rounded-2xl hover:bg-amber-100/70 transition">
+          <div class="w-16 h-16 rounded-full border-[4px] ${done ? 'border-amber-400 bg-gradient-to-b from-sky-200 to-emerald-200 shadow-md' : 'border-slate-400 bg-slate-300'} flex items-center justify-center relative overflow-hidden">
+            ${done ? `<img src="${getFlagUrl(c.iso2)}" alt="" referrerpolicy="no-referrer" class="w-10 h-7 object-cover rounded shadow"/>` : `<span class="text-2xl opacity-70">🔒</span>`}
+          </div>
+          <span class="font-jua text-xs ${done ? 'text-navy' : 'text-slate-500'}">${c.name}</span>
+        </button>`;
+      }).join('');
+    }
+    function changeBadgePage(d) { SoundFX.click(); badgePage = (badgePage + d + 2) % 2; renderBadgeGrid(); }
+
+    function startPassportContest(mode) {
+      SoundFX.click(); contestMode = mode; contestIdx = 0; contestScore = 0;
+      const pool = [];
+      COUNTRIES.forEach(c => {
+        const keys = mode === 'tech' ? ['shelter'] : ['food', 'clothing', 'shelter'];
+        keys.forEach(k => c[k].q.forEach(q => pool.push({ country: c, cat: k, q })));
+      });
+      contestList = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+      const cap = mode === 'tech' ? 'Tech' : 'Culture';
+      document.getElementById('contest' + cap + 'Intro').classList.add('hidden');
+      document.getElementById('contest' + cap + 'Play').classList.remove('hidden');
+      renderContestQuestion();
+    }
+    function renderContestQuestion() {
+      const cap = contestMode === 'tech' ? 'Tech' : 'Culture';
+      const box = document.getElementById('contest' + cap + 'Play');
+      if (contestIdx >= contestList.length) {
+        state.coins += Math.floor(contestScore / 2);
+        if (contestScore > state.bestScores[contestMode]) state.bestScores[contestMode] = contestScore;
+        saveState();
+        box.innerHTML = `<div class="bg-white rounded-2xl p-5 border-2 border-amber-300 text-center space-y-3">
+          <div class="text-5xl">🏆</div>
+          <h4 class="font-jua text-2xl text-navy">대회 완료! ${contestScore}점 / 100점</h4>
+          <p class="font-jua text-amber-600">+${Math.floor(contestScore / 2)} 코인 획득!</p>
+          <button onclick="startPassportContest('${contestMode}')" class="rpg-btn bg-emerald-500 text-white font-jua px-6 py-2.5 rounded-xl">다시 도전</button>
+        </div>`;
+        return;
+      }
+      const item = contestList[contestIdx];
+      box.innerHTML = `<div class="bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-3">
+        <div class="flex justify-between font-jua text-xs text-navy"><span>${contestIdx + 1} / 10 · ${item.country.name}</span><span>점수: ${contestScore}</span></div>
+        <div id="contestPhotoBox" class="w-full h-40 rounded-xl overflow-hidden bg-slate-200"></div>
+        <div class="font-jua text-base text-navy">${item.q[0]}</div>
+        <div class="space-y-2">${item.q[1].map((o, i) => `<button onclick="answerContestQuestion(${i})" class="w-full text-left p-2.5 rounded-xl border-2 border-slate-200 hover:border-sky-400 font-bold text-xs sm:text-sm">${i + 1}. ${o}</button>`).join('')}</div>
+      </div>`;
+      mountRealPhoto(document.getElementById('contestPhotoBox'), item.q[4], item.country.name, false);
+    }
+    function answerContestQuestion(i) {
+      if (i === contestList[contestIdx].q[2]) { contestScore += 10; SoundFX.correct(); }
+      else SoundFX.wrong();
+      contestIdx++; renderContestQuestion();
+    }
+
+    function renderPhotoAlbum() {
+      const grid = document.getElementById('photoAlbumGrid');
+      let unlocked = 0; const cards = [];
+      COUNTRIES.forEach(c => {
+        ['food', 'clothing', 'shelter'].forEach(k => {
+          const ok = ((state.progress[c.id]?.[k]) || 0) >= 3;
+          if (ok) unlocked++;
+          cards.push({ c, k, ok, item: c[k] });
+        });
+      });
+      document.getElementById('albumCountBadge').textContent = `${unlocked} / 60`;
+      grid.innerHTML = cards.map((cd, idx) => cd.ok
+        ? `<div class="bg-white p-2 rounded-2xl border-2 border-ink/20 shadow-sm space-y-1">
+            <div id="alb_${idx}" class="w-full h-24 rounded-xl overflow-hidden bg-slate-200"></div>
+            <div class="font-jua text-[11px] text-navy truncate">${cd.c.name} · ${cd.item.title}</div>
+          </div>`
+        : `<div class="bg-slate-200/80 p-2 rounded-2xl border-2 border-dashed border-slate-400 flex flex-col items-center justify-center h-32 text-center">
+            <span class="text-xl">🔒</span><span class="font-jua text-[11px] text-slate-600 mt-1">${cd.c.name} (${cd.k === 'food' ? '식' : cd.k === 'clothing' ? '의' : '주'})</span>
+          </div>`
+      ).join('');
+      cards.forEach((cd, idx) => { if (cd.ok) mountRealPhoto(document.getElementById(`alb_${idx}`), cd.item.wiki, `${cd.c.name} ${cd.item.title}`, true); });
+    }
+
+    function copySaveCode() {
+      const ta = document.getElementById('exportCodeArea'); ta.select();
+      try { document.execCommand('copy'); showToast('📋 저장 코드가 복사되었습니다!'); } catch (e) {}
+    }
+    function downloadSaveJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yorijori_save.json'; a.click();
+    }
+    function applyImportCode() {
+      try {
+        const raw = document.getElementById('importCodeArea').value.trim();
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (parsed && typeof parsed === 'object') { state = { ...state, ...parsed }; saveState(); showToast('✅ 저장 코드를 불러왔습니다!'); }
+      } catch (e) { showToast('⚠️ 올바른 저장 코드가 아닙니다.'); }
+    }
+    function uploadSaveJson(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = { ...state, ...JSON.parse(r.result) }; saveState(); showToast('✅ JSON 파일을 불러왔습니다!'); } catch (e) { showToast('⚠️ 잘못된 파일입니다.'); } };
+      r.readAsText(f);
+    }
+
+    /* =========================================================================
+       11. MIDDLE-SCHOOL 기술·가정 MINI ARCADE (식 2 · 의 2 · 주 2)
+    ========================================================================= */
+    const ARCADE_GAMES = [
+      { id:'nutri', cat:'🍽️ 식', catColor:'bg-orange-100 text-orange-800 border-orange-300', name:'🥗 세계 6대 영양소 셰프', subject:'식생활 · 6대 영양소 균형', badgeId:'korea', desc:'바구니로 6대 영양소(🍚🥩🥑🥦🥛💧)를 받아 콤보를 쌓고 🦠💣를 피하세요!' },
+      { id:'recipe', cat:'🍽️ 식', catColor:'bg-orange-100 text-orange-800 border-orange-300', name:'🍱 세계 요리 주문 셰프', subject:'조리 원리 · 식재료 배합과 조리 순서', badgeId:'thailand', desc:'손님이 주문한 세계 대표 요리의 재료·조리 단계를 순서대로 쌓아 완성하세요!' },
+      { id:'sew', cat:'🧵 의', catColor:'bg-pink-100 text-pink-800 border-pink-300', name:'✂️ 뚝딱뚝딱 재봉틀 패셔니스타', subject:'의복 구성 · 재봉선 트래킹', badgeId:'vietnam', desc:'곡선 재봉선 위로 바늘을 정확히 유지하며 황금 실타래(🧵)를 모으고 핀(📌)을 피하세요!' },
+      { id:'laundry', cat:'🧵 의', catColor:'bg-pink-100 text-pink-800 border-pink-300', name:'🧺 스마트 세탁·의류 관리 러시', subject:'섬유 특성 · 세탁 기호 분류', badgeId:'uk', desc:'컨베이어 벨트 위 의류의 소재를 보고 물세탁·손세탁·드라이클리닝을 빠르게 분류!' },
+      { id:'bridge', cat:'🏗️ 주', catColor:'bg-sky-100 text-sky-800 border-sky-300', name:'🌉 트러스 다리 건축 챌린지', subject:'건설 구조 · 삼각 트러스 하중 분산', badgeId:'switzerland', desc:'노드를 연결해 튼튼한 삼각 트러스 다리를 짓고 트럭 통과 테스트에 도전하세요!' },
+      { id:'tower', cat:'🏗️ 주', catColor:'bg-sky-100 text-sky-800 border-sky-300', name:'🏗️ 초고층 스카이 타워 쌓기', subject:'초고층 건축 · 중심축 & 내진/풍하중', badgeId:'uae', desc:'크레인 타이밍에 맞춰 블록을 쌓고 5층마다 찾아오는 강풍·지진 테스트를 버텨내세요!' }
+    ];
+    let mgLoopId = null, mgTimerId = null, mgActiveId = null;
+
+    function openArcadeModal() { SoundFX.click(); updateHud(); showArcadeMenu(); openModal('arcadeModal'); }
+    function closeArcadeModal() { stopMiniGame(); closeModal('arcadeModal'); }
+    function stopMiniGame() {
+      if (mgLoopId) { cancelAnimationFrame(mgLoopId); mgLoopId = null; }
+      if (mgTimerId) { clearInterval(mgTimerId); mgTimerId = null; }
+    }
+    function showArcadeMenu() {
+      stopMiniGame();
+      document.getElementById('arcadeMenu').classList.remove('hidden');
+      document.getElementById('arcadePlayWrap').classList.add('hidden');
+      document.getElementById('arcadeResult').classList.add('hidden');
+      document.getElementById('arcadeGameList').innerHTML = ARCADE_GAMES.map(g => {
+        const badgeC = COUNTRIES.find(c => c.id === g.badgeId);
+        const hasBadge = isCountryCompleted(g.badgeId);
+        return `<button onclick="launchMiniGame('${g.id}')" class="w-full text-left bg-white hover:bg-amber-50 p-3.5 rounded-2xl border-[3px] border-ink shadow-[0_3px_0_#1e293b] transition space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-jua px-2 py-0.5 rounded-full border ${g.catColor}">${g.cat} · ${g.subject}</span>
+            <span class="text-[11px] font-jua ${hasBadge ? 'text-emerald-600' : 'text-slate-500'}">${hasBadge ? `🏅 ${badgeC.name} 배지 2배!` : `${badgeC.name} 배지 보너스`}</span>
+          </div>
+          <div class="font-jua text-base sm:text-lg text-navy">${g.name}</div>
+          <div class="text-xs font-dodum text-slate-600">${g.desc}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function launchMiniGame(id) {
+      const g = ARCADE_GAMES.find(x => x.id === id); if (!g) return;
+      stopMiniGame(); SoundFX.click(); mgActiveId = g.id;
+      document.getElementById('arcadeMenu').classList.add('hidden');
+      document.getElementById('arcadeResult').classList.add('hidden');
+      document.getElementById('arcadePlayWrap').classList.remove('hidden');
+      document.getElementById('mgTitle').textContent = g.name;
+      document.getElementById('mgScore').textContent = '점수: 0';
+      if (g.id === 'nutri') runNutriChefGame();
+      else if (g.id === 'recipe') runWorldRecipeGame();
+      else if (g.id === 'sew') runSewingGame();
+      else if (g.id === 'laundry') runLaundryRushGame();
+      else if (g.id === 'bridge') runTrussBridgeGame();
+      else if (g.id === 'tower') runSkyTowerGame();
+    }
+
+    function finishMiniGame(id, score, title) {
+      stopMiniGame();
+      const g = ARCADE_GAMES.find(x => x.id === id);
+      const mult = g && isCountryCompleted(g.badgeId) ? 2 : 1;
+      const reward = Math.max(5, Math.floor(score / 12)) * mult;
+      state.coins += reward;
+      if (score > (state.bestScores[id] || 0)) state.bestScores[id] = score;
+      saveState(); SoundFX.coin();
+      document.getElementById('arcadePlayWrap').classList.add('hidden');
+      document.getElementById('arcadeResult').classList.remove('hidden');
+      document.getElementById('arcadeResTitle').textContent = title;
+      document.getElementById('arcadeResScore').textContent = `최종 점수: ${score}점 (최고: ${state.bestScores[id]}점)`;
+      document.getElementById('arcadeResReward').textContent = `🪙 보상 +${reward} 코인 획득!${mult === 2 ? ' (나라 배지 2배 보너스 적용!)' : ''}`;
+      document.getElementById('btnArcadeRetry').onclick = () => launchMiniGame(id);
+    }
+
+    // -------------------------------------------------------------------------
+    // 🍽️ 식 (1): 🥗 세계 6대 영양소 셰프
+    // -------------------------------------------------------------------------
+    function runNutriChefGame() {
+      const NUTRIENTS = [
+        { icon:'🍚', name:'탄수화물' }, { icon:'🥩', name:'단백질' }, { icon:'🥑', name:'지방' },
+        { icon:'🥦', name:'비타민' }, { icon:'🥛', name:'무기질' }, { icon:'💧', name:'물' }
+      ];
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      stage.innerHTML = `<canvas id="miniGameCanvas" width="380" height="300" class="w-full h-[300px] bg-gradient-to-b from-amber-100 to-orange-200"></canvas>`;
+      ctrl.innerHTML = `<div class="grid grid-cols-2 gap-2">
+        <button id="nutriL" class="rpg-btn bg-amber-500 text-white font-jua py-2.5 rounded-xl">⬅️ 왼쪽 이동</button>
+        <button id="nutriR" class="rpg-btn bg-amber-500 text-white font-jua py-2.5 rounded-xl">오른쪽 이동 ➡️</button>
+      </div>
+      <div id="nutriTray" class="flex justify-center gap-1.5 text-xs font-jua bg-white p-1.5 rounded-xl border border-slate-300"></div>`;
+      const mc = document.getElementById('miniGameCanvas'), mctx = mc.getContext('2d');
+      let px = 190, score = 0, time = 45, lives = 3, spawnTick = 0, moveDir = 0;
+      const got = new Set(), items = [];
+
+      const updateTray = () => {
+        document.getElementById('nutriTray').innerHTML = NUTRIENTS.map(n =>
+          `<span class="px-2 py-0.5 rounded-full ${got.has(n.name) ? 'bg-emerald-400 text-white' : 'bg-slate-200 text-slate-500'}">${n.icon}${n.name}</span>`
+        ).join('');
+      };
+      updateTray();
+
+      const setX = (e) => {
+        const r = mc.getBoundingClientRect();
+        const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        px = Math.max(36, Math.min(344, (cx / r.width) * 380));
+      };
+      mc.onpointermove = (e) => { if (e.buttons > 0 || e.pointerType === 'touch') setX(e); };
+      mc.onpointerdown = setX;
+      const bind = (id, d) => { const b = document.getElementById(id); b.onpointerdown = () => moveDir = d; b.onpointerup = b.onpointerleave = () => { if (moveDir === d) moveDir = 0; }; };
+      bind('nutriL', -1); bind('nutriR', 1);
+
+      document.getElementById('mgTimer').textContent = `⏱ ${time}초 · ❤️${lives}`;
+      mgTimerId = setInterval(() => {
+        time--; document.getElementById('mgTimer').textContent = `⏱ ${time}초 · ❤️${lives}`;
+        if (time <= 0) finishMiniGame('nutri', score, '🥗 6대 영양소 셰프 완료!');
+      }, 1000);
+
+      const loop = () => {
+        px = Math.max(36, Math.min(344, px + moveDir * 4.5));
+        spawnTick++;
+        if (spawnTick % 52 === 0) {
+          const isBad = Math.random() < 0.22;
+          if (isBad) items.push({ x: 30 + Math.random() * 320, y: -15, vy: 1.55 + Math.random() * 0.75, bad: true, icon: Math.random() < 0.5 ? '🦠' : '💣' });
+          else {
+            const n = NUTRIENTS[Math.floor(Math.random() * NUTRIENTS.length)];
+            items.push({ x: 30 + Math.random() * 320, y: -15, vy: 1.4 + Math.random() * 0.7, bad: false, icon: n.icon, name: n.name });
+          }
+        }
+        mctx.clearRect(0, 0, 380, 300);
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i]; it.y += it.vy;
+          mctx.font = '26px sans-serif'; mctx.textAlign = 'center'; mctx.fillText(it.icon, it.x, it.y);
+          if (Math.abs(it.y - 256) < 22 && Math.abs(it.x - px) < 36) {
+            if (it.bad) {
+              lives--; SoundFX.wrong();
+              document.getElementById('mgTimer').textContent = `⏱ ${time}초 · ❤️${lives}`;
+              if (lives <= 0) { finishMiniGame('nutri', score, '🦠 상한 음식을 밟았어요!'); return; }
+            } else {
+              score += 15; SoundFX.tick(); got.add(it.name);
+              if (got.size === 6) { score += 50; got.clear(); SoundFX.perfect(); showToast('🌈 6대 영양소 균형 완성! +50점!'); }
+              updateTray();
+              document.getElementById('mgScore').textContent = `점수: ${score}`;
+            }
+            items.splice(i, 1);
+          } else if (it.y > 315) items.splice(i, 1);
+        }
+        // Basket
+        mctx.fillStyle = '#b45309'; mctx.strokeStyle = '#1e293b'; mctx.lineWidth = 3;
+        mctx.beginPath(); mctx.roundRect(px - 34, 248, 68, 24, 8); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = '#fff'; mctx.font = 'bold 11px Jua, sans-serif'; mctx.fillText('영양 바구니', px, 264);
+        mgLoopId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    // -------------------------------------------------------------------------
+    // 🍽️ 식 (2): 🍱 세계 요리 주문 셰프
+    // -------------------------------------------------------------------------
+    function runWorldRecipeGame() {
+      const RECIPES = [
+        { name:'🇰🇷 비빔밥', dish:'🍲', tip:'탄수화물+비타민+발효장 균형!', steps:['🍚 밥','🥬 제철나물','🌶️ 고추장'] },
+        { name:'🇯🇵 초밥', dish:'🍣', tip:'식초 항균 효과와 신선한 생선!', steps:['🍚 식초밥','🟢 와사비','🐟 생선회'] },
+        { name:'🇻🇳 쌀국수', dish:'🍜', tip:'따뜻한 육수와 열대 허브 조화!', steps:['🍲 진한육수','🍝 쌀면','🍋 라임·허브'] },
+        { name:'🇹🇭 팟타이', dish:'🥘', tip:'센 불 볶음과 새콤달콤 소스!', steps:['🍝 쌀면','🦐 새우·숙주','🥜 땅콩소스'] },
+        { name:'🇬🇧 피시앤칩스', dish:'🍟', tip:'기름 열전달로 바삭한 튀김!', steps:['🐟 흰살생선','🌾 튀김옷','🥔 감자튀김'] },
+        { name:'🇵🇪 세비체', dish:'🥗', tip:'라임 산성으로 생선 익히기!', steps:['🐟 생선회','🍋 라임·허브','🌽 옥수수'] }
+      ];
+      const ALL_INGS = ['🍚 밥','🥬 제철나물','🌶️ 고추장','🍚 식초밥','🟢 와사비','🐟 생선회','🍲 진한육수','🍝 쌀면','🍋 라임·허브','🦐 새우·숙주','🥜 땅콩소스','🌾 튀김옷','🥔 감자튀김','🌽 옥수수'];
+
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      let score = 0, time = 50, combo = 0, stepIdx = 0, cur = null, choices = [], fbText = '주문서 순서대로 재료를 눌러 요리를 완성하세요!', fbCol = 'text-amber-300';
+
+      const pickNextOrder = () => {
+        cur = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+        stepIdx = 0;
+        const pool = [...cur.steps];
+        while (pool.length < 6) {
+          const r = ALL_INGS[Math.floor(Math.random() * ALL_INGS.length)];
+          if (!pool.includes(r)) pool.push(r);
+        }
+        choices = pool.sort(() => Math.random() - 0.5);
+        renderOrder();
+      };
+
+      const renderOrder = () => {
+        stage.innerHTML = `<div class="p-4 text-white bg-gradient-to-b from-amber-950 via-orange-950 to-slate-900 space-y-3 text-center">
+          <div class="flex items-center justify-between text-xs font-jua">
+            <span class="bg-amber-400 text-ink px-2.5 py-0.5 rounded-full">주문서</span>
+            <span class="text-amber-300">${combo > 1 ? `🔥 ${combo} 연속 서빙!` : '조리 순서에 맞춰 탭!'}</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-4xl">${cur.dish}</span>
+            <div class="text-left">
+              <div class="font-jua text-xl text-amber-200">${cur.name}</div>
+              <div class="text-[11px] text-orange-200 font-dodum">${cur.tip}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            ${cur.steps.map((s, i) => {
+              const done = i < stepIdx, active = i === stepIdx;
+              return `<div class="p-2 rounded-xl border-2 text-xs font-jua transition ${done ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : active ? 'bg-amber-400/25 border-amber-300 text-white scale-105' : 'bg-slate-800/70 border-slate-600 text-slate-400'}">
+                <div class="text-[10px] opacity-80">${i + 1}단계</div>
+                <div class="mt-0.5 truncate">${done ? '✅ ' : ''}${s}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="text-xs font-jua ${fbCol}">${fbText}</div>
+        </div>`;
+
+        ctrl.innerHTML = `<div class="grid grid-cols-3 gap-2">
+          ${choices.map((ing, i) => `<button onclick="window._pickRecipeIng(${i})" class="rpg-btn bg-white hover:bg-amber-50 text-ink font-jua py-3 px-1 rounded-2xl text-xs sm:text-sm leading-tight">${ing}</button>`).join('')}
+        </div>`;
+      };
+
+      window._pickRecipeIng = (idx) => {
+        const picked = choices[idx];
+        if (picked === cur.steps[stepIdx]) {
+          stepIdx++; SoundFX.tick();
+          if (stepIdx >= cur.steps.length) {
+            combo++;
+            const pts = 30 + Math.min(30, combo * 5);
+            score += pts; SoundFX.perfect();
+            fbText = `🍽️ ${cur.name} 서빙 완료! (+${pts}점)`;
+            fbCol = 'text-emerald-300';
+            document.getElementById('mgScore').textContent = `점수: ${score}`;
+            pickNextOrder();
+          } else {
+            fbText = `👍 좋아요! 다음은 ${stepIdx + 1}단계 재료!`;
+            fbCol = 'text-sky-300';
+            renderOrder();
+          }
+        } else {
+          combo = 0; SoundFX.wrong();
+          fbText = `❌ 순서가 달라요! ${stepIdx + 1}단계(${cur.steps[stepIdx]})를 먼저 넣어주세요!`;
+          fbCol = 'text-rose-300';
+          renderOrder();
+        }
+      };
+
+      document.getElementById('mgTimer').textContent = `⏱ ${time}초`;
+      pickNextOrder();
+      mgTimerId = setInterval(() => {
+        time--; document.getElementById('mgTimer').textContent = `⏱ ${time}초`;
+        if (time <= 0) finishMiniGame('recipe', score, '🍱 세계 요리 주문 셰프 완료!');
+      }, 1000);
+    }
+
+    // -------------------------------------------------------------------------
+    // 🧵 의 (1): ✂️ 뚝딱뚝딱 재봉틀 패셔니스타
+    // -------------------------------------------------------------------------
+    function runSewingGame() {
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      stage.innerHTML = `<canvas id="miniGameCanvas" width="380" height="300" class="w-full h-[300px] bg-[#fdf2f8]"></canvas>`;
+      ctrl.innerHTML = `<div class="grid grid-cols-2 gap-2">
+        <button id="sewL" class="rpg-btn bg-pink-500 text-white font-jua py-2.5 rounded-xl">⬅️ 바늘 왼쪽</button>
+        <button id="sewR" class="rpg-btn bg-pink-500 text-white font-jua py-2.5 rounded-xl">바늘 오른쪽 ➡️</button>
+      </div>
+      <div class="text-center text-[11px] font-bold text-slate-600">드래그로 바늘을 점선 위에 유지하세요! 황금 실타래(🧵) +30 / 핀(📌) 조심!</div>`;
+      const mc = document.getElementById('miniGameCanvas'), mctx = mc.getContext('2d');
+      let needleX = 190, scroll = 0, score = 0, time = 35, moveDir = 0, onLineTick = 0;
+      const items = [];
+
+      const lineX = (y) => 190 + Math.sin((y + scroll) * 0.018) * 85 + Math.cos((y + scroll) * 0.009) * 30;
+      const setX = (e) => {
+        const r = mc.getBoundingClientRect();
+        const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        needleX = Math.max(30, Math.min(350, (cx / r.width) * 380));
+      };
+      mc.onpointermove = (e) => { if (e.buttons > 0 || e.pointerType === 'touch') setX(e); };
+      mc.onpointerdown = setX;
+      const bindHold = (id, dir) => { const b = document.getElementById(id); b.onpointerdown = () => moveDir = dir; b.onpointerup = b.onpointerleave = () => { if (moveDir === dir) moveDir = 0; }; };
+      bindHold('sewL', -1); bindHold('sewR', 1);
+
+      document.getElementById('mgTimer').textContent = `⏱ ${time}초`;
+      mgTimerId = setInterval(() => {
+        time--; document.getElementById('mgTimer').textContent = `⏱ ${time}초`;
+        const isPin = Math.random() < 0.32;
+        const lx = lineX(300);
+        items.push({ x: isPin ? lx + (Math.random() < 0.5 ? -64 : 64) : lx, y: 315, pin: isPin });
+        if (time <= 0) finishMiniGame('sew', score, '✂️ 재봉틀 패셔니스타 완성!');
+      }, 1000);
+
+      const loop = () => {
+        scroll += 1.45; needleX = Math.max(30, Math.min(350, needleX + moveDir * 4.2));
+        const targetX = lineX(95);
+        const onLine = Math.abs(needleX - targetX) < 30;
+        if (onLine) {
+          onLineTick++;
+          if (onLineTick % 10 === 0) { score += 3; SoundFX.tick(); document.getElementById('mgScore').textContent = `점수: ${score}`; }
+        }
+        mctx.clearRect(0, 0, 380, 300);
+        mctx.strokeStyle = 'rgba(236,72,153,0.12)'; mctx.lineWidth = 1;
+        for (let y = -(scroll % 24); y < 300; y += 24) { mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(380, y); mctx.stroke(); }
+
+        mctx.strokeStyle = onLine ? '#ec4899' : '#94a3b8'; mctx.lineWidth = 6; mctx.setLineDash([10, 8]);
+        mctx.beginPath();
+        for (let y = 0; y <= 300; y += 8) { const x = lineX(y); if (y === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y); }
+        mctx.stroke(); mctx.setLineDash([]);
+
+        mctx.strokeStyle = '#f59e0b'; mctx.lineWidth = 4;
+        mctx.beginPath(); mctx.moveTo(needleX, 95); mctx.lineTo(needleX, 0); mctx.stroke();
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i]; it.y -= 1.45;
+          mctx.font = '24px sans-serif'; mctx.textAlign = 'center'; mctx.fillText(it.pin ? '📌' : '🧵', it.x, it.y);
+          if (Math.abs(it.y - 95) < 24 && Math.abs(it.x - needleX) < 28) {
+            if (it.pin) { SoundFX.wrong(); score = Math.max(0, score - 15); }
+            else { SoundFX.perfect(); score += 30; }
+            document.getElementById('mgScore').textContent = `점수: ${score}`;
+            items.splice(i, 1);
+          } else if (it.y < -20) items.splice(i, 1);
+        }
+
+        mctx.fillStyle = onLine ? '#10b981' : '#f43f5e'; mctx.strokeStyle = '#1e293b'; mctx.lineWidth = 3;
+        mctx.beginPath(); mctx.arc(needleX, 95, 13, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = '#1e293b'; mctx.font = 'bold 12px Jua, sans-serif'; mctx.textAlign = 'center';
+        mctx.fillText(onLine ? '✨ 완벽 재봉 중!' : '⚠️ 점선 위로!', 190, 26);
+
+        mgLoopId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    // -------------------------------------------------------------------------
+    // 🧵 의 (2): 🧺 스마트 세탁·의류 관리 러시
+    // -------------------------------------------------------------------------
+    function runLaundryRushGame() {
+      const CLOTHES = [
+        { icon:'👘', name:'실크 한복', mat:'천연 견(실크)', ans:'dry' },
+        { icon:'🧶', name:'울 스웨터', mat:'양모 100%', ans:'hand' },
+        { icon:'👕', name:'면 티셔츠', mat:'면 100%', ans:'water' },
+        { icon:'🧥', name:'캐시미어 코트', mat:'고급 모직', ans:'dry' },
+        { icon:'👖', name:'데님 청바지', mat:'튼튼한 면', ans:'water' },
+        { icon:'🧤', name:'방수 파카', mat:'기능성 코팅', ans:'hand' }
+      ];
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      stage.innerHTML = `<canvas id="miniGameCanvas" width="380" height="240" class="w-full h-[240px] bg-slate-800"></canvas>`;
+      ctrl.innerHTML = `<div class="grid grid-cols-3 gap-2">
+        <button onclick="window._sortLaundry('water')" class="rpg-btn bg-sky-500 text-white font-jua py-3 rounded-2xl text-xs sm:text-sm">🌀 물세탁<br><span class="text-[10px]">면·데님</span></button>
+        <button onclick="window._sortLaundry('hand')" class="rpg-btn bg-emerald-500 text-white font-jua py-3 rounded-2xl text-xs sm:text-sm">🤲 손세탁<br><span class="text-[10px]">울·방수</span></button>
+        <button onclick="window._sortLaundry('dry')" class="rpg-btn bg-purple-500 text-white font-jua py-3 rounded-2xl text-xs sm:text-sm">🧴 드라이<br><span class="text-[10px]">실크·모직</span></button>
+      </div>`;
+      const mc = document.getElementById('miniGameCanvas'), mctx = mc.getContext('2d');
+      let score = 0, lives = 3, combo = 0, beltX = 40, speed = 0.78, cur = CLOTHES[0], fb = '소재를 보고 알맞은 세탁을 고르세요!', fbCol = '#fde047';
+      const nextItem = () => { cur = CLOTHES[Math.floor(Math.random() * CLOTHES.length)]; beltX = 35; speed = Math.min(2.1, 0.78 + combo * 0.1); };
+      nextItem();
+      document.getElementById('mgTimer').textContent = `❤️ 3목숨`;
+
+      window._sortLaundry = (pick) => {
+        if (pick === cur.ans) {
+          combo++; const pts = 20 + combo * 5; score += pts; SoundFX.perfect();
+          fb = `⭕ ${cur.name}(${cur.mat}) 정확! (+${pts}점)`; fbCol = '#4ade80';
+          document.getElementById('mgScore').textContent = `점수: ${score}`;
+          nextItem();
+        } else {
+          combo = 0; lives--; SoundFX.wrong();
+          fb = `❌ 옷감이 상해요! (${cur.mat})`; fbCol = '#f87171';
+          document.getElementById('mgTimer').textContent = `❤️ ${lives}목숨`;
+          if (lives <= 0) { finishMiniGame('laundry', score, '🧺 의류 관리 러시 종료!'); return; }
+          nextItem();
+        }
+      };
+
+      const loop = () => {
+        beltX += speed;
+        if (beltX > 345) {
+          combo = 0; lives--; SoundFX.wrong();
+          document.getElementById('mgTimer').textContent = `❤️ ${lives}목숨`;
+          if (lives <= 0) { finishMiniGame('laundry', score, '🧺 컨베이어 시간 초과!'); return; }
+          nextItem();
+        }
+        mctx.clearRect(0, 0, 380, 240);
+        // Conveyor belt
+        mctx.fillStyle = '#475569'; mctx.fillRect(15, 165, 350, 22);
+        mctx.fillStyle = '#94a3b8';
+        for (let rx = 25; rx < 360; rx += 35) { mctx.beginPath(); mctx.arc(rx, 176, 6, 0, Math.PI * 2); mctx.fill(); }
+
+        // Feedback text
+        mctx.fillStyle = fbCol; mctx.font = 'bold 13px Jua, sans-serif'; mctx.textAlign = 'center';
+        mctx.fillText(fb, 190, 28);
+
+        // Moving clothing card
+        mctx.fillStyle = '#fff'; mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 3;
+        mctx.beginPath(); mctx.roundRect(beltX - 48, 52, 96, 106, 16); mctx.fill(); mctx.stroke();
+        mctx.font = '40px sans-serif'; mctx.fillText(cur.icon, beltX, 102);
+        mctx.fillStyle = '#1e293b'; mctx.font = 'bold 12px Jua, sans-serif'; mctx.fillText(cur.name, beltX, 126);
+        mctx.fillStyle = '#0284c7'; mctx.font = 'bold 11px sans-serif'; mctx.fillText(cur.mat, beltX, 144);
+
+        mgLoopId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    // -------------------------------------------------------------------------
+    // 🏗️ 주 (1): 🌉 트러스 다리 건축 챌린지 (예산 9 / 10 / 12, 삼각형 실시간 카운트)
+    // -------------------------------------------------------------------------
+    function runTrussBridgeGame() {
+      const STAGES = [
+        { name:'Stage 1 · 소형차', icon:'🚗', needTri: 2, budget: 9, bonus: 60, hint:[[0,1],[1,2],[2,3],[0,4],[1,4],[1,5],[2,5]] },
+        { name:'Stage 2 · 시내버스', icon:'🚌', needTri: 3, budget: 10, bonus: 90, hint:[[0,1],[1,2],[2,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,6]] },
+        { name:'Stage 3 · 대형 트럭', icon:'🚚', needTri: 5, budget: 12, bonus: 130, hint:[[0,1],[1,2],[2,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,6],[4,5],[5,6]] }
+      ];
+      const NODES = [
+        { x: 45, y: 185 }, { x: 140, y: 185 }, { x: 240, y: 185 }, { x: 335, y: 185 },
+        { x: 95, y: 105 }, { x: 190, y: 105 }, { x: 285, y: 105 }
+      ];
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      stage.innerHTML = `<canvas id="miniGameCanvas" width="380" height="270" class="w-full h-[270px] bg-gradient-to-b from-sky-300 to-sky-100"></canvas>`;
+      ctrl.innerHTML = `<div class="grid grid-cols-3 gap-2">
+        <button id="btnBridgeHint" class="rpg-btn bg-amber-300 text-ink font-jua py-2.5 rounded-xl text-xs">💡 삼각 힌트</button>
+        <button id="btnBridgeClear" class="rpg-btn bg-slate-200 text-ink font-jua py-2.5 rounded-xl text-xs">🔄 빔 초기화</button>
+        <button id="btnBridgeGo" class="rpg-btn bg-emerald-500 text-white font-jua py-2.5 rounded-xl text-xs">🚚 트럭 출발!</button>
+      </div>
+      <div id="bridgeInfo" class="text-center text-[11px] font-bold text-slate-600">두 노드를 차례로 탭해 빔을 연결하세요! (이미 있는 빔을 다시 탭하면 삭제)</div>`;
+      const mc = document.getElementById('miniGameCanvas'), mctx = mc.getContext('2d');
+      let stgIdx = 0, score = 0, beams = [], selNode = null, showHint = false, testing = false, truckX = 25, testPass = false, broken = false;
+
+      const hasEdge = (a, b) => beams.some(([u, v]) => (u === a && v === b) || (u === b && v === a));
+      const countTriangles = () => {
+        let cnt = 0;
+        for (let i = 0; i < NODES.length; i++)
+          for (let j = i + 1; j < NODES.length; j++)
+            for (let k = j + 1; k < NODES.length; k++)
+              if (hasEdge(i, j) && hasEdge(j, k) && hasEdge(i, k)) cnt++;
+        return cnt;
+      };
+      const deckComplete = () => hasEdge(0, 1) && hasEdge(1, 2) && hasEdge(2, 3);
+      const updateTop = () => {
+        const s = STAGES[stgIdx];
+        document.getElementById('mgTimer').textContent = `${s.name} (빔 ${beams.length}/${s.budget})`;
+      };
+
+      mc.onpointerdown = (e) => {
+        if (testing) return;
+        const r = mc.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 380, y = ((e.clientY - r.top) / r.height) * 270;
+        const hit = NODES.findIndex(n => Math.hypot(n.x - x, n.y - y) < 26);
+        if (hit === -1) { selNode = null; return; }
+        SoundFX.tick();
+        if (selNode === null) selNode = hit;
+        else if (selNode !== hit) {
+          const s = STAGES[stgIdx];
+          const existingIdx = beams.findIndex(([u, v]) => (u === selNode && v === hit) || (u === hit && v === selNode));
+          if (existingIdx !== -1) { beams.splice(existingIdx, 1); SoundFX.click(); updateTop(); }
+          else if (beams.length < s.budget) { beams.push([selNode, hit]); SoundFX.click(); updateTop(); }
+          else showToast(`⚠️ 최대 빔 개수(${s.budget}개)에 도달했어요!`);
+          selNode = null;
+        }
+      };
+
+      document.getElementById('btnBridgeHint').onclick = () => { SoundFX.click(); showHint = !showHint; };
+      document.getElementById('btnBridgeClear').onclick = () => { if (!testing) { beams = []; selNode = null; updateTop(); } };
+      document.getElementById('btnBridgeGo').onclick = () => {
+        if (testing) return;
+        const s = STAGES[stgIdx], tris = countTriangles();
+        testPass = deckComplete() && tris >= s.needTri;
+        testing = true; truckX = 20; broken = false;
+        document.getElementById('bridgeInfo').textContent = testPass
+          ? `✅ 삼각형 ${tris}개로 하중 분산 성공! 안전 통과 중...`
+          : `⚠️ 바닥 3칸 연결 & 삼각형 ${s.needTri}개 이상 필요! (현재 ${tris}개)`;
+      };
+      updateTop();
+
+      const loop = () => {
+        mctx.clearRect(0, 0, 380, 270);
+        const curStg = STAGES[stgIdx], tris = countTriangles();
+        mctx.fillStyle = 'rgba(15,23,42,0.78)';
+        mctx.beginPath(); mctx.roundRect(12, 10, 356, 28, 14); mctx.fill();
+        mctx.font = 'bold 12px Jua, sans-serif'; mctx.textAlign = 'center';
+        mctx.fillStyle = tris >= curStg.needTri && deckComplete() ? '#4ade80' : '#fde047';
+        mctx.fillText(`바닥 도로: ${deckComplete() ? '완료✅' : '미완성'}  |  🔺 삼각형: ${tris} / ${curStg.needTri}개  |  빔: ${beams.length}/${curStg.budget}`, 190, 28);
+
+        mctx.fillStyle = '#0284c7'; mctx.fillRect(0, 218, 380, 52);
+        mctx.fillStyle = '#65a30d'; mctx.fillRect(0, 185, 50, 85); mctx.fillRect(330, 185, 50, 85);
+
+        if (showHint) {
+          mctx.strokeStyle = 'rgba(245,158,11,0.65)'; mctx.lineWidth = 4; mctx.setLineDash([6, 6]);
+          curStg.hint.forEach(([a, b]) => { mctx.beginPath(); mctx.moveTo(NODES[a].x, NODES[a].y); mctx.lineTo(NODES[b].x, NODES[b].y); mctx.stroke(); });
+          mctx.setLineDash([]);
+        }
+
+        beams.forEach(([a, b]) => {
+          mctx.strokeStyle = broken ? '#ef4444' : testing ? '#22c55e' : '#334155';
+          mctx.lineWidth = 7; mctx.beginPath(); mctx.moveTo(NODES[a].x, NODES[a].y); mctx.lineTo(NODES[b].x, NODES[b].y); mctx.stroke();
+        });
+
+        NODES.forEach((n, i) => {
+          mctx.fillStyle = selNode === i ? '#facc15' : '#fff'; mctx.strokeStyle = '#1e293b'; mctx.lineWidth = 3;
+          mctx.beginPath(); mctx.arc(n.x, n.y, 11, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        });
+
+        if (testing) {
+          truckX += 1.7;
+          if (!testPass && truckX > 165) broken = true;
+          const ty = broken ? 175 + (truckX - 165) * 1.4 : 175;
+          mctx.font = '32px sans-serif'; mctx.textAlign = 'center'; mctx.fillText(curStg.icon, truckX, ty);
+          if (broken && ty > 255) {
+            SoundFX.wrong(); testing = false; broken = false;
+            document.getElementById('bridgeInfo').textContent = '💥 다리가 무너졌어요! 힌트를 보고 삼각형을 만들어 보세요!';
+          } else if (testPass && truckX > 360) {
+            SoundFX.perfect(); score += curStg.bonus;
+            document.getElementById('mgScore').textContent = `점수: ${score}`;
+            testing = false; stgIdx++;
+            if (stgIdx >= STAGES.length) { finishMiniGame('bridge', score, '🌉 트러스 다리 마스터 완공!'); return; }
+            beams = []; selNode = null; showHint = false; updateTop();
+            document.getElementById('bridgeInfo').textContent = `🎉 통과! 다음은 ${STAGES[stgIdx].name} 도전!`;
+          }
+        }
+        mgLoopId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    // -------------------------------------------------------------------------
+    // 🏗️ 주 (2): 🏗️ 초고층 스카이 타워 쌓기
+    // -------------------------------------------------------------------------
+    function runSkyTowerGame() {
+      const stage = document.getElementById('mgStageArea'), ctrl = document.getElementById('mgControlsArea');
+      stage.innerHTML = `<canvas id="miniGameCanvas" width="380" height="300" class="w-full h-[300px] bg-gradient-to-b from-indigo-950 via-sky-900 to-sky-700"></canvas>`;
+      ctrl.innerHTML = `<button id="btnDropBlock" class="w-full rpg-btn bg-amber-400 text-ink font-jua text-xl py-3.5 rounded-2xl">🏗️ 블록 내리기! (TAP)</button>
+      <div class="text-center text-[11px] font-bold text-slate-600">중심축을 정확히 맞추면 PERFECT 내진 정렬! 5층마다 강풍·지진 테스트!</div>`;
+      const mc = document.getElementById('miniGameCanvas'), mctx = mc.getContext('2d');
+      let stack = [{ x: 120, w: 140 }], curX = 60, curW = 140, dir = 1, speed = 1.5, score = 0, quakeTick = 0, msg = '중심축에 맞춰 쌓으세요!';
+      const bh = 26;
+
+      document.getElementById('mgTimer').textContent = `🏢 1층`;
+      document.getElementById('btnDropBlock').onclick = () => {
+        const top = stack[stack.length - 1];
+        const left = Math.max(top.x, curX), right = Math.min(top.x + top.w, curX + curW);
+        const overlap = right - left;
+        if (overlap <= 8) {
+          SoundFX.wrong(); finishMiniGame('tower', score, `🏗️ ${stack.length}층에서 붕괴!`); return;
+        }
+        const isPerfect = Math.abs(curX - top.x) < 12;
+        if (isPerfect) {
+          stack.push({ x: top.x, w: top.w }); score += 30; SoundFX.perfect();
+          msg = '✨ PERFECT 내진 정렬! (+30)';
+        } else {
+          stack.push({ x: left, w: overlap }); curW = overlap; score += 15; SoundFX.correct();
+          msg = '👍 적층 성공! (+15)';
+        }
+        speed = Math.min(3.3, 1.5 + stack.length * 0.11);
+        document.getElementById('mgScore').textContent = `점수: ${score}`;
+        document.getElementById('mgTimer').textContent = `🏢 ${stack.length}층`;
+
+        if (stack.length % 5 === 0) {
+          quakeTick = 45; score += 40;
+          msg = `🌪️ ${stack.length}층 강풍·내진 테스트 통과! (+40)`;
+          document.getElementById('mgScore').textContent = `점수: ${score}`;
+        }
+      };
+
+      const loop = () => {
+        curX += dir * speed;
+        if (curX < 15) { curX = 15; dir = 1; }
+        if (curX + curW > 365) { curX = 365 - curW; dir = -1; }
+        if (quakeTick > 0) quakeTick--;
+
+        mctx.clearRect(0, 0, 380, 300);
+        mctx.save();
+        if (quakeTick > 0) mctx.translate(Math.sin(quakeTick * 0.9) * 5, 0);
+
+        const camOffset = Math.max(0, (stack.length - 6) * bh);
+        // Stacked floors
+        stack.forEach((b, i) => {
+          const y = 265 - i * bh + camOffset;
+          if (y > 310 || y < -30) return;
+          mctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#0284c7';
+          mctx.strokeStyle = '#e0f2fe'; mctx.lineWidth = 2;
+          mctx.fillRect(b.x, y, b.w, bh - 2); mctx.strokeRect(b.x, y, b.w, bh - 2);
+        });
+
+        // Moving crane block
+        const topY = 265 - stack.length * bh + camOffset;
+        mctx.strokeStyle = '#fde047'; mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.moveTo(curX + curW / 2, 0); mctx.lineTo(curX + curW / 2, topY); mctx.stroke();
+        mctx.fillStyle = '#fbbf24'; mctx.strokeStyle = '#1e293b'; mctx.lineWidth = 2.5;
+        mctx.fillRect(curX, topY, curW, bh - 2); mctx.strokeRect(curX, topY, curW, bh - 2);
+        mctx.restore();
+
+        mctx.fillStyle = '#fde047'; mctx.font = 'bold 12px Jua, sans-serif'; mctx.textAlign = 'center';
+        mctx.fillText(msg, 190, 24);
+
+        mgLoopId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    /* =========================================================================
+       12. JOYSTICK, KEYBOARD, MODAL HELPERS & MAIN LOOP
+    ========================================================================= */
+    function setupJoystick() {
+      const base = document.getElementById('joystickBase'), knob = document.getElementById('joystickKnob');
+      let activeId = null;
+      const updateKnob = (clientX, clientY) => {
+        const r = base.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let dx = clientX - cx, dy = clientY - cy;
+        const maxR = 32, dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+      };
+      const resetKnob = () => { activeId = null; knob.style.transform = 'translate(-50%, -50%)'; joyVec.x = 0; joyVec.y = 0; };
+      base.addEventListener('pointerdown', (e) => { activeId = e.pointerId; base.setPointerCapture(e.pointerId); updateKnob(e.clientX, e.clientY); });
+      base.addEventListener('pointermove', (e) => { if (e.pointerId === activeId) updateKnob(e.clientX, e.clientY); });
+      base.addEventListener('pointerup', (e) => { if (e.pointerId === activeId) resetKnob(); });
+      base.addEventListener('pointercancel', resetKnob);
+    }
+
+    function setupCanvasTouchDrag() {
+      let dragging = false, sx = 0, sy = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; sx = e.clientX; sy = e.clientY; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.hypot(dx, dy) > 8) { joyVec.x = Math.max(-1, Math.min(1, dx / 45)); joyVec.y = Math.max(-1, Math.min(1, dy / 45)); }
+      });
+      const stopDrag = () => { if (dragging) { dragging = false; joyVec.x = 0; joyVec.y = 0; } };
+      canvas.addEventListener('pointerup', stopDrag); canvas.addEventListener('pointercancel', stopDrag);
+    }
+
+    window.addEventListener('keydown', (e) => { keys[e.key] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox'), txt = document.getElementById('toastMsg');
+      txt.textContent = msg; box.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0', '-translate-y-2'), 2400);
+    }
+
+    function gameLoop(time) {
+      if (currentScreen === 'world') { updateWorldMap(); renderWorldMap(time); }
+      else if (currentScreen === 'village') { updateVillage(); renderVillage(time); }
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHud();
+      renderTitleCard();
+      setupJoystick();
+      setupCanvasTouchDrag();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>
