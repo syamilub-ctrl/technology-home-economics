@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>실사판 쇼좌빙(手抓饼) 리얼 요리 체험</title>
+    <!-- Tailwind CSS & Tone.js (실시간 요리 ASMR 효과음) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-kitchen: #141210;
+            --panel-bg: rgba(28, 24, 21, 0.94);
+            --gold: #f59e0b;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 25%, #27211b 0%, #14110f 70%, #0d0b0a 100%);
+            color: #f5f5f4;
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            touch-action: manipulation;
+        }
+
+        /* 모바일 100dvh 한 화면 고정 레이아웃 */
+        #app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 520px;
+            height: 100dvh;
+            margin: 0 auto;
+            padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)) 10px;
+            gap: 6px;
+        }
+
+        /* 조리대 스테이지 영역 (남는 공간 중앙에 정사각형 캔버스 자동 맞춤) */
+        #stage-wrapper {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+
+        #stage-frame {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #171412;
+            box-shadow:
+                0 14px 36px rgba(0, 0, 0, 0.65),
+                inset 0 0 0 1px rgba(255, 224, 178, 0.14);
+            touch-action: none;
+        }
+
+        #kitchen-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* 메탈릭 가스 화력 다이얼 */
+        .heat-dial {
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 25%, #57534e 0%, #292524 58%, #1c1917 100%);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 5px rgba(0, 0, 0, 0.8),
+                0 4px 10px rgba(0, 0, 0, 0.55);
+            position: relative;
+            flex-shrink: 0;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .heat-dial::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            width: 4px;
+            height: 14px;
+            transform: translateX(-50%);
+            border-radius: 99px;
+            background: linear-gradient(180deg, #fbbf24 0%, #f97316 100%);
+            box-shadow: 0 0 6px rgba(251, 191, 36, 0.8);
+        }
+
+        /* 셰프 버튼 피드백 */
+        .btn-chef {
+            transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-chef:active:not(:disabled) {
+            transform: scale(0.96);
+            filter: brightness(0.95);
+        }
+        .btn-chef:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* 소스 버튼 활성화 글로우 */
+        .sauce-btn-active {
+            box-shadow: 0 0 0 2px #fbbf24, 0 4px 12px rgba(251, 191, 36, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* 토스트 알림 */
+        #toast-box {
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="app-shell">
+        <!-- 1. 상단 컴팩트 헤더 -->
+        <header class="flex flex-col gap-1 shrink-0 px-1 py-0.5">
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-md shrink-0 text-base">
+                        🍳
+                    </div>
+                    <h1 class="text-xs sm:text-sm font-black tracking-tight text-amber-100 leading-tight truncate">
+                        쇼좌빙 <span class="text-amber-400">리얼 쿠킹</span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openAiStudioModal()"
+                        class="btn-chef px-2 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-[11px] flex items-center gap-1 whitespace-nowrap">
+                        <span>🍌</span><span>실사 AI</span>
+                    </button>
+                    <button type="button" onclick="openGuideModal()" title="요리 가이드"
+                        class="btn-chef w-8 h-8 rounded-xl bg-stone-800/90 border border-stone-700 flex items-center justify-center text-sm">
+                        📖
+                    </button>
+                    <button type="button" id="sound-toggle-btn" onclick="toggleSound()" title="소리 켜기/끄기"
+                        class="btn-chef w-8 h-8 rounded-xl bg-stone-800/90 border border-stone-700 flex items-center justify-center text-sm">
+                        🔊
+                    </button>
+                    <button type="button" onclick="resetKitchen()" title="처음부터 다시"
+                        class="btn-chef w-8 h-8 rounded-xl bg-stone-800/90 border border-stone-700 flex items-center justify-center text-sm">
+                        🔄
+                    </button>
+                </div>
+            </div>
+            <!-- 5단계 진행 표시줄 -->
+            <div class="grid grid-cols-5 gap-1" id="step-dots">
+                <span data-dot="1" class="text-center py-0.5 rounded-md text-[10px] font-black bg-amber-400 text-stone-950 whitespace-nowrap">1.예열</span>
+                <span data-dot="2" class="text-center py-0.5 rounded-md text-[10px] font-bold bg-stone-800 text-stone-400 whitespace-nowrap">2.굽기</span>
+                <span data-dot="3" class="text-center py-0.5 rounded-md text-[10px] font-bold bg-stone-800 text-stone-400 whitespace-nowrap">3.계란</span>
+                <span data-dot="4" class="text-center py-0.5 rounded-md text-[10px] font-bold bg-stone-800 text-stone-400 whitespace-nowrap">4.소스</span>
+                <span data-dot="5" class="text-center py-0.5 rounded-md text-[10px] font-bold bg-stone-800 text-stone-400 whitespace-nowrap">5.포장</span>
+            </div>
+        </header>
+
+        <!-- 2. 중앙 실사 조리대 (정사각형 반응형 캔버스 + 플로팅 HUD) -->
+        <main id="stage-wrapper">
+            <div id="stage-frame">
+                <canvas id="kitchen-canvas"></canvas>
+
+                <!-- 상단 플로팅 HUD -->
+                <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
+                    <div id="stove-hud" class="flex items-center gap-1 flex-wrap">
+                        <div class="px-2 py-0.5 rounded-full bg-stone-950/80 border border-stone-700/70 backdrop-blur text-[10px] font-bold flex items-center gap-1">
+                            <span>🌡️</span><span id="hud-temp" class="text-amber-300">25°C</span>
+                        </div>
+                        <div class="px-2 py-0.5 rounded-full bg-stone-950/80 border border-stone-700/70 backdrop-blur text-[10px] font-bold flex items-center gap-1">
+                            <span>🫗</span><span id="hud-oil" class="text-yellow-300">0%</span>
+                        </div>
+                        <div id="hud-heat-pill" class="px-2 py-0.5 rounded-full bg-stone-950/80 border border-stone-700/70 backdrop-blur text-[10px] font-bold text-stone-300">
+                            꺼짐
+                        </div>
+                    </div>
+
+                    <div id="nano-status-badge" class="px-2 py-0.5 rounded-full bg-stone-950/85 border border-amber-400/45 backdrop-blur text-[10px] font-extrabold text-amber-300 whitespace-nowrap shrink-0">
+                        🍌 실사 준비중
+                    </div>
+                </div>
+
+                <!-- 2~3단계 굽기 게이지 플로팅 HUD -->
+                <div id="cook-gauge-hud" class="hidden absolute top-10 left-2 right-2 pointer-events-none">
+                    <div class="bg-stone-950/80 border border-stone-700/70 backdrop-blur rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between text-[9px] font-bold text-stone-300 mb-0.5">
+                                <span id="gauge-a-label">앞면 굽기</span>
+                                <span id="gauge-a-val" class="text-amber-300">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
+                                <div id="gauge-a-bar" class="h-full bg-gradient-to-r from-amber-200 via-amber-400 to-orange-500 rounded-full transition-all duration-100" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between text-[9px] font-bold text-stone-300 mb-0.5">
+                                <span id="gauge-b-label">뒷면 굽기</span>
+                                <span id="gauge-b-val" class="text-amber-300">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden">
+                                <div id="gauge-b-bar" class="h-full bg-gradient-to-r from-amber-200 via-amber-400 to-orange-500 rounded-full transition-all duration-100" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 조리 제스처 안내 배너 -->
+                <div class="absolute bottom-2 left-2 right-2 flex justify-center pointer-events-none">
+                    <div id="stage-guide-pill" class="px-3 py-1 rounded-full bg-stone-950/85 border border-amber-400/35 backdrop-blur text-[11px] font-bold text-amber-100 text-center max-w-full truncate shadow-lg">
+                        👆 팬 위를 꾹 눌러 식용유를 얇게 둘러보세요!
+                    </div>
+                </div>
+
+                <!-- 중앙 토스트 알림 -->
+                <div id="toast-box" class="opacity-0 scale-95 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-3.5 py-2 rounded-2xl bg-stone-950/92 border border-amber-400/60 text-amber-200 text-xs font-extrabold shadow-2xl whitespace-nowrap max-w-[92%] truncate">
+                    알림
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. 하단 조작 패널 -->
+        <section class="shrink-0 rounded-2xl bg-stone-900/95 border border-stone-700/80 p-2.5 flex flex-col gap-2 shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="panel-step-badge" class="px-2 py-0.5 rounded-lg bg-amber-400 text-stone-950 text-[10px] font-black shrink-0">STEP 1/5</span>
+                    <h2 id="panel-step-title" class="text-xs sm:text-sm font-black text-white truncate">식용유 얇게 두르고 팬 예열</h2>
+                </div>
+                <span id="panel-status-chip" class="text-[10px] font-bold text-amber-300 shrink-0">기름 0% · 25°C</span>
+            </div>
+
+            <div class="px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 flex items-center gap-2">
+                <span class="text-sm shrink-0">👨‍🍳</span>
+                <p id="chef-hint" class="text-[11px] leading-snug text-amber-100/95 font-medium line-clamp-2">
+                    팬 위를 살짝 눌러 식용유를 얇게(30%+) 두르고, 아래 화력을 중불로 켜 130°C까지 예열하세요!
+                </p>
+            </div>
+
+            <!-- 화력 조절 바 (1~3단계만 표시) -->
+            <div id="heat-control-row" class="flex items-center gap-2">
+                <div id="heat-dial" class="heat-dial" onclick="cycleHeatLevel()" title="화력 조절 다이얼"></div>
+                <div class="grid grid-cols-4 gap-1.5 flex-1">
+                    <button type="button" data-heat="0" onclick="setHeat(0)" class="heat-btn btn-chef py-1.5 rounded-xl bg-stone-800 border border-amber-400 text-[11px] font-extrabold text-stone-200">
+                        ⭕ 꺼짐
+                    </button>
+                    <button type="button" data-heat="1" onclick="setHeat(1)" class="heat-btn btn-chef py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-extrabold text-sky-300">
+                        🔹 약불
+                    </button>
+                    <button type="button" data-heat="2" onclick="setHeat(2)" class="heat-btn btn-chef py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-extrabold text-amber-300">
+                        🔸 중불
+                    </button>
+                    <button type="button" data-heat="3" onclick="setHeat(3)" class="heat-btn btn-chef py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-extrabold text-orange-400">
+                        🔥 강불
+                    </button>
+                </div>
+            </div>
+
+            <!-- 단계별 전용 컨트롤 영역 -->
+            <div id="step-controls" class="flex flex-col gap-1.5"></div>
+
+            <!-- 메인 다음 단계 이동 버튼 -->
+            <button type="button" id="next-step-btn" onclick="handleNextStep()" disabled
+                class="btn-chef w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-stone-950 font-black text-xs sm:text-sm shadow-lg">
+                식용유 30%+ & 팬 130°C 예열 필요
+            </button>
+        </section>
+    </div>
+
+    <!-- ==================== 모달 1: 나노바나나 실사 AI 스튜디오 ==================== -->
+    <div id="ai-studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto no-scrollbar rounded-3xl bg-stone-900 border border-amber-400/40 p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🍌</span>
+                    <div>
+                        <h3 class="text-sm font-black text-amber-200">나노바나나 DSLR 실사 스튜디오</h3>
+                        <p class="text-[10px] text-stone-400">지금 만들고 있는 쇼좌빙을 실사 촬영 & 스타일 리터칭</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAiStudioModal()" class="w-8 h-8 rounded-full bg-stone-800 text-stone-300 font-bold">✕</button>
+            </div>
+
+            <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-stone-950 border border-stone-700 flex items-center justify-center">
+                <img id="ai-photo-preview" src="" alt="나노바나나 실사 사진" class="hidden w-full h-full object-cover">
+                <div id="ai-photo-empty" class="text-center px-6">
+                    <div class="text-4xl mb-2">📸</div>
+                    <p class="text-xs font-bold text-stone-300">아래 버튼을 누르면 현재 조리 중인 쇼좌빙을 DSLR 실사 사진으로 촬영합니다!</p>
+                </div>
+                <div id="ai-photo-loading" class="hidden absolute inset-0 bg-stone-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 p-4 text-center">
+                    <div class="w-10 h-10 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+                    <p id="ai-loading-msg" class="text-xs font-extrabold text-amber-200">🍌 나노바나나가 DSLR 실사 촬영 중...</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="generateRealDishPhoto(false)"
+                class="btn-chef w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-black text-xs sm:text-sm">
+                📸 현재 요리 상태 DSLR 실사 촬영하기
+            </button>
+
+            <!-- 멀티턴 편집 영역 -->
+            <div id="ai-multiturn-box" class="hidden flex flex-col gap-2 pt-1 border-t border-stone-800">
+                <p class="text-[11px] font-bold text-amber-300">✨ 촬영한 사진 멀티턴 리터칭 (나노바나나)</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="editRealDishPhoto('Change the background to a bustling colorful Taiwanese night market stall at night with warm lantern bokeh lights and rising steam, keep the exact same shouzhuabing')"
+                        class="btn-chef py-2 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-bold text-amber-100">
+                        🌃 대만 야시장
+                    </button>
+                    <button type="button" onclick="editRealDishPhoto('Slice the shouzhuabing cleanly in half to show a mouthwatering cross-section revealing crispy flaky layers, golden egg, lettuce, melted cheddar cheese, juicy sausage, and sauces inside')"
+                        class="btn-chef py-2 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-bold text-amber-100">
+                        🔪 단면 컷팅
+                    </button>
+                    <button type="button" onclick="editRealDishPhoto('Add a dramatic appetizing hot melted cheddar cheese pull stretching from the shouzhuabing with extra crispy flaky golden crust and glossy sauce shine')"
+                        class="btn-chef py-2 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-bold text-amber-100">
+                        🧀 치즈 쭉~
+                    </button>
+                </div>
+                <div class="flex gap-1.5">
+                    <input type="text" id="ai-custom-edit-input" placeholder="원하는 리터칭 입력 (예: 파슬리 뿌려줘)"
+                        class="flex-1 px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="submitCustomPhotoEdit()"
+                        class="btn-chef px-3 py-2 rounded-xl bg-amber-500 text-stone-950 font-black text-xs shrink-0">적용</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 2: 완성 결과 & 포토 레시피 카드 저장 ==================== -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto no-scrollbar rounded-3xl bg-stone-900 border border-amber-400/50 p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black">🎉 쇼좌빙 완성!</span>
+                    <h3 id="result-title" class="text-base font-black text-white mt-0.5">대만 야시장 마스터 쇼좌빙</h3>
+                </div>
+                <div class="text-right">
+                    <div id="result-score" class="text-2xl font-black text-amber-400 leading-none">98점</div>
+                    <div id="result-grade" class="text-[10px] font-bold text-emerald-400 mt-0.5">S+ 미슐랭 길거리 셰프</div>
+                </div>
+            </div>
+
+            <!-- 완성 사진 프리뷰 -->
+            <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-stone-950 border border-amber-400/40">
+                <img id="result-snapshot" src="" alt="완성작 사진" class="w-full h-full object-cover">
+                <div id="result-ai-badge" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-stone-950/85 border border-amber-400/60 text-amber-300 text-[11px] font-black backdrop-blur">
+                    🍌 나노바나나 실사
+                </div>
+                <div id="result-ai-loader" class="hidden absolute inset-0 bg-stone-950/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
+                    <div class="w-9 h-9 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+                    <p class="text-xs font-black text-amber-200">🍌 야시장 컵 실사 사진 촬영 중...</p>
+                </div>
+            </div>
+
+            <!-- 요리 평가 요약 -->
+            <div id="result-summary" class="rounded-2xl bg-stone-950/80 border border-stone-800 p-2.5 text-[11px] text-stone-300 grid grid-cols-2 gap-1.5"></div>
+
+            <!-- 액션 버튼들 -->
+            <div class="flex flex-col gap-2">
+                <button type="button" onclick="openAiStudioModal()"
+                    class="btn-chef w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-black text-xs sm:text-sm cursor-pointer">
+                    🍌 나노바나나 실사 사진 크게 보기 / 스타일 편집
+                </button>
+                <button type="button" onclick="downloadRecipeCard()"
+                    class="btn-chef w-full py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-sm cursor-pointer">
+                    📸 완성작 포토 레시피 카드 저장 (5단계 사진 포함)
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeResultModal()"
+                        class="btn-chef py-2.5 rounded-xl bg-stone-700 text-white font-bold text-xs cursor-pointer">
+                        👀 접시 더 보기
+                    </button>
+                    <button type="button" onclick="resetKitchen()"
+                        class="btn-chef py-2.5 rounded-xl bg-stone-800 border border-stone-600 text-amber-200 font-bold text-xs cursor-pointer">
+                        🔄 다시 요리하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 3: 요리 가이드 ==================== -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-stone-900 border border-stone-700 p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-amber-300">📖 쇼좌빙 리얼 요리 5단계</h3>
+                <button type="button" onclick="closeGuideModal()" class="w-7 h-7 rounded-full bg-stone-800 text-stone-300 text-xs font-bold">✕</button>
+            </div>
+            <ol class="text-xs text-stone-200 space-y-2 leading-relaxed">
+                <li><strong class="text-amber-300">1. 예열:</strong> 팬을 눌러 식용유를 얇게(30%+) 두르고 중불로 130°C까지 예열하세요.</li>
+                <li><strong class="text-amber-300">2. 굽기:</strong> 파 반죽을 올려 앞·뒷면을 먹음직스러운 황금 갈색으로 구워요. (위로 스와이프하면 뒤집기!)</li>
+                <li><strong class="text-amber-300">3. 계란:</strong> 반죽 위에 날계란을 깨뜨려 노른자를 손으로 문질러 펴바른 뒤 고소하게 익히세요.</li>
+                <li><strong class="text-amber-300">4. 소스 & 토핑:</strong> 호이신·마요네즈·칠리·불닭 소스를 골라 격자로 뿌리고 상추 1장, 치즈, 칼집 소세지를 올리세요.</li>
+                <li><strong class="text-amber-300">5. 접기 & 포장:</strong> 아랫면→왼쪽→오른쪽 순서로 깔끔하게 접어 종이컵에 담고, 5컷 과정 사진이 담긴 포토 레시피 카드를 저장하세요!</li>
+            </ol>
+            <button type="button" onclick="closeGuideModal()" class="btn-chef w-full py-2.5 rounded-xl bg-amber-400 text-stone-950 font-black text-xs">
+                요리 계속하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        'use strict';
+
+        // 구형 모바일 웹뷰 호환용 Canvas roundRect 폴리필
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), Math.abs(w) / 2, Math.abs(h) / 2);
+                this.moveTo(x + rad, y);
+                this.arcTo(x + w, y, x + w, y + h, rad);
+                this.arcTo(x + w, y + h, x, y + h, rad);
+                this.arcTo(x, y + h, x, y, rad);
+                this.arcTo(x, y, x + w, y, rad);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // =========================================================================
+        // 1. 전역 상수 및 4종 소스 / 나노바나나 설정
+        // =========================================================================
+        const LOGICAL_SIZE = 520;
+        const PAN_CX = 260;
+        const PAN_CY = 266;
+        const PAN_RADIUS = 184;
+        const STOVE_DOUGH_RADIUS = 146;
+        const DOUGH_RADIUS = 148;
+
+        // 4가지 선택 가능 소스 정의 (호이신, 마요네즈, 칠리, 불닭)
+        const SAUCE_CONFIG = {
+            hoisin: {
+                key: 'hoisin',
+                name: '호이신',
+                fullName: '호이신 소스',
+                emoji: '🤎',
+                baseColor: '#4e2412',
+                midColor: '#6f361b',
+                highlight: 'rgba(255, 224, 185, 0.55)',
+                shadow: 'rgba(26, 10, 4, 0.45)',
+                bottleBody: '#5c2b16',
+                bottleCap: '#d97706',
+                labelText: 'HOISIN',
+                opaque: false,
+                width: 6.2,
+                fleckType: 'sesame',
+                promptDesc: 'glossy sweet dark brown Taiwanese hoisin glaze with toasted sesame seeds'
+            },
+            mayo: {
+                key: 'mayo',
+                name: '마요네즈',
+                fullName: '마요네즈',
+                emoji: '🤍',
+                baseColor: '#f7efd7',
+                midColor: '#fffdf2',
+                highlight: 'rgba(255, 255, 255, 0.92)',
+                shadow: 'rgba(92, 68, 30, 0.34)',
+                bottleBody: '#fef3c7',
+                bottleCap: '#dc2626',
+                labelText: 'MAYO',
+                opaque: true,
+                width: 5.4,
+                fleckType: 'none',
+                promptDesc: 'delicate crisscrossing thin ribbons of creamy pale yellow-white Japanese mayonnaise'
+            },
+            chili: {
+                key: 'chili',
+                name: '칠리',
+                fullName: '칠리소스',
+                emoji: '❤️',
+                baseColor: '#c8231c',
+                midColor: '#ef4444',
+                highlight: 'rgba(255, 215, 210, 0.62)',
+                shadow: 'rgba(72, 10, 8, 0.4)',
+                bottleBody: '#dc2626',
+                bottleCap: '#facc15',
+                labelText: 'CHILI',
+                opaque: false,
+                width: 5.8,
+                fleckType: 'seeds',
+                promptDesc: 'glossy bright ruby-red sweet chili sauce with tiny chili seeds'
+            },
+            buldak: {
+                key: 'buldak',
+                name: '불닭',
+                fullName: '불닭소스',
+                emoji: '🔥',
+                baseColor: '#7f1111',
+                midColor: '#b91c1c',
+                highlight: 'rgba(255, 180, 160, 0.55)',
+                shadow: 'rgba(40, 4, 4, 0.52)',
+                bottleBody: '#1c1917',
+                bottleCap: '#ef4444',
+                labelText: 'BULDAK',
+                opaque: false,
+                width: 6.0,
+                fleckType: 'flakes',
+                promptDesc: 'rich fiery deep-crimson spicy Korean buldak sauce with red chili flakes and roasted sesame'
+            }
+        };
+
+        const NANO_KEYS = [
+            'stovePan', 'rawDough', 'cookedDough',
+            'rawEgg', 'cookedEgg', 'plate', 'lettuce', 'cheese', 'sausage'
+        ];
+
+        const aiStudio = {
+            textures: {},
+            fade: {},
+            loadedCount: 0,
+            totalCount: NANO_KEYS.length,
+            isFetchingBatch: false,
+            latestDishPhotoUrl: null,
+            photoChatHistory: [],
+            generatingPhoto: false,
+            photoPromise: null,
+            finalStageImg: null,
+            finalStageFade: 0
+        };
+        NANO_KEYS.forEach(k => { aiStudio.textures[k] = null; aiStudio.fade[k] = 0; });
+
+        // =========================================================================
+        // 2. 게임/요리 핵심 상태
+        // =========================================================================
+        const state = {
+            step: 1, // 1:예열, 2:굽기, 3:계란, 4:소스&토핑, 5:접기&포장
+            heat: 0, // 0:꺼짐, 1:약불, 2:중불, 3:강불
+            panTemp: 25,
+            oilLevel: 0, // 0~100 (30%+ 적정, 얇고 맑은 유막)
+            oilDrops: [],
+            oilPourAnim: 0,
+            oilPourPos: { x: PAN_CX, y: PAN_CY },
+
+            // 2단계 반죽
+            doughPlaced: false,
+            activeSide: 0,
+            cookSideA: 0,
+            cookSideB: 0,
+            flipAnim: 0,
+
+            // 3단계 계란
+            eggCracked: false,
+            eggSpread: 0,
+            eggFlipped: false,
+            eggFaceDown: false,
+            eggCook: 0,
+            yolkOffset: { x: 0, y: 0 },
+            eggSwirls: [],
+
+            // 4단계 접시, 4종 소스, 토핑(상추 1장, 치즈, 소세지 전용)
+            onPlate: false,
+            selectedSauce: 'mayo',
+            sauceStrokes: [],
+            usedSauces: new Set(),
+            hasLettuce: false,
+            hasCheese: false,
+            cheeseMelt: 0,
+            hasSausage: false,
+
+            // 5단계 3D 힌지 접기 (0~4)
+            foldStage: 0,
+            foldProgress: [0, 0, 0, 0],
+            completed: false,
+
+            // 1~5단계 조리 과정 자동 캡처 사진
+            stepPhotos: { 1: null, 2: null, 3: null, 4: null, 5: null },
+
+            // 파티클 & 포인터 상태
+            steamParticles: [],
+            sizzleSparks: [],
+            pointerDown: false,
+            pointerPos: { x: PAN_CX, y: PAN_CY },
+            pointerStart: { x: PAN_CX, y: PAN_CY },
+            activeStroke: null,
+            time: 0
+        };
+
+        // =========================================================================
+        // 3. 실시간 요리 ASMR 사운드 엔진 (Tone.js)
+        // =========================================================================
+        const audioEngine = {
+            initialized: false,
+            muted: false,
+            sizzleGain: null,
+            burnerGain: null,
+            clickSynth: null,
+            popSynth: null,
+
+            async init() {
+                if (this.initialized || typeof Tone === 'undefined') return;
+                try {
+                    await Tone.start();
+                    const sizzleFilter = new Tone.Filter(3400, 'bandpass').toDestination();
+                    this.sizzleGain = new Tone.Gain(0).connect(sizzleFilter);
+                    const sizzleNoise = new Tone.Noise('white').connect(this.sizzleGain);
+                    sizzleNoise.start();
+
+                    const burnerFilter = new Tone.Filter(240, 'lowpass').toDestination();
+                    this.burnerGain = new Tone.Gain(0).connect(burnerFilter);
+                    const burnerNoise = new Tone.Noise('brown').connect(this.burnerGain);
+                    burnerNoise.start();
+
+                    this.clickSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.02, octaves: 3, envelope: { attack: 0.001, decay: 0.08, sustain: 0 }
+                    }).toDestination();
+                    this.clickSynth.volume.value = -10;
+
+                    this.popSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.05 }
+                    }).toDestination();
+                    this.popSynth.volume.value = -12;
+
+                    this.initialized = true;
+                } catch (e) {}
+            },
+
+            ensureAudio() {
+                if (!this.initialized && !this.muted) this.init();
+            },
+
+            updateAmbient() {
+                if (!this.initialized || !this.sizzleGain || !this.burnerGain) return;
+                if (this.muted || state.onPlate) {
+                    this.sizzleGain.gain.rampTo(0, 0.15);
+                    this.burnerGain.gain.rampTo(0, 0.15);
+                    return;
+                }
+                const burnerVol = state.heat > 0 ? 0.03 + state.heat * 0.028 : 0;
+                this.burnerGain.gain.rampTo(burnerVol, 0.2);
+
+                let sizzleVol = 0;
+                if (state.panTemp > 95 && (state.oilLevel > 5 || state.doughPlaced || state.eggCracked)) {
+                    const intensity = Math.min(1, (state.panTemp - 90) / 110);
+                    const foodBoost = state.doughPlaced ? 1.0 : 0.45;
+                    sizzleVol = 0.015 + intensity * 0.065 * foodBoost;
+                }
+                this.sizzleGain.gain.rampTo(sizzleVol, 0.2);
+            },
+
+            playSpark() {
+                if (this.muted || !this.initialized || !this.clickSynth) return;
+                try { this.clickSynth.triggerAttackRelease('C2', '32n'); } catch (e) {}
+            },
+
+            playFlip() {
+                if (this.muted || !this.initialized || !this.popSynth) return;
+                try {
+                    this.popSynth.triggerAttackRelease('E4', '16n');
+                    setTimeout(() => {
+                        try { this.popSynth.triggerAttackRelease('A4', '16n'); } catch (e) {}
+                    }, 70);
+                } catch (e) {}
+            },
+
+            playPop(note = 'G4') {
+                if (this.muted || !this.initialized || !this.popSynth) return;
+                try { this.popSynth.triggerAttackRelease(note, '16n'); } catch (e) {}
+            },
+
+            playFanfare() {
+                if (this.muted || !this.initialized || !this.popSynth) return;
+                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+                    setTimeout(() => {
+                        try { this.popSynth.triggerAttackRelease(n, '8n'); } catch (e) {}
+                    }, i * 95);
+                });
+            }
+        };
+
+        function toggleSound() {
+            audioEngine.muted = !audioEngine.muted;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (btn) btn.textContent = audioEngine.muted ? '🔇' : '🔊';
+            if (!audioEngine.muted) audioEngine.ensureAudio();
+            audioEngine.updateAmbient();
+            showToast(audioEngine.muted ? '🔇 효과음 꺼짐' : '🔊 요리 ASMR 켜짐');
+        }
+
+        // =========================================================================
+        // 4. 프로시저럴 고해상도 폴백 텍스처 (즉시 0초 실행 보장 + 실사 크로스페이드)
+        // =========================================================================
+        const textures = {};
+
+        function createOffscreen(size = 320) {
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            return { c, ctx: c.getContext('2d') };
+        }
+
+        function buildBaseTextures() {
+            // 1) 주물 후라이팬 미세 금속 결
+            {
+                const { c, ctx } = createOffscreen(420);
+                const cx = 210, cy = 210;
+                const g = ctx.createRadialGradient(cx - 45, cy - 45, 16, cx, cy, 200);
+                g.addColorStop(0, '#3e3a37');
+                g.addColorStop(0.55, '#262321');
+                g.addColorStop(0.88, '#171514');
+                g.addColorStop(1, '#0d0c0b');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(cx, cy, 200, 0, Math.PI * 2); ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+                for (let r = 12; r < 185; r += 3.5) {
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+                }
+                for (let i = 0; i < 1500; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const rr = Math.sqrt(Math.random()) * 190;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+                    ctx.fillRect(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 1.5, 1.5);
+                }
+                textures.castIron = c;
+            }
+
+            // 2) 생 파 반죽 (크림빛 반죽 + 겹겹이 회오리 결 + 송송 썬 쪽파)
+            {
+                const { c, ctx } = createOffscreen(320);
+                const cx = 160, cy = 160, R = 148;
+                const g = ctx.createRadialGradient(cx - 25, cy - 25, 15, cx, cy, R);
+                g.addColorStop(0, '#fff7dc');
+                g.addColorStop(0.65, '#f5e2b0');
+                g.addColorStop(1, '#e0c080');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+                ctx.save();
+                ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI * 2); ctx.clip();
+                ctx.strokeStyle = 'rgba(180, 140, 75, 0.25)';
+                ctx.lineWidth = 3;
+                for (let k = 0; k < 7; k++) {
+                    ctx.beginPath();
+                    for (let t = 0; t < Math.PI * 6; t += 0.2) {
+                        const rad = 10 + t * 7.2 + Math.sin(t * 3 + k) * 4;
+                        const x = cx + Math.cos(t + k * 0.9) * rad;
+                        const y = cy + Math.sin(t + k * 0.9) * rad;
+                        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+                for (let i = 0; i < 64; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const rr = 14 + Math.sqrt(Math.random()) * (R - 26);
+                    ctx.save();
+                    ctx.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+                    ctx.rotate(Math.random() * Math.PI);
+                    ctx.fillStyle = i % 3 === 0 ? '#2f7a32' : '#4fa345';
+                    ctx.beginPath(); ctx.roundRect(-5, -2.5, 10, 5, 2); ctx.fill();
+                    ctx.restore();
+                }
+                ctx.restore();
+                textures.rawDough = c;
+            }
+
+            // 3) 아삭한 청상추 1장 (폴백)
+            {
+                const { c, ctx } = createOffscreen(300);
+                const cx = 150, cy = 150;
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.28)';
+                ctx.shadowBlur = 12;
+                const lg = ctx.createRadialGradient(cx - 20, cy - 25, 15, cx, cy, 125);
+                lg.addColorStop(0, '#a3e635');
+                lg.addColorStop(0.55, '#4d9b2d');
+                lg.addColorStop(1, '#256019');
+                ctx.fillStyle = lg;
+                ctx.beginPath();
+                for (let i = 0; i <= 36; i++) {
+                    const ang = (i / 36) * Math.PI * 2;
+                    const r = 106 + Math.sin(ang * 9) * 14 + Math.cos(ang * 5) * 9;
+                    const x = cx + Math.cos(ang) * r;
+                    const y = cy + Math.sin(ang) * (r * 0.92);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = 'rgba(236, 252, 203, 0.85)';
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.moveTo(cx, cy + 92); ctx.quadraticCurveTo(cx - 4, cy, cx + 6, cy - 82); ctx.stroke();
+                ctx.lineWidth = 2.5;
+                for (let j = -3; j <= 3; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy + j * 22);
+                    ctx.quadraticCurveTo(cx + (j % 2 === 0 ? 35 : -35), cy + j * 18 - 10, cx + (j % 2 === 0 ? 72 : -72), cy + j * 14 - 24);
+                    ctx.stroke();
+                }
+                ctx.restore();
+                textures.lettuce = c;
+            }
+
+            // 4) 통통한 칼집 대만 소세지 1개 (양끝 온전히 포함, 폴백)
+            {
+                const { c, ctx } = createOffscreen(300);
+                const cx = 150, cy = 150;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.shadowColor = 'rgba(0,0,0,0.38)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetY = 5;
+
+                const sg = ctx.createLinearGradient(-34, 0, 34, 0);
+                sg.addColorStop(0, '#5a180d');
+                sg.addColorStop(0.28, '#a6331c');
+                sg.addColorStop(0.55, '#cf4d2c');
+                sg.addColorStop(0.82, '#8b2412');
+                sg.addColorStop(1, '#471209');
+                ctx.fillStyle = sg;
+                ctx.beginPath();
+                ctx.roundRect(-34, -100, 68, 200, 34);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                for (let y = -66; y <= 66; y += 26) {
+                    ctx.strokeStyle = 'rgba(42, 10, 4, 0.8)';
+                    ctx.lineWidth = 5.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(-24, y - 9); ctx.lineTo(24, y + 9); ctx.stroke();
+
+                    ctx.strokeStyle = '#f29f77';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.moveTo(-21, y - 7); ctx.lineTo(21, y + 8); ctx.stroke();
+                }
+
+                ctx.fillStyle = 'rgba(255, 240, 225, 0.28)';
+                ctx.beginPath();
+                ctx.ellipse(-11, -18, 8, 72, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                textures.sausage = c;
+            }
+        }
+
+        // =========================================================================
+        // 5. 나노바나나(gemini-3.1-flash-image) 실사 에셋 & DSLR 촬영 엔진
+        // =========================================================================
+        const apiKey = "";
+        const NANO_BANANA_MODEL = "gemini-3.1-flash-image";
+
+        async function fetchNanoBananaWithRetry(payload, maxRetries = 3) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_BANANA_MODEL}:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) return await res.json();
+                } catch (e) {}
+                await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+            }
+            return null;
+        }
+
+        function loadImageFromDataUrl(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = dataUrl;
+            });
+        }
+
+        function updateNanoBadge() {
+            const badge = document.getElementById('nano-status-badge');
+            if (!badge) return;
+            if (aiStudio.loadedCount >= aiStudio.totalCount) {
+                badge.textContent = `🍌 실사 ${aiStudio.totalCount}/${aiStudio.totalCount} ON`;
+                badge.className = 'px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 backdrop-blur text-[10px] font-extrabold text-emerald-300 whitespace-nowrap shrink-0';
+            } else if (aiStudio.loadedCount > 0) {
+                badge.textContent = `🍌 실사 ${aiStudio.loadedCount}/${aiStudio.totalCount}`;
+            } else {
+                badge.textContent = '🍌 실사 생성중';
+            }
+        }
+
+        // 흰색 배경 + 스튜디오 회색/하얀 그림자 완전 제거 + 잔여 점 제거 + 타이트 크롭
+        function makeWhiteCutout(img, mode = 'food') {
+            const size = 512;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, size, size);
+            const imgData = ctx.getImageData(0, 0, size, size);
+            const data = imgData.data;
+
+            const visited = new Uint8Array(size * size);
+            const queue = new Int32Array(size * size);
+            let head = 0, tail = 0;
+
+            function isBackgroundPixel(idx) {
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const maxC = Math.max(r, g, b);
+                const minC = Math.min(r, g, b);
+                const sat = maxC - minC;
+
+                if (mode === 'strictWhite') {
+                    // 날계란 흰자 보호: 순수 흰 배경 및 아주 옅은 중립 회색만 제거
+                    return (lum > 228 && sat < 20) || (lum > 205 && sat < 12);
+                }
+                if (mode === 'sausage' || mode === 'cheese') {
+                    // 소세지/치즈는 무채색 부위가 없으므로 아래쪽 밝은 회색·하얀 그림자까지 전부 제거
+                    return (lum > 92 && sat < 38) || (lum > 188 && sat < 62);
+                }
+                if (mode === 'lettuce') {
+                    // 초록 상추: 무채색 회색 그림자와 흰 배경 제거
+                    return (lum > 132 && sat < 28) || (lum > 212 && sat < 48);
+                }
+                // 반죽/계란 지단(따뜻한 노랑/크림색: r - b가 높음): 중립 회색·하얀 그림자만 정밀 제거
+                return (lum > 220 && sat < 30) || (lum > 125 && sat < 26 && (r - b) < 18);
+            }
+
+            // 1) 가장자리에서 시작하는 플러드 필로 배경 + 연결된 그림자 제거
+            for (let x = 0; x < size; x++) {
+                const top = x;
+                const bot = (size - 1) * size + x;
+                if (isBackgroundPixel(top * 4)) { visited[top] = 1; queue[tail++] = top; }
+                if (isBackgroundPixel(bot * 4)) { visited[bot] = 1; queue[tail++] = bot; }
+            }
+            for (let y = 1; y < size - 1; y++) {
+                const left = y * size;
+                const right = y * size + (size - 1);
+                if (isBackgroundPixel(left * 4)) { visited[left] = 1; queue[tail++] = left; }
+                if (isBackgroundPixel(right * 4)) { visited[right] = 1; queue[tail++] = right; }
+            }
+
+            while (head < tail) {
+                const pos = queue[head++];
+                data[pos * 4 + 3] = 0;
+                const x = pos % size;
+                const y = (pos - x) / size;
+                const neighbors = [
+                    x > 0 ? pos - 1 : -1,
+                    x < size - 1 ? pos + 1 : -1,
+                    y > 0 ? pos - size : -1,
+                    y < size - 1 ? pos + size : -1
+                ];
+                for (let i = 0; i < 4; i++) {
+                    const np = neighbors[i];
+                    if (np >= 0 && !visited[np] && isBackgroundPixel(np * 4)) {
+                        visited[np] = 1;
+                        queue[tail++] = np;
+                    }
+                }
+            }
+
+            // 2) 외곽 3px 하얀/회색 프린지 및 남은 그림자 띠 침식 제거
+            const erosionPasses = (mode === 'strictWhite') ? 1 : 3;
+            const alphaCopy = new Uint8Array(size * size);
+            for (let pass = 0; pass < erosionPasses; pass++) {
+                for (let p = 0; p < size * size; p++) alphaCopy[p] = data[p * 4 + 3];
+                for (let y = 1; y < size - 1; y++) {
+                    for (let x = 1; x < size - 1; x++) {
+                        const p = y * size + x;
+                        const idx = p * 4;
+                        if (data[idx + 3] === 0) continue;
+                        const touchesClear =
+                            alphaCopy[p - 1] === 0 || alphaCopy[p + 1] === 0 ||
+                            alphaCopy[p - size] === 0 || alphaCopy[p + size] === 0;
+                        if (touchesClear) {
+                            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                            const isRimArtifact =
+                                (mode === 'sausage' || mode === 'cheese')
+                                    ? (lum > 105 && sat < 52) || (lum > 180)
+                                    : (mode === 'strictWhite')
+                                        ? (lum > 218 && sat < 24)
+                                        : (lum > 140 && sat < 38 && (r - b) < 24) || (lum > 215 && sat < 45);
+                            if (isRimArtifact) {
+                                data[idx + 3] = 0;
+                            } else if (pass === erosionPasses - 1) {
+                                data[idx + 3] = Math.round(data[idx + 3] * 0.72);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3) 연결 요소 분석: 가장 큰 본체만 남기고 모서리 잔여 점/찌꺼기 100% 삭제
+            const compId = new Int32Array(size * size);
+            const compSizes = [0];
+            let currentComp = 0;
+            let maxCompId = 0;
+            let maxCompSize = 0;
+
+            for (let p = 0; p < size * size; p++) {
+                if (data[p * 4 + 3] > 24 && compId[p] === 0) {
+                    currentComp++;
+                    let qh = 0, qt = 0;
+                    compId[p] = currentComp;
+                    queue[qt++] = p;
+                    while (qh < qt) {
+                        const cur = queue[qh++];
+                        const cx = cur % size;
+                        const cy = (cur - cx) / size;
+                        if (cx > 0 && data[(cur - 1) * 4 + 3] > 24 && compId[cur - 1] === 0) { compId[cur - 1] = currentComp; queue[qt++] = cur - 1; }
+                        if (cx < size - 1 && data[(cur + 1) * 4 + 3] > 24 && compId[cur + 1] === 0) { compId[cur + 1] = currentComp; queue[qt++] = cur + 1; }
+                        if (cy > 0 && data[(cur - size) * 4 + 3] > 24 && compId[cur - size] === 0) { compId[cur - size] = currentComp; queue[qt++] = cur - size; }
+                        if (cy < size - 1 && data[(cur + size) * 4 + 3] > 24 && compId[cur + size] === 0) { compId[cur + size] = currentComp; queue[qt++] = cur + size; }
+                    }
+                    compSizes.push(qt);
+                    if (qt > maxCompSize) {
+                        maxCompSize = qt;
+                        maxCompId = currentComp;
+                    }
+                }
+            }
+
+            const minKeepSize = Math.max(80, Math.floor(maxCompSize * 0.04));
+            let minX = size, minY = size, maxX = 0, maxY = 0;
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const p = y * size + x;
+                    const idx = p * 4;
+                    if (data[idx + 3] > 0) {
+                        const cid = compId[p];
+                        if (cid === 0 || compSizes[cid] < minKeepSize) {
+                            data[idx + 3] = 0;
+                        } else if (data[idx + 3] > 24) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            if (maxX <= minX || maxY <= minY) return c;
+            const pad = 2;
+            minX = Math.max(0, minX - pad);
+            minY = Math.max(0, minY - pad);
+            maxX = Math.min(size - 1, maxX + pad);
+            maxY = Math.min(size - 1, maxY + pad);
+
+            const cw = maxX - minX + 1;
+            const ch = maxY - minY + 1;
+            const cropped = document.createElement('canvas');
+            cropped.width = cw;
+            cropped.height = ch;
+            cropped.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+            return cropped;
+        }
+
+        function drawCutoutFit(targetCtx, img, cx, cy, maxW, maxH, rot = 0, alpha = 1) {
+            if (!img || alpha <= 0) return;
+            const iw = img.naturalWidth || img.width || 1;
+            const ih = img.naturalHeight || img.height || 1;
+            const scale = Math.min(maxW / iw, maxH / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            targetCtx.save();
+            targetCtx.globalAlpha = alpha;
+            targetCtx.translate(cx, cy);
+            targetCtx.rotate(rot);
+            targetCtx.shadowColor = 'rgba(20, 10, 4, 0.28)';
+            targetCtx.shadowBlur = 8;
+            targetCtx.shadowOffsetY = 3;
+            targetCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+            targetCtx.restore();
+        }
+
+        // 가장자리 배경/접시가 절대 나오지 않도록 중앙 순수 표면 영역만 크롭해 그리는 헬퍼
+        function drawPureSurface(targetCtx, img, cx, cy, radius, cropRatio = 0.12, alpha = 1) {
+            if (!img || alpha <= 0) return;
+            const iw = img.naturalWidth || img.width || 1;
+            const ih = img.naturalHeight || img.height || 1;
+            const sx = iw * cropRatio;
+            const sy = ih * cropRatio;
+            const sw = iw * (1 - cropRatio * 2);
+            const sh = ih * (1 - cropRatio * 2);
+            targetCtx.save();
+            targetCtx.globalAlpha = alpha;
+            targetCtx.drawImage(img, sx, sy, sw, sh, cx - radius, cy - radius, radius * 2, radius * 2);
+            targetCtx.restore();
+        }
+
+        async function loadSingleNanoAsset(item) {
+            const payload = {
+                contents: [{ role: 'user', parts: [{ text: item.prompt }] }],
+                generationConfig: {
+                    responseModalities: ['IMAGE'],
+                    imageConfig: { aspectRatio: '1:1' }
+                }
+            };
+            const res = await fetchNanoBananaWithRetry(payload, 3);
+            const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part) return;
+            const url = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            const img = await loadImageFromDataUrl(url);
+            aiStudio.textures[item.key] = item.cutout ? makeWhiteCutout(img, item.cutoutMode || 'food') : img;
+            aiStudio.fade[item.key] = 0.01;
+            aiStudio.loadedCount++;
+            updateNanoBadge();
+        }
+
+        async function startNanoBananaAssetGeneration() {
+            if (aiStudio.isFetchingBatch) return;
+            aiStudio.isFetchingBatch = true;
+            updateNanoBadge();
+
+            const batches = [
+                [
+                    {
+                        key: 'stovePan',
+                        cutout: false,
+                        prompt: 'Close-up top-down 90-degree flat-lay food photography of ONE large round empty seasoned matte black cast iron skillet perfectly centered and filling 84 percent of the square frame, showing a wide spacious flat circular black cooking interior and thin circular iron rim with only small corners of dark gas stove grate visible at the edges, handle extending out of frame, warm kitchen studio lighting, clean empty cooking surface, 8k photorealistic, no food, no text'
+                    },
+                    {
+                        key: 'rawDough',
+                        cutout: true,
+                        cutoutMode: 'dough',
+                        prompt: 'Ultra-realistic top-down 90-degree studio food photography of ONE SINGLE whole round uncooked Taiwanese scallion pancake (shouzhuabing) dough disc, pale creamy butter-yellow laminated coiled wheat dough layers studded with chopped fresh green scallions, natural soft round handmade edges, occupying 78 percent of the square frame with clean white margin on all four sides, shot on a pure backlit shadowless white lightbox #FFFFFF, ZERO cast shadow, ZERO drop shadow, NO plate, NO pan, NO table, 8k photorealistic, no text'
+                    }
+                ],
+                [
+                    {
+                        key: 'cookedDough',
+                        cutout: true,
+                        cutoutMode: 'dough',
+                        prompt: 'Ultra-realistic top-down 90-degree studio food photography of ONE SINGLE whole round perfectly pan-fried Taiwanese scallion pancake (shouzhuabing), appetizing warm light-golden-brown crispy flaky layered crust with coiled pastry ridges, golden toasted blister spots and fresh green scallions, NOT burnt, NOT dark, natural crispy flaky round edges, occupying 78 percent of the square frame with clean white margin on all four sides, shot on a pure backlit shadowless white lightbox #FFFFFF, ZERO cast shadow, ZERO drop shadow, NO plate, NO pan, NO table, 8k photorealistic, no text'
+                    },
+                    {
+                        key: 'rawEgg',
+                        cutout: true,
+                        cutoutMode: 'strictWhite',
+                        prompt: 'Ultra-realistic top-down studio food photography of ONE freshly cracked raw chicken egg with glossy plump golden-orange yolk and thick slightly creamy off-white egg white, centered with generous white margin on a pure backlit shadowless white lightbox #FFFFFF, ZERO shadow, NO shell, NO plate, NO pan, 8k photorealistic, no text'
+                    }
+                ],
+                [
+                    {
+                        key: 'cookedEgg',
+                        cutout: true,
+                        cutoutMode: 'dough',
+                        prompt: 'Ultra-realistic top-down 90-degree studio food photography of ONE SINGLE round freshly pan-fried thin golden-yellow beaten egg omelette sheet for Taiwanese scallion pancake, fluffy appetizing golden yellow color with delicate light crispy seared edges, occupying 78 percent of the square frame with clean white margin on all four sides, shot on a pure backlit shadowless white lightbox #FFFFFF, ZERO cast shadow, ZERO drop shadow, NO plate, NO pan, NO table, 8k photorealistic, no text'
+                    },
+                    {
+                        key: 'plate',
+                        cutout: false,
+                        prompt: 'Ultra-realistic top-down 90-degree flat-lay food photography of an empty glossy clean white ceramic round dinner plate perfectly centered on a warm rich dark walnut wooden dining table, soft warm restaurant ambient lighting, 8k photorealistic, no food, no utensils, no text'
+                    }
+                ],
+                [
+                    {
+                        key: 'lettuce',
+                        cutout: true,
+                        cutoutMode: 'lettuce',
+                        prompt: 'Ultra-realistic top-down studio food photography of ONE SINGLE whole fresh crisp curly bright-green Korean sangchu leaf lettuce leaf with glistening tiny water droplets and crisp stem vein, occupying about 75 percent of the square frame with clean white margin on all four sides, floating on a pure backlit shadowless white lightbox #FFFFFF, absolutely ZERO drop shadow, ZERO gray shadow, 8k photorealistic, no text'
+                    },
+                    {
+                        key: 'cheese',
+                        cutout: true,
+                        cutoutMode: 'cheese',
+                        prompt: 'Ultra-realistic top-down studio food photography of ONE single square slice of appetizing bright golden-orange cheddar cheese slightly glossy from gentle warmth, occupying about 72 percent of the square frame with clean white margin on all four sides, floating on a pure backlit shadowless white lightbox #FFFFFF, absolutely ZERO drop shadow, ZERO gray shadow, 8k photorealistic, no text'
+                    }
+                ],
+                [
+                    {
+                        key: 'sausage',
+                        cutout: true,
+                        cutoutMode: 'sausage',
+                        prompt: 'Ultra-realistic top-down studio food photography of ONE SINGLE whole plump glossy dark red-brown Taiwanese grilled pork sausage with appetizing diagonal knife score cuts, oriented STRICTLY VERTICALLY pointing straight up and down from 12 o clock to 6 o clock in portrait orientation, the ENTIRE whole vertical sausage with BOTH top and bottom rounded tips completely visible inside the frame with generous wide pure white margin around all four sides, occupying about 64 percent of the square frame, never touching or cropped by any edge, floating on a pure backlit shadowless white lightbox #FFFFFF, absolutely ZERO drop shadow, ZERO gray shadow underneath, 8k photorealistic, no text'
+                    }
+                ]
+            ];
+
+            for (const batch of batches) {
+                await Promise.all(batch.map(loadSingleNanoAsset));
+            }
+            aiStudio.isFetchingBatch = false;
+            updateNanoBadge();
+        }
+
+        function buildCurrentDishPrompt() {
+            const sauces = Array.from(state.usedSauces)
+                .map(k => SAUCE_CONFIG[k]?.promptDesc)
+                .filter(Boolean)
+                .join(', ');
+            const items = ['flaky golden-brown pan-fried Taiwanese scallion pancake (shouzhuabing)'];
+            if (state.eggCracked) items.push('savory golden pan-fried beaten egg layer');
+            if (state.hasLettuce) items.push('fresh crisp green curly sangchu lettuce leaf');
+            if (state.hasCheese) items.push('warm softly melted golden cheddar cheese slice');
+            if (state.hasSausage) items.push('whole juicy glossy diagonal-scored Taiwanese grilled pork sausage placed vertically in the center');
+            if (sauces) items.push(`drizzled with ${sauces}`);
+
+            if (state.foldStage === 4 || state.completed) {
+                return `Award-winning DSLR street food photography of a freshly made Taiwanese scallion pancake wrap (shouzhuabing) standing upright inside a cream kraft paper cup sleeve printed with a subtle vintage rectangular stamp "TAIWAN STREET FOOD / SHOUZHUABING / FRESH & HOT", resting on a warm dark weathered wooden night market counter, filled generously with ${items.join(', ')}, gentle wisps of hot steam rising, warm bokeh lights of a bustling Taiwanese night market in the background, 85mm f/1.8 lens, 8k photorealistic`;
+            }
+            return `Award-winning overhead 45-degree DSLR food photography of an open Taiwanese scallion pancake (shouzhuabing) served on a clean white ceramic dinner plate on a dark walnut wooden table, topped with ${items.join(', ')}, warm natural restaurant lighting, appetizing textures, 8k photorealistic`;
+        }
+
+        async function generateRealDishPhoto(isAutoFinal = false) {
+            if (aiStudio.generatingPhoto && aiStudio.photoPromise) {
+                return aiStudio.photoPromise;
+            }
+            aiStudio.generatingPhoto = true;
+
+            const loader = document.getElementById('ai-photo-loading');
+            const resLoader = document.getElementById('result-ai-loader');
+            if (loader && !isAutoFinal) loader.classList.remove('hidden');
+            if (resLoader && isAutoFinal) resLoader.classList.remove('hidden');
+
+            const task = (async () => {
+                try {
+                    const prompt = buildCurrentDishPrompt();
+                    const payload = {
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            responseModalities: ['IMAGE'],
+                            imageConfig: { aspectRatio: '1:1' }
+                        }
+                    };
+                    const res = await fetchNanoBananaWithRetry(payload, 3);
+                    const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    if (!part) {
+                        if (!isAutoFinal) showToast('실사 촬영에 실패했어요. 다시 시도해주세요.');
+                        return null;
+                    }
+                    const mime = part.inlineData.mimeType || 'image/png';
+                    const dataUrl = `data:${mime};base64,${part.inlineData.data}`;
+                    aiStudio.latestDishPhotoUrl = dataUrl;
+                    aiStudio.photoChatHistory = [
+                        { role: 'user', parts: [{ text: prompt }] },
+                        { role: 'model', parts: [{ inlineData: { mimeType: mime, data: part.inlineData.data } }] }
+                    ];
+
+                    const preview = document.getElementById('ai-photo-preview');
+                    const empty = document.getElementById('ai-photo-empty');
+                    const mtBox = document.getElementById('ai-multiturn-box');
+                    if (preview) { preview.src = dataUrl; preview.classList.remove('hidden'); }
+                    if (empty) empty.classList.add('hidden');
+                    if (mtBox) mtBox.classList.remove('hidden');
+
+                    const resImg = document.getElementById('result-snapshot');
+                    const resBadge = document.getElementById('result-ai-badge');
+                    if (resImg) resImg.src = dataUrl;
+                    if (resBadge) {
+                        resBadge.textContent = '🍌 나노바나나 실사';
+                        resBadge.classList.remove('hidden');
+                    }
+
+                    if (state.foldStage === 4 || state.completed) {
+                        try {
+                            aiStudio.finalStageImg = await loadImageFromDataUrl(dataUrl);
+                            aiStudio.finalStageFade = 0.01;
+                        } catch (e) {}
+                    }
+                    if (!isAutoFinal) showToast('📸 나노바나나 DSLR 실사 촬영 완료!');
+                    return dataUrl;
+                } finally {
+                    aiStudio.generatingPhoto = false;
+                    if (loader) loader.classList.add('hidden');
+                    if (resLoader) resLoader.classList.add('hidden');
+                }
+            })();
+
+            aiStudio.photoPromise = task;
+            return task;
+        }
+
+        async function editRealDishPhoto(instruction) {
+            if (!aiStudio.latestDishPhotoUrl || aiStudio.generatingPhoto) return;
+            aiStudio.generatingPhoto = true;
+            const loader = document.getElementById('ai-photo-loading');
+            const loadingMsg = document.getElementById('ai-loading-msg');
+            if (loadingMsg) loadingMsg.textContent = '✨ 나노바나나가 실사 리터칭 중...';
+            if (loader) loader.classList.remove('hidden');
+
+            try {
+                const nextContents = [
+                    ...aiStudio.photoChatHistory,
+                    { role: 'user', parts: [{ text: instruction }] }
+                ];
+                const payload = {
+                    contents: nextContents,
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: '1:1' }
+                    }
+                };
+                const res = await fetchNanoBananaWithRetry(payload, 3);
+                const part = res?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (!part) {
+                    showToast('리터칭에 실패했어요. 다시 시도해주세요.');
+                    return;
+                }
+                const mime = part.inlineData.mimeType || 'image/png';
+                const dataUrl = `data:${mime};base64,${part.inlineData.data}`;
+                aiStudio.latestDishPhotoUrl = dataUrl;
+                aiStudio.photoChatHistory = [
+                    ...nextContents,
+                    { role: 'model', parts: [{ inlineData: { mimeType: mime, data: part.inlineData.data } }] }
+                ];
+
+                const preview = document.getElementById('ai-photo-preview');
+                const resImg = document.getElementById('result-snapshot');
+                if (preview) preview.src = dataUrl;
+                if (resImg) resImg.src = dataUrl;
+                if (state.foldStage === 4 || state.completed) {
+                    try {
+                        aiStudio.finalStageImg = await loadImageFromDataUrl(dataUrl);
+                        aiStudio.finalStageFade = 0.01;
+                    } catch (e) {}
+                }
+                showToast('✨ 실사 리터칭이 적용되었습니다!');
+            } finally {
+                aiStudio.generatingPhoto = false;
+                if (loadingMsg) loadingMsg.textContent = '🍌 나노바나나가 DSLR 실사 촬영 중...';
+                if (loader) loader.classList.add('hidden');
+            }
+        }
+
+        function submitCustomPhotoEdit() {
+            const input = document.getElementById('ai-custom-edit-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            editRealDishPhoto(`Edit this food photograph: ${text}. Keep realistic DSLR food photography quality.`);
+        }
+
+        // =========================================================================
+        // 6. 캔버스 반응형 크기 맞춤 & 단계별 스냅샷 캡처
+        // =========================================================================
+        const stageWrapper = document.getElementById('stage-wrapper');
+        const stageFrame = document.getElementById('stage-frame');
+        const canvas = document.getElementById('kitchen-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeStageToFit() {
+            if (!stageWrapper || !stageFrame || !canvas) return;
+            const rect = stageWrapper.getBoundingClientRect();
+            const size = Math.max(220, Math.floor(Math.min(rect.width, rect.height) - 4));
+            stageFrame.style.width = `${size}px`;
+            stageFrame.style.height = `${size}px`;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetPx = Math.round(size * dpr);
+            if (canvas.width !== targetPx || canvas.height !== targetPx) {
+                canvas.width = targetPx;
+                canvas.height = targetPx;
+            }
+        }
+
+        function captureStepPhoto(stepNum) {
+            try {
+                if (canvas) {
+                    state.stepPhotos[stepNum] = canvas.toDataURL('image/png');
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 7. 조리대 & 접시 실사 렌더링 엔진
+        // =========================================================================
+        function drawPancakeDisk(targetCtx, cx, cy, radius, cookLevel, showEgg) {
+            const cookRatio = Math.max(0, Math.min(1, cookLevel / 90));
+            const overcook = Math.max(0, Math.min(1, (cookLevel - 112) / 35));
+
+            targetCtx.save();
+            targetCtx.shadowColor = 'rgba(18, 9, 2, 0.42)';
+            targetCtx.shadowBlur = 14;
+            targetCtx.shadowOffsetY = 5;
+
+            const hasRealRaw = aiStudio.textures.rawDough && aiStudio.fade.rawDough > 0;
+            const hasRealCooked = aiStudio.textures.cookedDough && aiStudio.fade.cookedDough > 0;
+
+            // 1) 베이스 생반죽 레이어
+            if (!hasRealRaw || aiStudio.fade.rawDough < 0.99 || cookRatio < 0.99) {
+                targetCtx.drawImage(textures.rawDough, cx - radius, cy - radius, radius * 2, radius * 2);
+            }
+            if (hasRealRaw && cookRatio < 0.99) {
+                drawCutoutFit(
+                    targetCtx,
+                    aiStudio.textures.rawDough,
+                    cx,
+                    cy,
+                    radius * 2.02,
+                    radius * 2.02,
+                    0,
+                    aiStudio.fade.rawDough * (1 - cookRatio * 0.85)
+                );
+            }
+            targetCtx.shadowBlur = 0;
+
+            // 2) 먹음직스러운 황금 노릇 갈색 마이야르 굽기 레이어
+            if (cookRatio > 0.02) {
+                if (hasRealCooked) {
+                    drawCutoutFit(
+                        targetCtx,
+                        aiStudio.textures.cookedDough,
+                        cx,
+                        cy,
+                        radius * 2.02,
+                        radius * 2.02,
+                        0,
+                        aiStudio.fade.cookedDough * cookRatio
+                    );
+                }
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+                targetCtx.clip();
+
+                // 따뜻한 황금 노릇 글레이즈 & 바삭한 갈변 반점
+                const warmG = targetCtx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+                warmG.addColorStop(0, `rgba(217, 138, 38, ${cookRatio * (hasRealCooked ? 0.14 : 0.34)})`);
+                warmG.addColorStop(0.7, `rgba(194, 112, 24, ${cookRatio * (hasRealCooked ? 0.18 : 0.42)})`);
+                warmG.addColorStop(1, `rgba(154, 82, 16, ${cookRatio * (hasRealCooked ? 0.22 : 0.48)})`);
+                targetCtx.fillStyle = warmG;
+                targetCtx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+                if (!hasRealCooked || aiStudio.fade.cookedDough < 0.85) {
+                    const spotAlpha = cookRatio * (1 - (hasRealCooked ? aiStudio.fade.cookedDough * 0.7 : 0));
+                    for (let i = 0; i < 26; i++) {
+                        const ang = (i * 2.39996) % (Math.PI * 2);
+                        const dist = ((i * 37) % 82) * 0.01 * (radius - 16);
+                        const sx = cx + Math.cos(ang) * dist;
+                        const sy = cy + Math.sin(ang) * dist;
+                        const sr = 6 + (i % 5) * 3.2;
+                        const sg = targetCtx.createRadialGradient(sx, sy, 1, sx, sy, sr);
+                        sg.addColorStop(0, `rgba(166, 88, 18, ${0.42 * spotAlpha})`);
+                        sg.addColorStop(0.65, `rgba(202, 126, 32, ${0.26 * spotAlpha})`);
+                        sg.addColorStop(1, 'rgba(202, 126, 32, 0)');
+                        targetCtx.fillStyle = sg;
+                        targetCtx.beginPath();
+                        targetCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+                }
+
+                // 과열 시(112% 초과)에만 살짝 진한 그을음 표시
+                if (overcook > 0) {
+                    targetCtx.fillStyle = `rgba(45, 22, 8, ${overcook * 0.42})`;
+                    targetCtx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+                }
+                targetCtx.restore();
+            }
+
+            // 3) 계란 레이어 (날계란 깨뜨림 -> 노른자 펴바름 -> 고소한 황금 계란 지단)
+            if (showEgg && state.eggCracked) {
+                const spreadRatio = Math.min(1, state.eggSpread / 100);
+                const eggCookRatio = Math.min(1, state.eggCook / 85);
+
+                targetCtx.save();
+                targetCtx.beginPath();
+                targetCtx.arc(cx, cy, radius - 3, 0, Math.PI * 2);
+                targetCtx.clip();
+
+                if (spreadRatio < 0.6) {
+                    const rawAlpha = 1 - spreadRatio / 0.6;
+                    const ex = cx + state.yolkOffset.x;
+                    const ey = cy + state.yolkOffset.y;
+                    if (aiStudio.textures.rawEgg && aiStudio.fade.rawEgg > 0) {
+                        drawCutoutFit(
+                            targetCtx,
+                            aiStudio.textures.rawEgg,
+                            ex,
+                            ey,
+                            radius * 1.18,
+                            radius * 1.18,
+                            0.1,
+                            aiStudio.fade.rawEgg * rawAlpha
+                        );
+                    } else {
+                        targetCtx.save();
+                        targetCtx.globalAlpha = rawAlpha;
+                        targetCtx.fillStyle = 'rgba(255, 253, 244, 0.84)';
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(ex, ey, radius * 0.48, radius * 0.42, 0.2, 0, Math.PI * 2);
+                        targetCtx.fill();
+                        const yg = targetCtx.createRadialGradient(ex - 6, ey - 6, 3, ex, ey, 26);
+                        yg.addColorStop(0, '#fde047');
+                        yg.addColorStop(0.6, '#f59e0b');
+                        yg.addColorStop(1, '#d97706');
+                        targetCtx.fillStyle = yg;
+                        targetCtx.beginPath();
+                        targetCtx.arc(ex, ey, 25, 0, Math.PI * 2);
+                        targetCtx.fill();
+                        targetCtx.restore();
+                    }
+                }
+
+                if (spreadRatio > 0.08) {
+                    const sheetAlpha = Math.min(1, spreadRatio * 1.15);
+                    const eggR = radius * (0.58 + spreadRatio * 0.34);
+
+                    if (aiStudio.textures.cookedEgg && aiStudio.fade.cookedEgg > 0) {
+                        drawCutoutFit(
+                            targetCtx,
+                            aiStudio.textures.cookedEgg,
+                            cx,
+                            cy,
+                            eggR * 2,
+                            eggR * 2,
+                            0.08,
+                            aiStudio.fade.cookedEgg * sheetAlpha * (0.45 + eggCookRatio * 0.55)
+                        );
+                    }
+
+                    const fallbackAlpha = sheetAlpha * (aiStudio.textures.cookedEgg ? (1 - aiStudio.fade.cookedEgg * 0.72) : 0.92);
+                    if (fallbackAlpha > 0.03) {
+                        const eg = targetCtx.createRadialGradient(cx - 12, cy - 12, 10, cx, cy, eggR);
+                        eg.addColorStop(0, `rgba(254, 240, 138, ${fallbackAlpha})`);
+                        eg.addColorStop(0.65, `rgba(250, 204, 21, ${fallbackAlpha * 0.95})`);
+                        eg.addColorStop(1, `rgba(234, 179, 8, ${fallbackAlpha * 0.85})`);
+                        targetCtx.fillStyle = eg;
+                        targetCtx.beginPath();
+                        targetCtx.arc(cx, cy, eggR, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+
+                    // 손으로 문질러 펴바른 결 표시
+                    if (state.eggSwirls.length > 1 && eggCookRatio < 0.85) {
+                        targetCtx.strokeStyle = `rgba(254, 249, 195, ${(1 - eggCookRatio) * 0.35})`;
+                        targetCtx.lineWidth = 7;
+                        targetCtx.lineCap = 'round';
+                        traceSmoothStroke(targetCtx, state.eggSwirls);
+                        targetCtx.stroke();
+                    }
+                }
+
+                targetCtx.restore();
+            }
+
+            targetCtx.restore();
+        }
+
+        // 펼쳐진 쇼좌빙 내용물 (반죽 + 계란 + 바닥소스 + 상추 1장 + 치즈 + 세로 칼집 소세지 + 상단소스)
+        function drawOpenShouzhuabingContents(targetCtx, cx, cy) {
+            const avgCook = (state.cookSideA + state.cookSideB) / 2;
+            drawPancakeDisk(targetCtx, cx, cy, DOUGH_RADIUS, avgCook, true);
+
+            targetCtx.save();
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, DOUGH_RADIUS - 1, 0, Math.PI * 2);
+            targetCtx.clip();
+
+            drawSauceLayer(targetCtx, 'base');
+
+            const topY = cy - 6;
+            if (state.hasLettuce) {
+                const useReal = aiStudio.textures.lettuce && aiStudio.fade.lettuce > 0;
+                if (!useReal || aiStudio.fade.lettuce < 0.99) {
+                    targetCtx.drawImage(textures.lettuce, cx - 130, topY - 128, 248, 248);
+                }
+                if (useReal) {
+                    drawCutoutFit(targetCtx, aiStudio.textures.lettuce, cx - 8, topY - 6, 248, 248, -0.08, aiStudio.fade.lettuce);
+                }
+            }
+
+            if (state.hasCheese) {
+                const m = state.cheeseMelt;
+                const cheeseSize = 152 + m * 10;
+                const useReal = aiStudio.textures.cheese && aiStudio.fade.cheese > 0;
+                if (!useReal || aiStudio.fade.cheese < 0.99) {
+                    targetCtx.save();
+                    targetCtx.translate(cx - 4, topY + 2);
+                    targetCtx.rotate(0.14);
+                    targetCtx.shadowColor = 'rgba(0,0,0,0.28)';
+                    targetCtx.shadowBlur = 10 - m * 3;
+                    const cg = targetCtx.createLinearGradient(-cheeseSize / 2, -cheeseSize / 2, cheeseSize / 2, cheeseSize / 2);
+                    cg.addColorStop(0, '#fde047');
+                    cg.addColorStop(0.55, '#f59e0b');
+                    cg.addColorStop(1, '#d97706');
+                    targetCtx.fillStyle = cg;
+                    targetCtx.beginPath();
+                    targetCtx.roundRect(-cheeseSize / 2, -cheeseSize / 2, cheeseSize, cheeseSize, 10 + m * 16);
+                    targetCtx.fill();
+                    targetCtx.restore();
+                }
+                if (useReal) {
+                    drawCutoutFit(targetCtx, aiStudio.textures.cheese, cx - 4, topY + 2, cheeseSize, cheeseSize, 0.12, aiStudio.fade.cheese);
+                }
+            }
+
+            if (state.hasSausage) {
+                const useReal = aiStudio.textures.sausage && aiStudio.fade.sausage > 0;
+                const sy = cy - 4;
+                // 세로로 똑바로 배치 (실사 이미지가 가로로 생성되어도 자동으로 90도 회전해 항상 세로 유지)
+                if (!useReal || aiStudio.fade.sausage < 0.99) {
+                    targetCtx.drawImage(textures.sausage, cx - 108, sy - 108, 216, 216);
+                }
+                if (useReal) {
+                    const sImg = aiStudio.textures.sausage;
+                    const sw = sImg.naturalWidth || sImg.width || 1;
+                    const sh = sImg.naturalHeight || sImg.height || 1;
+                    const autoVerticalRot = sw > sh ? Math.PI / 2 : 0;
+                    drawCutoutFit(targetCtx, sImg, cx, sy, 214, 214, autoVerticalRot + 0.02, aiStudio.fade.sausage);
+                }
+            }
+
+            drawSauceLayer(targetCtx, 'top');
+            targetCtx.restore();
+        }
+
+        // 5단계 순차 3D V-랩 접기용 재사용 오프스크린 버퍼
+        let foldBufA = null, foldBufB = null, foldBufC = null;
+        function ensureFoldBuffers() {
+            if (!foldBufA) {
+                foldBufA = createOffscreen(LOGICAL_SIZE);
+                foldBufB = createOffscreen(LOGICAL_SIZE);
+                foldBufC = createOffscreen(LOGICAL_SIZE);
+            }
+        }
+
+        // 5단계: 실제 3D 힌지 + V자 테이퍼 자연 접기 (아랫면 받침 → 왼쪽 비스듬히 감싸기 → 오른쪽 겹쳐 감싸기 → 종이컵)
+        function drawFoldableShouzhuabing(targetCtx, cx, cy) {
+            ensureFoldBuffers();
+            const p1 = state.foldProgress[0];
+            const p2 = state.foldProgress[1];
+            const p3 = state.foldProgress[2];
+            const p4 = state.foldProgress[3];
+
+            const avgCook = (state.cookSideA + state.cookSideB) / 2;
+            const R = DOUGH_RADIUS;
+            const bottomFoldY = cy + 64;
+            const bottomCutY = p1 > 0.01 ? (cy + R + 10) - p1 * ((cy + R + 10) - bottomFoldY) : cy + R + 10;
+
+            const ctxA = foldBufA.ctx;
+            const ctxB = foldBufB.ctx;
+            const ctxC = foldBufC.ctx;
+
+            // 0) 펼쳐진 쇼좌빙 원본을 버퍼 A에 렌더링
+            ctxA.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+            drawOpenShouzhuabingContents(ctxA, cx, cy);
+
+            // 1) 아랫면 접기 (버퍼 A -> 버퍼 B)
+            ctxB.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+            if (p1 <= 0.002) {
+                ctxB.drawImage(foldBufA.c, 0, 0);
+            } else {
+                const theta1 = p1 * Math.PI;
+                const c1 = Math.cos(theta1);
+                const s1 = Math.sin(theta1);
+
+                // 접힘선 위쪽 고정 영역
+                ctxB.save();
+                ctxB.beginPath();
+                ctxB.rect(0, 0, LOGICAL_SIZE, bottomFoldY);
+                ctxB.clip();
+                ctxB.drawImage(foldBufA.c, 0, 0);
+                ctxB.restore();
+
+                // 접힘선 아래쪽 3D 힌지 플랩
+                if (c1 > 0.005) {
+                    ctxB.save();
+                    ctxB.translate(cx, bottomFoldY);
+                    ctxB.scale(1, c1);
+                    ctxB.translate(-cx, -bottomFoldY);
+                    ctxB.beginPath();
+                    ctxB.rect(0, bottomFoldY, LOGICAL_SIZE, LOGICAL_SIZE - bottomFoldY);
+                    ctxB.clip();
+                    ctxB.drawImage(foldBufA.c, 0, 0);
+                    ctxB.fillStyle = `rgba(30, 14, 4, ${s1 * 0.28})`;
+                    ctxB.fillRect(0, bottomFoldY, LOGICAL_SIZE, LOGICAL_SIZE - bottomFoldY);
+                    ctxB.restore();
+                } else if (c1 < -0.005) {
+                    const flapH = (cy + R - bottomFoldY) * Math.abs(c1);
+                    ctxB.save();
+                    ctxB.beginPath();
+                    ctxB.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctxB.clip();
+                    const shG = ctxB.createLinearGradient(0, bottomFoldY - flapH - 18, 0, bottomFoldY);
+                    shG.addColorStop(0, 'rgba(20, 8, 2, 0)');
+                    shG.addColorStop(0.4, `rgba(20, 8, 2, ${0.34 * Math.abs(c1)})`);
+                    shG.addColorStop(1, `rgba(20, 8, 2, ${0.18 * Math.abs(c1)})`);
+                    ctxB.fillStyle = shG;
+                    ctxB.fillRect(cx - R, bottomFoldY - flapH - 18, R * 2, flapH + 20);
+                    ctxB.restore();
+
+                    ctxB.save();
+                    ctxB.translate(cx, bottomFoldY);
+                    ctxB.scale(1, c1);
+                    ctxB.translate(-cx, -bottomFoldY);
+                    ctxB.beginPath();
+                    ctxB.rect(0, bottomFoldY, LOGICAL_SIZE, LOGICAL_SIZE - bottomFoldY);
+                    ctxB.clip();
+                    drawPancakeDisk(ctxB, cx, cy, R, avgCook + 5, false);
+                    const creaseG = ctxB.createLinearGradient(0, bottomFoldY, 0, bottomFoldY + 36);
+                    creaseG.addColorStop(0, 'rgba(65, 30, 6, 0.42)');
+                    creaseG.addColorStop(0.28, 'rgba(255, 240, 200, 0.16)');
+                    creaseG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctxB.fillStyle = creaseG;
+                    ctxB.fillRect(cx - R, bottomFoldY, R * 2, 36);
+                    ctxB.restore();
+                }
+            }
+
+            // 2) 왼쪽면 비스듬한 V자 접기 (버퍼 B -> 버퍼 C)
+            const lx = cx - 44, ly = cy + 6;
+            const leftAngle = -0.19; // 위쪽은 넓게 열려 토핑이 보이고 아래쪽은 좁아지는 자연스러운 V자 각도
+            ctxC.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+            if (p2 <= 0.002) {
+                ctxC.drawImage(foldBufB.c, 0, 0);
+            } else {
+                const theta2 = p2 * Math.PI;
+                const c2 = Math.cos(theta2);
+                const s2 = Math.sin(theta2);
+
+                // 접힘선 오른쪽 고정 영역
+                ctxC.save();
+                ctxC.translate(lx, ly);
+                ctxC.rotate(leftAngle);
+                ctxC.beginPath();
+                ctxC.rect(0, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                ctxC.clip();
+                ctxC.rotate(-leftAngle);
+                ctxC.translate(-lx, -ly);
+                ctxC.drawImage(foldBufB.c, 0, 0);
+                ctxC.restore();
+
+                // 왼쪽 3D 힌지 플랩
+                if (c2 > 0.005) {
+                    ctxC.save();
+                    ctxC.translate(lx, ly);
+                    ctxC.rotate(leftAngle);
+                    ctxC.scale(c2, 1);
+                    ctxC.beginPath();
+                    ctxC.rect(-LOGICAL_SIZE, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                    ctxC.clip();
+                    ctxC.rotate(-leftAngle);
+                    ctxC.translate(-lx, -ly);
+                    ctxC.drawImage(foldBufB.c, 0, 0);
+                    ctxC.fillStyle = `rgba(30, 14, 4, ${s2 * 0.28})`;
+                    ctxC.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                    ctxC.restore();
+                } else if (c2 < -0.005) {
+                    const spreadW = 104 * Math.abs(c2);
+                    ctxC.save();
+                    ctxC.beginPath();
+                    ctxC.rect(0, 0, LOGICAL_SIZE, bottomCutY);
+                    ctxC.clip();
+                    ctxC.beginPath();
+                    ctxC.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctxC.clip();
+                    ctxC.translate(lx, ly);
+                    ctxC.rotate(leftAngle);
+                    const shG = ctxC.createLinearGradient(0, 0, spreadW + 18, 0);
+                    shG.addColorStop(0, `rgba(22, 10, 2, ${0.22 * Math.abs(c2)})`);
+                    shG.addColorStop(0.75, `rgba(22, 10, 2, ${0.34 * Math.abs(c2)})`);
+                    shG.addColorStop(1, 'rgba(22, 10, 2, 0)');
+                    ctxC.fillStyle = shG;
+                    ctxC.fillRect(0, -R - 20, spreadW + 20, R * 2 + 40);
+                    ctxC.restore();
+
+                    ctxC.save();
+                    ctxC.translate(lx, ly);
+                    ctxC.rotate(leftAngle);
+                    ctxC.scale(c2, 1);
+                    ctxC.beginPath();
+                    ctxC.rect(-LOGICAL_SIZE, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                    ctxC.clip();
+                    ctxC.rotate(-leftAngle);
+                    ctxC.translate(-lx, -ly);
+                    ctxC.beginPath();
+                    ctxC.rect(0, 0, LOGICAL_SIZE, bottomCutY);
+                    ctxC.clip();
+                    drawPancakeDisk(ctxC, cx, cy, R, avgCook + 7, false);
+
+                    ctxC.translate(lx, ly);
+                    ctxC.rotate(leftAngle);
+                    const creaseG = ctxC.createLinearGradient(0, 0, -40, 0);
+                    creaseG.addColorStop(0, 'rgba(62, 28, 6, 0.44)');
+                    creaseG.addColorStop(0.28, 'rgba(255, 244, 214, 0.2)');
+                    creaseG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctxC.fillStyle = creaseG;
+                    ctxC.fillRect(-40, -R - 20, 40, R * 2 + 40);
+                    ctxC.restore();
+                }
+            }
+
+            // 3) 종이컵 뒷면 내부 림 (포장 단계일 때 쇼좌빙 본체 뒤쪽에 먼저 그려 컵 안에 쏙 들어간 입체감 구현)
+            const cupOffsetY = (1 - p4) * 165;
+            const cupCenterY = cy + 36 + cupOffsetY;
+            if (p4 > 0.02) {
+                targetCtx.save();
+                targetCtx.translate(cx, cupCenterY);
+                targetCtx.globalAlpha = Math.min(1, p4 * 1.25);
+                const backG = targetCtx.createLinearGradient(0, -48, 0, 10);
+                backG.addColorStop(0, '#9a8465');
+                backG.addColorStop(1, '#5e4b34');
+                targetCtx.fillStyle = backG;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-74, -36);
+                targetCtx.quadraticCurveTo(0, -48, 74, -36);
+                targetCtx.lineTo(66, 20);
+                targetCtx.lineTo(-66, 20);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.restore();
+            }
+
+            // 4) 오른쪽면 비스듬한 V자 접기 (버퍼 C -> 최종 캔버스)
+            const rx = cx + 44, ry = cy + 6;
+            const rightAngle = 0.19;
+            targetCtx.save();
+            targetCtx.translate(0, -p4 * 12);
+
+            if (p3 <= 0.002) {
+                targetCtx.drawImage(foldBufC.c, 0, 0);
+            } else {
+                const theta3 = p3 * Math.PI;
+                const c3 = Math.cos(theta3);
+                const s3 = Math.sin(theta3);
+
+                // 접힘선 왼쪽 고정 영역
+                targetCtx.save();
+                targetCtx.translate(rx, ry);
+                targetCtx.rotate(rightAngle);
+                targetCtx.beginPath();
+                targetCtx.rect(-LOGICAL_SIZE, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                targetCtx.clip();
+                targetCtx.rotate(-rightAngle);
+                targetCtx.translate(-rx, -ry);
+                targetCtx.drawImage(foldBufC.c, 0, 0);
+                targetCtx.restore();
+
+                // 오른쪽 3D 힌지 플랩 (왼쪽 플랩 위로 자연스럽게 포개어짐)
+                if (c3 > 0.005) {
+                    targetCtx.save();
+                    targetCtx.translate(rx, ry);
+                    targetCtx.rotate(rightAngle);
+                    targetCtx.scale(c3, 1);
+                    targetCtx.beginPath();
+                    targetCtx.rect(0, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                    targetCtx.clip();
+                    targetCtx.rotate(-rightAngle);
+                    targetCtx.translate(-rx, -ry);
+                    targetCtx.drawImage(foldBufC.c, 0, 0);
+                    targetCtx.fillStyle = `rgba(30, 14, 4, ${s3 * 0.28})`;
+                    targetCtx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                    targetCtx.restore();
+                } else if (c3 < -0.005) {
+                    const spreadW = 104 * Math.abs(c3);
+                    targetCtx.save();
+                    targetCtx.beginPath();
+                    targetCtx.rect(0, 0, LOGICAL_SIZE, bottomCutY);
+                    targetCtx.clip();
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx, cy, R, 0, Math.PI * 2);
+                    targetCtx.clip();
+                    targetCtx.translate(rx, ry);
+                    targetCtx.rotate(rightAngle);
+                    const shG = targetCtx.createLinearGradient(0, 0, -(spreadW + 18), 0);
+                    shG.addColorStop(0, `rgba(22, 10, 2, ${0.24 * Math.abs(c3)})`);
+                    shG.addColorStop(0.75, `rgba(22, 10, 2, ${0.38 * Math.abs(c3)})`);
+                    shG.addColorStop(1, 'rgba(22, 10, 2, 0)');
+                    targetCtx.fillStyle = shG;
+                    targetCtx.fillRect(-(spreadW + 20), -R - 20, spreadW + 20, R * 2 + 40);
+                    targetCtx.restore();
+
+                    targetCtx.save();
+                    targetCtx.translate(rx, ry);
+                    targetCtx.rotate(rightAngle);
+                    targetCtx.scale(c3, 1);
+                    targetCtx.beginPath();
+                    targetCtx.rect(0, -LOGICAL_SIZE, LOGICAL_SIZE, LOGICAL_SIZE * 2);
+                    targetCtx.clip();
+                    targetCtx.rotate(-rightAngle);
+                    targetCtx.translate(-rx, -ry);
+                    targetCtx.beginPath();
+                    targetCtx.rect(0, 0, LOGICAL_SIZE, bottomCutY);
+                    targetCtx.clip();
+                    drawPancakeDisk(targetCtx, cx, cy, R, avgCook + 9, false);
+
+                    targetCtx.translate(rx, ry);
+                    targetCtx.rotate(rightAngle);
+                    const creaseG = targetCtx.createLinearGradient(0, 0, 40, 0);
+                    creaseG.addColorStop(0, 'rgba(62, 28, 6, 0.44)');
+                    creaseG.addColorStop(0.28, 'rgba(255, 244, 214, 0.22)');
+                    creaseG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    targetCtx.fillStyle = creaseG;
+                    targetCtx.fillRect(0, -R - 20, 40, R * 2 + 40);
+                    targetCtx.restore();
+                }
+            }
+            targetCtx.restore();
+
+            // 5) 4단계 크래프트 종이컵 앞면 슬리브 (V자 쇼좌빙 하단을 감싸며 부드럽게 올라옴)
+            if (p4 > 0.02) {
+                targetCtx.save();
+                targetCtx.translate(cx, cupCenterY);
+                targetCtx.globalAlpha = Math.min(1, p4 * 1.25);
+
+                targetCtx.shadowColor = 'rgba(0,0,0,0.45)';
+                targetCtx.shadowBlur = 18;
+                targetCtx.shadowOffsetY = 8;
+
+                const cg = targetCtx.createLinearGradient(-76, 0, 76, 0);
+                cg.addColorStop(0, '#c6ae88');
+                cg.addColorStop(0.24, '#eadbc2');
+                cg.addColorStop(0.55, '#f6ecda');
+                cg.addColorStop(0.84, '#d5c09e');
+                cg.addColorStop(1, '#b39870');
+                targetCtx.fillStyle = cg;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-74, -36);
+                targetCtx.quadraticCurveTo(0, -22, 74, -36);
+                targetCtx.lineTo(54, 110);
+                targetCtx.quadraticCurveTo(0, 120, -54, 110);
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.shadowBlur = 0;
+
+                // 종이컵 윗 테두리 입체 하이라이트
+                targetCtx.strokeStyle = 'rgba(255, 250, 240, 0.78)';
+                targetCtx.lineWidth = 3;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-74, -36);
+                targetCtx.quadraticCurveTo(0, -22, 74, -36);
+                targetCtx.stroke();
+
+                // 빈티지 스탬프 로고
+                targetCtx.strokeStyle = 'rgba(72, 52, 34, 0.72)';
+                targetCtx.lineWidth = 1.5;
+                targetCtx.strokeRect(-44, 14, 88, 46);
+                targetCtx.fillStyle = 'rgba(62, 44, 28, 0.85)';
+                targetCtx.textAlign = 'center';
+                targetCtx.font = 'bold 7.5px Georgia, serif';
+                targetCtx.fillText('TAIWAN STREET FOOD', 0, 27);
+                targetCtx.font = '900 12px "Noto Sans KR", sans-serif';
+                targetCtx.fillText('SHOUZHUABING', 0, 42);
+                targetCtx.font = 'bold 7.5px Georgia, serif';
+                targetCtx.fillText('手抓饼 · FRESH & HOT', 0, 54);
+                targetCtx.restore();
+            }
+        }
+
+        // 초실사 스퀴즈 보틀 소스 렌더링 (2차 베지어 곡선 + 입체 볼륨 + 끝점/모서리 방울 + 양념 알갱이)
+        function traceSmoothStroke(targetCtx, pts) {
+            if (!pts || pts.length < 2) return;
+            targetCtx.beginPath();
+            targetCtx.moveTo(pts[0].x, pts[0].y);
+            if (pts.length === 2) {
+                targetCtx.lineTo(pts[1].x, pts[1].y);
+                return;
+            }
+            for (let i = 1; i < pts.length - 1; i++) {
+                const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+                const my = (pts[i].y + pts[i + 1].y) * 0.5;
+                targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+            }
+            const last = pts[pts.length - 1];
+            targetCtx.lineTo(last.x, last.y);
+        }
+
+        function drawSauceLayer(targetCtx, layerName) {
+            for (const stroke of state.sauceStrokes) {
+                if (stroke.layer !== layerName || stroke.points.length < 2) continue;
+                const cfg = SAUCE_CONFIG[stroke.sauceKey] || SAUCE_CONFIG.mayo;
+                const pts = stroke.points;
+                const w = cfg.width;
+
+                targetCtx.save();
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+
+                // 1) 접지 그림자
+                targetCtx.save();
+                targetCtx.translate(1.2, 2.2);
+                targetCtx.strokeStyle = cfg.shadow;
+                targetCtx.lineWidth = w + 1.6;
+                traceSmoothStroke(targetCtx, pts);
+                targetCtx.stroke();
+                targetCtx.restore();
+
+                // 2) 베이스 몸통
+                targetCtx.globalAlpha = cfg.opaque ? 0.96 : 0.86;
+                targetCtx.strokeStyle = cfg.baseColor;
+                targetCtx.lineWidth = w;
+                traceSmoothStroke(targetCtx, pts);
+                targetCtx.stroke();
+
+                // 3) 입체 볼륨 코어
+                targetCtx.save();
+                targetCtx.translate(-0.4, -0.5);
+                targetCtx.globalAlpha = cfg.opaque ? 0.98 : 0.72;
+                targetCtx.strokeStyle = cfg.midColor;
+                targetCtx.lineWidth = w * 0.64;
+                traceSmoothStroke(targetCtx, pts);
+                targetCtx.stroke();
+                targetCtx.restore();
+
+                // 4) 스페큘러 광택 리지
+                targetCtx.save();
+                targetCtx.translate(-1.0, -1.2);
+                targetCtx.globalAlpha = cfg.opaque ? 0.85 : 0.68;
+                targetCtx.strokeStyle = cfg.highlight;
+                targetCtx.lineWidth = w * 0.26;
+                traceSmoothStroke(targetCtx, pts);
+                targetCtx.stroke();
+                targetCtx.restore();
+
+                // 5) 시작·끝점 및 모서리 스퀴즈 방울(Bead)
+                const beadPts = [pts[0], pts[pts.length - 1]];
+                for (let i = 2; i < pts.length - 2; i += 3) {
+                    const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+                    const dot = (p1.x - p0.x) * (p2.x - p1.x) + (p1.y - p0.y) * (p2.y - p1.y);
+                    if (dot < 0) beadPts.push(p1);
+                }
+                for (const bp of beadPts) {
+                    targetCtx.fillStyle = cfg.midColor;
+                    targetCtx.globalAlpha = cfg.opaque ? 0.95 : 0.85;
+                    targetCtx.beginPath();
+                    targetCtx.arc(bp.x, bp.y, w * 0.54, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.fillStyle = cfg.highlight;
+                    targetCtx.beginPath();
+                    targetCtx.arc(bp.x - 1, bp.y - 1.1, w * 0.18, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+
+                // 6) 양념 알갱이 (참깨 / 고추씨 / 고춧가루 플레이크)
+                if (cfg.fleckType !== 'none') {
+                    targetCtx.globalAlpha = 0.9;
+                    for (let i = 1; i < pts.length; i += 4) {
+                        const p = pts[i];
+                        const h = Math.sin(i * 12.9898 + stroke.seed) * 43758.5453;
+                        const frac = h - Math.floor(h);
+                        const ox = (frac - 0.5) * (w * 0.65);
+                        const oy = (((frac * 17) % 1) - 0.5) * (w * 0.65);
+
+                        if (cfg.fleckType === 'sesame') {
+                            targetCtx.fillStyle = '#f5deb3';
+                            targetCtx.beginPath();
+                            targetCtx.ellipse(p.x + ox, p.y + oy, 1.5, 0.9, frac * 6, 0, Math.PI * 2);
+                            targetCtx.fill();
+                        } else if (cfg.fleckType === 'seeds') {
+                            targetCtx.fillStyle = '#fde68a';
+                            targetCtx.beginPath();
+                            targetCtx.arc(p.x + ox, p.y + oy, 1.1, 0, Math.PI * 2);
+                            targetCtx.fill();
+                        } else if (cfg.fleckType === 'flakes') {
+                            targetCtx.fillStyle = i % 8 === 0 ? '#fef3c7' : '#ef4444';
+                            targetCtx.fillRect(p.x + ox, p.y + oy, 2.0, 1.5);
+                        }
+                    }
+                }
+                targetCtx.restore();
+            }
+        }
+
+        function drawSauceBottle(targetCtx, x, y) {
+            const cfg = SAUCE_CONFIG[state.selectedSauce] || SAUCE_CONFIG.mayo;
+            targetCtx.save();
+            targetCtx.translate(x, y);
+            targetCtx.rotate(-0.55);
+
+            targetCtx.shadowColor = 'rgba(0,0,0,0.45)';
+            targetCtx.shadowBlur = 12;
+            targetCtx.shadowOffsetY = 6;
+
+            targetCtx.fillStyle = cfg.bottleCap;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, 0);
+            targetCtx.lineTo(-7, -24);
+            targetCtx.lineTo(7, -24);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.beginPath();
+            targetCtx.roundRect(-14, -34, 28, 12, 4);
+            targetCtx.fill();
+
+            const bg = targetCtx.createLinearGradient(-18, 0, 18, 0);
+            bg.addColorStop(0, cfg.bottleBody);
+            bg.addColorStop(0.35, cfg.midColor);
+            bg.addColorStop(1, cfg.bottleBody);
+            targetCtx.fillStyle = bg;
+            targetCtx.beginPath();
+            targetCtx.roundRect(-19, -98, 38, 66, 12);
+            targetCtx.fill();
+            targetCtx.shadowBlur = 0;
+
+            targetCtx.fillStyle = 'rgba(255,255,255,0.28)';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-12, -90, 6, 50, 3);
+            targetCtx.fill();
+
+            targetCtx.fillStyle = 'rgba(255,255,255,0.9)';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-15, -76, 30, 22, 4);
+            targetCtx.fill();
+            targetCtx.fillStyle = '#1c1917';
+            targetCtx.font = '900 8px sans-serif';
+            targetCtx.textAlign = 'center';
+            targetCtx.fillText(cfg.labelText, 0, -62);
+
+            targetCtx.restore();
+        }
+
+        // 1단계: 유리 식용유 병 & 황금빛 기름 줄기
+        function drawOilBottle(targetCtx, pourX, pourY, isPouring) {
+            const spoutX = isPouring ? pourX + 26 : PAN_CX + 138;
+            const spoutY = isPouring ? pourY - 58 : PAN_CY - 122;
+            const tilt = isPouring ? -1.95 : -0.58;
+
+            if (isPouring) {
+                targetCtx.save();
+                const streamGrad = targetCtx.createLinearGradient(spoutX, spoutY, pourX, pourY);
+                streamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+                streamGrad.addColorStop(0.5, 'rgba(250, 204, 21, 0.88)');
+                streamGrad.addColorStop(1, 'rgba(234, 179, 8, 0.72)');
+
+                const wobble = Math.sin(state.time * 28) * 2.2;
+                targetCtx.strokeStyle = streamGrad;
+                targetCtx.lineWidth = 4.2;
+                targetCtx.lineCap = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(spoutX, spoutY);
+                targetCtx.quadraticCurveTo(pourX + 8 + wobble, (spoutY + pourY) * 0.5, pourX, pourY);
+                targetCtx.stroke();
+
+                targetCtx.strokeStyle = 'rgba(255, 255, 245, 0.75)';
+                targetCtx.lineWidth = 1.4;
+                targetCtx.beginPath();
+                targetCtx.moveTo(spoutX - 1, spoutY);
+                targetCtx.quadraticCurveTo(pourX + 7 + wobble, (spoutY + pourY) * 0.5, pourX - 1, pourY);
+                targetCtx.stroke();
+
+                const rippleR = 6 + ((state.time * 42) % 18);
+                targetCtx.strokeStyle = `rgba(254, 240, 138, ${Math.max(0, 0.75 - rippleR / 28)})`;
+                targetCtx.lineWidth = 1.8;
+                targetCtx.beginPath();
+                targetCtx.ellipse(pourX, pourY, rippleR, rippleR * 0.82, 0, 0, Math.PI * 2);
+                targetCtx.stroke();
+                targetCtx.restore();
+            }
+
+            targetCtx.save();
+            targetCtx.translate(spoutX, spoutY);
+            targetCtx.rotate(tilt);
+
+            targetCtx.shadowColor = 'rgba(0,0,0,0.48)';
+            targetCtx.shadowBlur = 16;
+            targetCtx.shadowOffsetY = 8;
+
+            const metalG = targetCtx.createLinearGradient(-4, 0, 4, 0);
+            metalG.addColorStop(0, '#9ca3af');
+            metalG.addColorStop(0.5, '#f9fafb');
+            metalG.addColorStop(1, '#4b5563');
+            targetCtx.fillStyle = metalG;
+            targetCtx.beginPath();
+            targetCtx.roundRect(-3.5, 0, 7, 22, 2);
+            targetCtx.fill();
+
+            targetCtx.fillStyle = '#292524';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-10, 18, 20, 14, 4);
+            targetCtx.fill();
+
+            const glassG = targetCtx.createLinearGradient(-24, 0, 24, 0);
+            glassG.addColorStop(0, 'rgba(217, 170, 52, 0.85)');
+            glassG.addColorStop(0.28, 'rgba(254, 240, 138, 0.92)');
+            glassG.addColorStop(0.65, 'rgba(234, 179, 8, 0.88)');
+            glassG.addColorStop(1, 'rgba(161, 98, 7, 0.92)');
+
+            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            targetCtx.lineWidth = 1.6;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-9, 32);
+            targetCtx.lineTo(-9, 46);
+            targetCtx.quadraticCurveTo(-24, 54, -24, 72);
+            targetCtx.lineTo(-24, 132);
+            targetCtx.quadraticCurveTo(-24, 144, -12, 144);
+            targetCtx.lineTo(12, 144);
+            targetCtx.quadraticCurveTo(24, 144, 24, 132);
+            targetCtx.lineTo(24, 72);
+            targetCtx.quadraticCurveTo(24, 54, 9, 46);
+            targetCtx.lineTo(9, 32);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.shadowBlur = 0;
+
+            targetCtx.save();
+            targetCtx.clip();
+            const oilTopY = 58 + (state.oilLevel / 100) * 30;
+            targetCtx.fillStyle = glassG;
+            targetCtx.fillRect(-26, oilTopY, 52, 95);
+
+            targetCtx.fillStyle = 'rgba(255, 251, 235, 0.92)';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-19, 86, 38, 28, 4);
+            targetCtx.fill();
+            targetCtx.fillStyle = '#92400e';
+            targetCtx.font = '900 8px "Noto Sans KR", sans-serif';
+            targetCtx.textAlign = 'center';
+            targetCtx.fillText('식용유', 0, 99);
+            targetCtx.font = '700 6.5px Georgia, serif';
+            targetCtx.fillText('PURE OIL', 0, 109);
+
+            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+            targetCtx.beginPath();
+            targetCtx.roundRect(-18, 62, 5, 70, 3);
+            targetCtx.fill();
+            targetCtx.restore();
+
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        // 1~3단계: 가스레인지 위 주물 후라이팬 조리대 렌더링
+        function renderStoveScene() {
+            const W = LOGICAL_SIZE, H = LOGICAL_SIZE;
+            ctx.fillStyle = '#141210';
+            ctx.fillRect(0, 0, W, H);
+
+            if (state.heat > 0) {
+                const flamePower = state.heat / 3;
+                const pulse = 0.88 + Math.sin(state.time * 18) * 0.12;
+                const fg = ctx.createRadialGradient(PAN_CX, PAN_CY, PAN_RADIUS * 0.72, PAN_CX, PAN_CY, PAN_RADIUS + 26 + state.heat * 9);
+                fg.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                fg.addColorStop(0.55, `rgba(56, 189, 248, ${0.32 * flamePower * pulse})`);
+                fg.addColorStop(0.8, `rgba(249, 115, 22, ${0.42 * flamePower * pulse})`);
+                fg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                ctx.fillStyle = fg;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            const hasRealPan = aiStudio.textures.stovePan && aiStudio.fade.stovePan > 0;
+            if (!hasRealPan || aiStudio.fade.stovePan < 0.99) {
+                ctx.strokeStyle = '#292524';
+                ctx.lineWidth = 10;
+                for (let a = 0; a < 4; a++) {
+                    const ang = (a * Math.PI) / 4 + Math.PI / 8;
+                    ctx.beginPath();
+                    ctx.moveTo(PAN_CX - Math.cos(ang) * 235, PAN_CY - Math.sin(ang) * 235);
+                    ctx.lineTo(PAN_CX + Math.cos(ang) * 235, PAN_CY + Math.sin(ang) * 235);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#1c1917';
+                ctx.beginPath();
+                ctx.roundRect(PAN_CX - 18, PAN_CY + PAN_RADIUS - 12, 36, 95, 14);
+                ctx.fill();
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.7)';
+                ctx.shadowBlur = 24;
+                ctx.fillStyle = '#1c1917';
+                ctx.beginPath(); ctx.arc(PAN_CX, PAN_CY, PAN_RADIUS + 12, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                ctx.drawImage(textures.castIron, PAN_CX - PAN_RADIUS, PAN_CY - PAN_RADIUS, PAN_RADIUS * 2, PAN_RADIUS * 2);
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(PAN_CX, PAN_CY, PAN_RADIUS + 5, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            if (hasRealPan) {
+                ctx.save();
+                ctx.globalAlpha = aiStudio.fade.stovePan;
+                ctx.drawImage(aiStudio.textures.stovePan, 0, 0, W, H);
+                ctx.restore();
+            }
+
+            // 맑고 얇은 황금 식용유 코팅 (이중 겹침 없음)
+            if (state.oilLevel > 0) {
+                const oilRatio = Math.min(1, state.oilLevel / 100);
+                const oilMaxR = STOVE_DOUGH_RADIUS + 16;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(PAN_CX, PAN_CY, oilMaxR, 0, Math.PI * 2);
+                ctx.clip();
+
+                const filmR = 38 + oilRatio * (oilMaxR - 38);
+                const og = ctx.createRadialGradient(PAN_CX - 18, PAN_CY - 18, 6, PAN_CX, PAN_CY, filmR);
+                og.addColorStop(0, `rgba(254, 240, 138, ${0.11 + oilRatio * 0.12})`);
+                og.addColorStop(0.65, `rgba(217, 155, 20, ${0.07 + oilRatio * 0.09})`);
+                og.addColorStop(0.92, `rgba(254, 249, 195, ${0.09 + oilRatio * 0.1})`);
+                og.addColorStop(1, 'rgba(234, 179, 8, 0)');
+                ctx.fillStyle = og;
+                ctx.fillRect(PAN_CX - oilMaxR, PAN_CY - oilMaxR, oilMaxR * 2, oilMaxR * 2);
+
+                for (const d of state.oilDrops) {
+                    const dg = ctx.createRadialGradient(d.x - 3, d.y - 3, 1, d.x, d.y, d.r);
+                    dg.addColorStop(0, 'rgba(254, 249, 195, 0.24)');
+                    dg.addColorStop(0.7, 'rgba(234, 179, 8, 0.1)');
+                    dg.addColorStop(1, 'rgba(234, 179, 8, 0)');
+                    ctx.fillStyle = dg;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 은은한 기름 스페큘러 반사 광택
+                const shimmerX = PAN_CX - 34 + Math.sin(state.time * 2.2) * 8;
+                const shimmerY = PAN_CY - 28 + Math.cos(state.time * 1.9) * 6;
+                ctx.fillStyle = `rgba(255, 252, 228, ${0.08 + oilRatio * 0.12})`;
+                ctx.beginPath();
+                ctx.ellipse(shimmerX, shimmerY, 22 + oilRatio * 18, 10 + oilRatio * 6, -0.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // 팬 위 반죽 & 계란 (후라이팬 바닥을 먹음직스럽게 채우는 크기 + 3단계 뒤집어 계란 익히기 반영)
+            if (state.doughPlaced) {
+                const cookVal = state.activeSide === 0 ? state.cookSideA : state.cookSideB;
+                const flipScaleY = state.flipAnim > 0 ? Math.abs(Math.cos(state.flipAnim * Math.PI)) : 1;
+                const flipLift = state.flipAnim > 0 ? Math.sin(state.flipAnim * Math.PI) * 24 : 0;
+
+                ctx.save();
+                ctx.translate(PAN_CX, PAN_CY - flipLift);
+                ctx.scale(1 + (flipLift * 0.003), Math.max(0.08, flipScaleY));
+
+                if (state.step === 3 && state.eggCracked && state.eggFaceDown) {
+                    // 계란 면이 바닥(팬)을 향하고 있으므로 반죽 가장자리로 고소한 계란 지단이 살짝 삐져나옴
+                    const peekR = STOVE_DOUGH_RADIUS + 5;
+                    if (aiStudio.textures.cookedEgg && aiStudio.fade.cookedEgg > 0) {
+                        drawCutoutFit(ctx, aiStudio.textures.cookedEgg, 2, 2, peekR * 2, peekR * 2, 0.12, aiStudio.fade.cookedEgg);
+                    } else {
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, peekR - 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // 위에는 바삭하게 구워진 반죽 뒷면 표시
+                    drawPancakeDisk(ctx, 0, 0, STOVE_DOUGH_RADIUS, Math.max(state.cookSideA, state.cookSideB), false);
+                } else {
+                    drawPancakeDisk(ctx, 0, 0, STOVE_DOUGH_RADIUS, cookVal, state.step >= 3 && state.eggCracked);
+                }
+                ctx.restore();
+            }
+
+            // 1단계 유리 식용유 병 표시
+            if (state.step === 1) {
+                const distToPan = Math.hypot(state.pointerPos.x - PAN_CX, state.pointerPos.y - PAN_CY);
+                const holdPouring = state.pointerDown && distToPan < PAN_RADIUS * 0.85 && state.oilLevel < 100;
+                const btnPouring = state.oilPourAnim > 0;
+                const isPouring = holdPouring || btnPouring;
+                const pourTarget = holdPouring ? state.pointerPos : state.oilPourPos;
+                drawOilBottle(ctx, pourTarget.x, pourTarget.y, isPouring);
+            }
+
+            renderParticles();
+        }
+
+        // 4~5단계: 도자기 접시 플레이팅 씬
+        function renderPlateScene() {
+            const W = LOGICAL_SIZE, H = LOGICAL_SIZE;
+            const cx = PAN_CX, cy = PAN_CY;
+
+            const hasRealPlate = aiStudio.textures.plate && aiStudio.fade.plate > 0;
+            if (!hasRealPlate || aiStudio.fade.plate < 0.99) {
+                const wg = ctx.createLinearGradient(0, 0, W, H);
+                wg.addColorStop(0, '#4a2f1d');
+                wg.addColorStop(0.5, '#3b2416');
+                wg.addColorStop(1, '#2a180e');
+                ctx.fillStyle = wg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.55)';
+                ctx.shadowBlur = 28;
+                ctx.shadowOffsetY = 10;
+                const pg = ctx.createRadialGradient(cx - 40, cy - 40, 20, cx, cy, 204);
+                pg.addColorStop(0, '#ffffff');
+                pg.addColorStop(0.76, '#f5f5f4');
+                pg.addColorStop(0.92, '#e7e5e4');
+                pg.addColorStop(1, '#d6d3d1');
+                ctx.fillStyle = pg;
+                ctx.beginPath(); ctx.arc(cx, cy, 204, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, 158, 0, Math.PI * 2); ctx.stroke();
+            }
+            if (hasRealPlate) {
+                ctx.save();
+                ctx.globalAlpha = aiStudio.fade.plate;
+                ctx.drawImage(aiStudio.textures.plate, 0, 0, W, H);
+                ctx.restore();
+            }
+
+            if (state.step === 4) {
+                drawOpenShouzhuabingContents(ctx, cx, cy);
+
+                if (state.pointerDown && state.activeStroke) {
+                    drawSauceBottle(ctx, state.pointerPos.x, state.pointerPos.y);
+                }
+            } else {
+                drawFoldableShouzhuabing(ctx, cx, cy);
+
+                if (state.foldStage === 4 && aiStudio.finalStageImg && aiStudio.finalStageFade > 0) {
+                    ctx.save();
+                    ctx.globalAlpha = aiStudio.finalStageFade;
+                    drawImageCover(ctx, aiStudio.finalStageImg, 0, 0, W, H);
+                    ctx.restore();
+                }
+            }
+
+            renderParticles();
+        }
+
+        function renderParticles() {
+            for (const p of state.steamParticles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+                g.addColorStop(0, 'rgba(255, 252, 245, 0.34)');
+                g.addColorStop(1, 'rgba(255, 252, 245, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+            for (const s of state.sizzleSparks) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, s.alpha);
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // =========================================================================
+        // 8. 메인 물리/애니메이션 루프
+        // =========================================================================
+        let lastFrameTime = performance.now();
+
+        function mainLoop(now) {
+            try {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+                lastFrameTime = now;
+                state.time += dt;
+
+                for (const key of NANO_KEYS) {
+                    if (aiStudio.textures[key] && aiStudio.fade[key] < 1) {
+                        aiStudio.fade[key] = Math.min(1, aiStudio.fade[key] + dt * 2.2);
+                    }
+                }
+                if (aiStudio.finalStageImg && aiStudio.finalStageFade < 1) {
+                    aiStudio.finalStageFade = Math.min(1, aiStudio.finalStageFade + dt * 1.6);
+                }
+
+                if (!state.onPlate) {
+                    const targetTemps = [25, 138, 175, 225];
+                    const target = targetTemps[state.heat] || 25;
+                    const rate = state.heat > 0 ? 1.05 : 0.45;
+                    state.panTemp += (target - state.panTemp) * dt * rate;
+
+                    // 1단계 꾹 눌러 식용유 얇게 두르기
+                    if (state.step === 1 && state.pointerDown && state.oilLevel < 100) {
+                        const dist = Math.hypot(state.pointerPos.x - PAN_CX, state.pointerPos.y - PAN_CY);
+                        if (dist < PAN_RADIUS * 0.85) {
+                            state.oilLevel = Math.min(100, state.oilLevel + dt * 22);
+                            if (Math.random() < 0.25) {
+                                state.oilDrops.push({ x: state.pointerPos.x, y: state.pointerPos.y, r: 9 });
+                                if (state.oilDrops.length > 18) state.oilDrops.shift();
+                            }
+                        }
+                    }
+
+                    if (state.oilPourAnim > 0) {
+                        state.oilPourAnim = Math.max(0, state.oilPourAnim - dt);
+                    }
+                    for (const d of state.oilDrops) {
+                        if (d.r < 28) d.r += dt * 5;
+                    }
+
+                    // 2단계 반죽 굽기 (3단계 계란 조리 중엔 반죽이 억울하게 타지 않도록 속도 완화)
+                    if (state.doughPlaced && state.panTemp > 105 && state.flipAnim === 0) {
+                        const baseSpeed = ((state.panTemp - 95) / 65) * (state.step === 3 ? 1.6 : 9.5);
+                        const maxCap = state.step === 3 ? 105 : 135;
+                        if (state.activeSide === 0) {
+                            state.cookSideA = Math.min(maxCap, state.cookSideA + baseSpeed * dt);
+                        } else {
+                            state.cookSideB = Math.min(maxCap, state.cookSideB + baseSpeed * dt);
+                        }
+                    }
+
+                    // 3단계 계란 익힘: 노른자를 펴바른 뒤 뒤집어(eggFaceDown) 팬에 직접 구워야 익음!
+                    if (state.step === 3 && state.eggCracked && state.panTemp > 100) {
+                        if (state.eggFaceDown) {
+                            const eggSpeed = ((state.panTemp - 90) / 62) * 18;
+                            state.eggCook = Math.min(100, state.eggCook + eggSpeed * dt);
+                        } else if (state.eggSpread >= 55 && state.eggCook < 18) {
+                            state.eggCook = Math.min(18, state.eggCook + dt * 4);
+                        }
+                    }
+
+                    if (state.flipAnim > 0) {
+                        state.flipAnim += dt * 2.6;
+                        if (state.flipAnim >= 1) state.flipAnim = 0;
+                    }
+
+                    if (state.panTemp > 115 && (state.oilLevel > 5 || state.doughPlaced)) {
+                        if (Math.random() < 0.25) {
+                            const a = Math.random() * Math.PI * 2;
+                            const rr = Math.random() * (state.doughPlaced ? STOVE_DOUGH_RADIUS : 96);
+                            state.steamParticles.push({
+                                x: PAN_CX + Math.cos(a) * rr,
+                                y: PAN_CY + Math.sin(a) * rr,
+                                vx: (Math.random() - 0.5) * 12,
+                                vy: -22 - Math.random() * 24,
+                                r: 14 + Math.random() * 18,
+                                alpha: 0.45
+                            });
+                        }
+                        if (state.doughPlaced && Math.random() < 0.2) {
+                            const a = Math.random() * Math.PI * 2;
+                            state.sizzleSparks.push({
+                                x: PAN_CX + Math.cos(a) * (STOVE_DOUGH_RADIUS - 4),
+                                y: PAN_CY + Math.sin(a) * (STOVE_DOUGH_RADIUS - 4),
+                                vx: Math.cos(a) * (16 + Math.random() * 22),
+                                vy: Math.sin(a) * (16 + Math.random() * 22),
+                                r: 1.5 + Math.random() * 1.5,
+                                alpha: 0.9
+                            });
+                        }
+                    }
+                } else {
+                    if (state.hasCheese && state.cheeseMelt < 1) {
+                        state.cheeseMelt = Math.min(1, state.cheeseMelt + dt * 0.25);
+                    }
+                    for (let i = 0; i < 4; i++) {
+                        const target = state.foldStage > i ? 1 : 0;
+                        state.foldProgress[i] += (target - state.foldProgress[i]) * Math.min(1, dt * 5.8);
+                        if (Math.abs(target - state.foldProgress[i]) < 0.002) state.foldProgress[i] = target;
+                    }
+                    if (Math.random() < 0.09) {
+                        state.steamParticles.push({
+                            x: PAN_CX + (Math.random() - 0.5) * 140,
+                            y: PAN_CY + (Math.random() - 0.5) * 90,
+                            vx: (Math.random() - 0.5) * 8,
+                            vy: -16 - Math.random() * 14,
+                            r: 16 + Math.random() * 18,
+                            alpha: 0.25
+                        });
+                    }
+                }
+
+                for (let i = state.steamParticles.length - 1; i >= 0; i--) {
+                    const p = state.steamParticles[i];
+                    p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 10; p.alpha -= dt * 0.35;
+                    if (p.alpha <= 0) state.steamParticles.splice(i, 1);
+                }
+                for (let i = state.sizzleSparks.length - 1; i >= 0; i--) {
+                    const s = state.sizzleSparks[i];
+                    s.x += s.vx * dt; s.y += s.vy * dt; s.alpha -= dt * 2.2;
+                    if (s.alpha <= 0) state.sizzleSparks.splice(i, 1);
+                }
+
+                const scale = canvas.width / LOGICAL_SIZE;
+                ctx.save();
+                ctx.setTransform(scale, 0, 0, scale, 0, 0);
+                if (!state.onPlate) {
+                    renderStoveScene();
+                } else {
+                    renderPlateScene();
+                }
+                ctx.restore();
+
+                updateDynamicHUD();
+                audioEngine.updateAmbient();
+            } catch (err) {
+                // 예기치 않은 프레임 에러로부터 루프 보호
+            }
+            requestAnimationFrame(mainLoop);
+        }
+
+        // =========================================================================
+        // 9. 터치 / 마우스 직접 손 조작 인터랙션
+        // =========================================================================
+        function getCanvasLogicalPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: ((clientX - rect.left) / rect.width) * LOGICAL_SIZE,
+                y: ((clientY - rect.top) / rect.height) * LOGICAL_SIZE
+            };
+        }
+
+        function onPointerDown(e) {
+            if (e.cancelable) e.preventDefault();
+            audioEngine.ensureAudio();
+            const pos = getCanvasLogicalPos(e);
+            state.pointerDown = true;
+            state.pointerPos = pos;
+            state.pointerStart = { ...pos };
+
+            if (state.step === 1) {
+                const dist = Math.hypot(pos.x - PAN_CX, pos.y - PAN_CY);
+                if (dist < PAN_RADIUS * 0.85 && state.oilLevel < 100) {
+                    state.oilLevel = Math.min(100, state.oilLevel + 5);
+                    state.oilDrops.push({ x: pos.x, y: pos.y, r: 12 });
+                    audioEngine.playPop('C4');
+                }
+            }
+
+            if (state.step === 4) {
+                const dist = Math.hypot(pos.x - PAN_CX, pos.y - PAN_CY);
+                if (dist <= DOUGH_RADIUS + 14) {
+                    const layer = (state.hasLettuce || state.hasCheese || state.hasSausage) ? 'top' : 'base';
+                    const newStroke = {
+                        points: [pos],
+                        sauceKey: state.selectedSauce,
+                        layer,
+                        seed: Math.random() * 100
+                    };
+                    state.sauceStrokes.push(newStroke);
+                    state.activeStroke = newStroke;
+                    state.usedSauces.add(state.selectedSauce);
+                    audioEngine.playPop('F4');
+                }
+            }
+
+            if (state.step === 5 && state.foldStage < 4) {
+                advanceFoldStage();
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!state.pointerDown) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getCanvasLogicalPos(e);
+            state.pointerPos = pos;
+            if (state.step === 3 && state.eggCracked && !state.eggFaceDown && state.eggSpread < 100) {
+                const dist = Math.hypot(pos.x - PAN_CX, pos.y - PAN_CY);
+                if (dist < STOVE_DOUGH_RADIUS - 6) {
+                    state.eggSpread = Math.min(100, state.eggSpread + 3.2);
+                    state.eggSwirls.push({ x: pos.x, y: pos.y });
+                    if (state.eggSwirls.length > 40) state.eggSwirls.shift();
+                    if (state.eggSpread >= 100) {
+                        showToast('🥚 계란을 골고루 펴발랐어요! 이제 뒤집어서 계란 면을 익혀주세요!');
+                        renderStepUI();
+                    }
+                }
+            }
+
+            if (state.step === 4 && state.activeStroke) {
+                const pts = state.activeStroke.points;
+                const prev = pts[pts.length - 1];
+                if (Math.hypot(pos.x - prev.x, pos.y - prev.y) >= 6) {
+                    pts.push(pos);
+                }
+            }
+        }
+
+        function onPointerUp() {
+            if (!state.pointerDown) return;
+            const dy = state.pointerStart.y - state.pointerPos.y;
+            if (state.step === 2 && state.doughPlaced && dy > 42) {
+                flipDough();
+            } else if (state.step === 3 && state.eggCracked && state.eggSpread >= 55 && dy > 42) {
+                flipDough();
+            }
+            state.pointerDown = false;
+            state.activeStroke = null;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+        canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 10. 요리 단계별 액션 & UI 컨트롤
+        // =========================================================================
+        function setHeat(level) {
+            audioEngine.ensureAudio();
+            if (state.heat === 0 && level > 0) audioEngine.playSpark();
+            state.heat = level;
+
+            const angles = [-45, 15, 70, 125];
+            const dial = document.getElementById('heat-dial');
+            if (dial) dial.style.transform = `rotate(${angles[level]}deg)`;
+
+            document.querySelectorAll('.heat-btn').forEach(btn => {
+                const h = Number(btn.dataset.heat);
+                if (h === level) {
+                    btn.className = 'heat-btn btn-chef py-1.5 rounded-xl bg-amber-500/25 border-2 border-amber-400 text-[11px] font-black text-amber-200 shadow';
+                } else {
+                    btn.className = 'heat-btn btn-chef py-1.5 rounded-xl bg-stone-800 border border-stone-700 text-[11px] font-extrabold text-stone-300';
+                }
+            });
+        }
+
+        function cycleHeatLevel() {
+            setHeat((state.heat + 1) % 4);
+        }
+
+        function addOilQuick() {
+            audioEngine.ensureAudio();
+            if (state.oilLevel >= 100) {
+                showToast('🫗 기름이 충분합니다!');
+                return;
+            }
+            state.oilLevel = Math.min(100, state.oilLevel + 12);
+            const px = PAN_CX + (Math.random() - 0.5) * 58;
+            const py = PAN_CY + (Math.random() - 0.5) * 58;
+            state.oilPourPos = { x: px, y: py };
+            state.oilPourAnim = 0.55;
+            state.oilDrops.push({ x: px, y: py, r: 9 });
+            if (state.oilDrops.length > 18) state.oilDrops.shift();
+            audioEngine.playPop('D4');
+        }
+
+        function placeDough() {
+            audioEngine.ensureAudio();
+            if (state.doughPlaced) return;
+            state.doughPlaced = true;
+            audioEngine.playFlip();
+            showToast('🫓 치익~! 파 반죽이 달궈진 팬에 올라갔어요!');
+            renderStepUI();
+        }
+
+        function flipDough() {
+            audioEngine.ensureAudio();
+            if (!state.doughPlaced || state.flipAnim > 0) return;
+
+            if (state.step === 3) {
+                if (!state.eggCracked) {
+                    showToast('🥚 먼저 계란을 깨뜨려 올려주세요!');
+                    return;
+                }
+                if (state.eggSpread < 55) {
+                    showToast('🥄 먼저 계란 노른자를 골고루 펴발라주세요!');
+                    return;
+                }
+                state.eggFaceDown = !state.eggFaceDown;
+                if (state.eggFaceDown) state.eggFlipped = true;
+                state.flipAnim = 0.01;
+                audioEngine.playFlip();
+                showToast(state.eggFaceDown
+                    ? '🔄 뒤집었습니다! 치익~ 계란 면이 노릇하게 익고 있어요!'
+                    : '🔄 다시 뒤집어 고소한 계란 지단을 확인해요!');
+                renderStepUI();
+                return;
+            }
+
+            state.activeSide = state.activeSide === 0 ? 1 : 0;
+            state.flipAnim = 0.01;
+            audioEngine.playFlip();
+            showToast(state.activeSide === 1 ? '🔄 뒷면으로 뒤집었습니다!' : '🔄 앞면으로 뒤집었습니다!');
+        }
+
+        function crackEgg() {
+            audioEngine.ensureAudio();
+            if (state.eggCracked) return;
+            state.eggCracked = true;
+            state.yolkOffset = { x: (Math.random() - 0.5) * 18, y: (Math.random() - 0.5) * 18 };
+            audioEngine.playPop('A4');
+            showToast('🥚 톡! 손으로 노른자를 문질러 골고루 펴발라보세요!');
+            renderStepUI();
+        }
+
+        function spreadEggQuick() {
+            audioEngine.ensureAudio();
+            if (!state.eggCracked || state.eggFaceDown) return;
+            state.eggSpread = 100;
+            for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                state.eggSwirls.push({ x: PAN_CX + Math.cos(a) * 65, y: PAN_CY + Math.sin(a) * 65 });
+            }
+            audioEngine.playPop('E5');
+            showToast('🍳 골고루 펴발랐어요! 이제 뒤집어서 계란 면을 익혀주세요!');
+            renderStepUI();
+        }
+
+        function selectSauce(sauceKey) {
+            audioEngine.ensureAudio();
+            state.selectedSauce = sauceKey;
+            audioEngine.playPop('G4');
+            renderStepUI();
+            showToast(`${SAUCE_CONFIG[sauceKey].emoji} ${SAUCE_CONFIG[sauceKey].fullName} 선택됨!`);
+        }
+
+        function drizzleCrisscrossSauce() {
+            audioEngine.ensureAudio();
+            const sauceKey = state.selectedSauce;
+            const layer = (state.hasLettuce || state.hasCheese || state.hasSausage) ? 'top' : 'base';
+            const R = DOUGH_RADIUS - 14;
+
+            const angles = [-0.52, 0.52];
+            angles.forEach((angle, passIdx) => {
+                const pts = [];
+                const lines = 7;
+                const cosA = Math.cos(angle), sinA = Math.sin(angle);
+                for (let i = 0; i < lines; i++) {
+                    const t = -0.82 + (i / (lines - 1)) * 1.64;
+                    const localY = t * R;
+                    const halfSpan = Math.sqrt(Math.max(120, R * R - localY * localY)) * 0.94;
+                    const dir = i % 2 === 0 ? 1 : -1;
+                    const steps = 6;
+                    for (let s = 0; s <= steps; s++) {
+                        const frac = s / steps;
+                        const localX = dir * (-halfSpan + frac * halfSpan * 2);
+                        const jitterX = (Math.random() - 0.5) * 4.5;
+                        const jitterY = (Math.random() - 0.5) * 4.5;
+                        const wx = PAN_CX + (localX * cosA - localY * sinA) + jitterX;
+                        const wy = PAN_CY + (localX * sinA + localY * cosA) + jitterY;
+                        pts.push({ x: wx, y: wy });
+                    }
+                }
+                state.sauceStrokes.push({
+                    points: pts,
+                    sauceKey,
+                    layer,
+                    seed: Math.random() * 100 + passIdx * 13
+                });
+            });
+
+            state.usedSauces.add(sauceKey);
+            audioEngine.playFlip();
+            showToast(`${SAUCE_CONFIG[sauceKey].emoji} ${SAUCE_CONFIG[sauceKey].fullName} 격자 뿌리기 완료!`);
+            renderStepUI();
+        }
+
+        function clearSauce() {
+            state.sauceStrokes = [];
+            state.usedSauces.clear();
+            showToast('소스를 깔끔하게 지웠어요.');
+            renderStepUI();
+        }
+
+        function toggleTopping(type) {
+            audioEngine.ensureAudio();
+            if (type === 'lettuce') {
+                state.hasLettuce = !state.hasLettuce;
+                audioEngine.playPop(state.hasLettuce ? 'C5' : 'A3');
+            } else if (type === 'cheese') {
+                state.hasCheese = !state.hasCheese;
+                if (state.hasCheese) state.cheeseMelt = 0;
+                audioEngine.playPop(state.hasCheese ? 'D5' : 'A3');
+            } else if (type === 'sausage') {
+                state.hasSausage = !state.hasSausage;
+                audioEngine.playPop(state.hasSausage ? 'E5' : 'A3');
+            }
+            renderStepUI();
+        }
+
+        function advanceFoldStage() {
+            audioEngine.ensureAudio();
+            if (state.foldStage >= 4) return;
+            state.foldStage++;
+            audioEngine.playFlip();
+
+            const msgs = [
+                '',
+                '👇 1/4 아랫면을 깔끔하게 접어 올렸어요!',
+                '👉 2/4 왼쪽면을 안쪽으로 접었어요!',
+                '👈 3/4 오른쪽면을 포개어 완벽히 감쌌어요!',
+                '🥤 4/4 크래프트 종이컵에 쏙! 대만 쇼좌빙 완성!'
+            ];
+            showToast(msgs[state.foldStage]);
+
+            if (state.foldStage === 4) {
+                state.completed = true;
+                audioEngine.playFanfare();
+                setTimeout(() => {
+                    captureStepPhoto(5);
+                    openResultModal();
+                }, 700);
+            }
+            renderStepUI();
+        }
+
+        function handleNextStep() {
+            audioEngine.ensureAudio();
+            captureStepPhoto(state.step);
+
+            if (state.step === 1) {
+                state.step = 2;
+                showToast('🔥 예열 완료! 이제 파 반죽을 올려 구워보세요!');
+            } else if (state.step === 2) {
+                state.step = 3;
+                showToast('✨ 노릇노릇 황금 반죽 완성! 이제 계란을 입혀요!');
+            } else if (state.step === 3) {
+                state.step = 4;
+                state.eggFaceDown = false;
+                state.onPlate = true;
+                setHeat(0);
+                showToast('🍽️ 도자기 접시에 옮겼어요! 소스와 토핑을 올려보세요!');
+            } else if (state.step === 4) {
+                state.step = 5;
+                showToast('🥟 이제 순서대로 깔끔하게 접어 종이컵에 담아봐요!');
+            } else if (state.step === 5 && state.completed) {
+                openResultModal();
+                return;
+            }
+            renderStepUI();
+        }
+
+        function renderStepUI() {
+            const dots = document.querySelectorAll('#step-dots [data-dot]');
+            dots.forEach(d => {
+                const n = Number(d.dataset.dot);
+                if (n === state.step) {
+                    d.className = 'text-center py-0.5 rounded-md text-[10px] font-black bg-amber-400 text-stone-950 whitespace-nowrap';
+                } else if (n < state.step) {
+                    d.className = 'text-center py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/25 text-emerald-300 whitespace-nowrap';
+                } else {
+                    d.className = 'text-center py-0.5 rounded-md text-[10px] font-bold bg-stone-800 text-stone-500 whitespace-nowrap';
+                }
+            });
+
+            const heatRow = document.getElementById('heat-control-row');
+            const stoveHud = document.getElementById('stove-hud');
+            const cookGauge = document.getElementById('cook-gauge-hud');
+            const badge = document.getElementById('panel-step-badge');
+            const title = document.getElementById('panel-step-title');
+            const hint = document.getElementById('chef-hint');
+            const guidePill = document.getElementById('stage-guide-pill');
+            const controls = document.getElementById('step-controls');
+
+            if (heatRow) heatRow.classList.toggle('hidden', state.step >= 4);
+            if (stoveHud) stoveHud.classList.toggle('hidden', state.step >= 4);
+            if (cookGauge) cookGauge.classList.toggle('hidden', !(state.step === 2 || state.step === 3));
+            if (badge) badge.textContent = `STEP ${state.step}/5`;
+
+            if (state.step === 1) {
+                title.textContent = '식용유 얇게 두르고 팬 예열';
+                hint.textContent = '팬 위를 살짝 눌러 식용유를 얇게(30%+) 두르고, 아래 화력을 중불로 켜 130°C까지 예열하세요!';
+                guidePill.textContent = '👆 팬 위를 꾹 눌러 식용유를 얇게 둘러보세요!';
+                controls.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="addOilQuick()"
+                            class="btn-chef py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 font-black text-xs">
+                            🫗 식용유 살짝 두르기 (+12%)
+                        </button>
+                        <div class="rounded-xl bg-stone-950/70 border border-stone-800 px-2.5 py-1.5 flex items-center justify-between text-[11px] font-bold">
+                            <span id="step1-oil-check" class="text-stone-400">기름 30%+</span>
+                            <span id="step1-temp-check" class="text-stone-400">130°C+</span>
+                        </div>
+                    </div>
+                `;
+            } else if (state.step === 2) {
+                title.textContent = '파 반죽 앞·뒷면 황금빛 굽기';
+                hint.textContent = state.doughPlaced
+                    ? '앞·뒷면 모두 65% 이상 먹음직스러운 황금 노릇 갈색으로 구우세요! (위로 스와이프 = 뒤집기)'
+                    : '달궈진 팬에 파 반죽을 올려 바삭하게 구워보세요!';
+                guidePill.textContent = state.doughPlaced
+                    ? '⬆️ 팬 위를 위로 스와이프하면 반죽이 뒤집혀요!'
+                    : '👇 아래 [파 반죽 올리기] 버튼을 눌러주세요!';
+                controls.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="placeDough()" ${state.doughPlaced ? 'disabled' : ''}
+                            class="btn-chef py-2 rounded-xl bg-amber-400 text-stone-950 font-black text-xs">
+                            🫓 ${state.doughPlaced ? '반죽 올림 완료' : '파 반죽 올리기'}
+                        </button>
+                        <button type="button" onclick="flipDough()" ${!state.doughPlaced ? 'disabled' : ''}
+                            class="btn-chef py-2 rounded-xl bg-orange-500 text-white font-black text-xs">
+                            🔄 뒤집개로 뒤집기
+                        </button>
+                    </div>
+                `;
+            } else if (state.step === 3) {
+                title.textContent = '계란 펴바르고 뒤집어 익히기';
+                const canFlipEgg = state.eggCracked && state.eggSpread >= 55;
+                if (!state.eggCracked) {
+                    hint.textContent = '노릇한 반죽 위에 신선한 계란을 깨뜨려 올려주세요!';
+                    guidePill.textContent = '🥚 아래 버튼으로 신선한 계란을 깨뜨려보세요!';
+                } else if (state.eggSpread < 55) {
+                    hint.textContent = '반죽 위 노른자를 손으로 슥슥 문질러 골고루 펴발라보세요!';
+                    guidePill.textContent = '👆 노른자를 손으로 문질러 반죽 위에 펴발라보세요!';
+                } else if (!state.eggFlipped) {
+                    hint.textContent = '골고루 펴발랐어요! 이제 반죽을 뒤집어 계란 면을 팬에 노릇하게 구워주세요!';
+                    guidePill.textContent = '⬆️ 위로 스와이프하거나 [뒤집어 계란 익히기]를 눌러주세요!';
+                } else if (state.eggFaceDown) {
+                    hint.textContent = '치익~! 바닥에서 계란 면이 노릇하게 익고 있어요! 75% 이상 익으면 접시로 옮기세요!';
+                    guidePill.textContent = '🔥 계란 면 굽는 중! (위로 스와이프하면 다시 뒤집기)';
+                } else {
+                    hint.textContent = state.eggCook >= 75
+                        ? '고소한 계란 지단 완성! 이제 접시로 옮겨 소스와 토핑을 올려봐요!'
+                        : '조금 더 익히려면 다시 뒤집어 계란 면을 75% 이상 구워주세요!';
+                    guidePill.textContent = state.eggCook >= 75
+                        ? '✅ 노릇한 계란 지단 완성! 4단계로 이동하세요!'
+                        : '🔄 다시 뒤집어 계란을 마저 익혀주세요!';
+                }
+
+                const firstBtn = !state.eggCracked
+                    ? `<button type="button" onclick="crackEgg()" class="btn-chef py-2 rounded-xl bg-amber-400 text-stone-950 font-black text-xs">🥚 계란 깨뜨리기</button>`
+                    : `<button type="button" onclick="spreadEggQuick()" ${(state.eggSpread >= 100 || state.eggFaceDown) ? 'disabled' : ''} class="btn-chef py-2 rounded-xl bg-yellow-500/25 border border-yellow-400/50 text-yellow-200 font-black text-xs">🥄 ${state.eggSpread >= 100 ? '펴바름 완료' : '골고루 펴바르기'}</button>`;
+
+                const flipLabel = state.eggFaceDown ? '🔄 다시 뒤집어 확인' : '🔄 뒤집어 계란 익히기';
+                const flipStyle = (canFlipEgg && !state.eggFlipped)
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-stone-950 shadow-lg'
+                    : 'bg-orange-500 text-white';
+
+                controls.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">
+                        ${firstBtn}
+                        <button type="button" onclick="flipDough()" ${!canFlipEgg ? 'disabled' : ''}
+                            class="btn-chef py-2 rounded-xl ${flipStyle} font-black text-xs">
+                            ${flipLabel}
+                        </button>
+                    </div>
+                `;
+            } else if (state.step === 4) {
+                title.textContent = '4종 소스 격자 뿌리기 & 토핑';
+                hint.textContent = '호이신·마요네즈·칠리·불닭 중 골라 격자로 뿌리고 상추 1장, 치즈, 소세지를 올려보세요!';
+                guidePill.textContent = `${SAUCE_CONFIG[state.selectedSauce].emoji} 반죽 위를 드래그하거나 [격자뿌리기]를 눌러보세요!`;
+
+                const sauceBtns = Object.values(SAUCE_CONFIG).map(s => {
+                    const active = state.selectedSauce === s.key ? 'sauce-btn-active bg-amber-500/25 border-amber-400 text-amber-100' : 'bg-stone-800 border-stone-700 text-stone-300';
+                    return `<button type="button" onclick="selectSauce('${s.key}')" class="btn-chef py-1.5 rounded-xl border text-[11px] font-extrabold ${active}">${s.emoji} ${s.name}</button>`;
+                }).join('');
+
+                controls.innerHTML = `
+                    <div class="grid grid-cols-4 gap-1">${sauceBtns}</div>
+                    <div class="grid grid-cols-5 gap-1">
+                        <button type="button" onclick="drizzleCrisscrossSauce()"
+                            class="col-span-2 btn-chef py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-black text-[11px]">
+                            🍾 격자뿌리기
+                        </button>
+                        <button type="button" onclick="toggleTopping('lettuce')"
+                            class="btn-chef py-2 rounded-xl border text-[11px] font-black ${state.hasLettuce ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-stone-800 border-stone-700 text-stone-300'}">
+                            🥬 상추
+                        </button>
+                        <button type="button" onclick="toggleTopping('cheese')"
+                            class="btn-chef py-2 rounded-xl border text-[11px] font-black ${state.hasCheese ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-stone-800 border-stone-700 text-stone-300'}">
+                            🧀 치즈
+                        </button>
+                        <button type="button" onclick="toggleTopping('sausage')"
+                            class="btn-chef py-2 rounded-xl border text-[11px] font-black ${state.hasSausage ? 'bg-rose-500/25 border-rose-400 text-rose-200' : 'bg-stone-800 border-stone-700 text-stone-300'}">
+                            🌭 소세지
+                        </button>
+                    </div>
+                `;
+            } else if (state.step === 5) {
+                title.textContent = '3D 깔끔 접기 & 종이컵 포장';
+                const foldBtnLabels = [
+                    '👇 1단계: 아랫면 접어 받침 만들기',
+                    '👉 2단계: 왼쪽면 비스듬히 감싸기',
+                    '👈 3단계: 오른쪽면 겹쳐 감싸기',
+                    '🥤 4단계: 크래프트 종이컵에 쏙!',
+                    '🎉 쇼좌빙 완성! 결과 & 포토카드 보기'
+                ];
+                hint.textContent = state.foldStage < 4
+                    ? '접시를 탭하거나 아래 버튼을 눌러 둥근 반죽을 순서대로 깔끔하게 접어보세요!'
+                    : '완벽하게 포장되었어요! 완성작 실사 사진과 5단계 포토 레시피 카드를 확인해보세요!';
+                guidePill.textContent = state.foldStage < 4
+                    ? `👆 접시를 탭해 접기 (${state.foldStage}/4)`
+                    : '🎉 대만 야시장 리얼 쇼좌빙 완성!';
+                controls.innerHTML = `
+                    <button type="button" onclick="${state.foldStage < 4 ? 'advanceFoldStage()' : 'openResultModal()'}"
+                        class="btn-chef w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 font-black text-xs sm:text-sm shadow">
+                        ${foldBtnLabels[state.foldStage]}
+                    </button>
+                `;
+            }
+
+            updateDynamicHUD();
+        }
+
+        function updateDynamicHUD() {
+            const tempEl = document.getElementById('hud-temp');
+            const oilEl = document.getElementById('hud-oil');
+            const heatPill = document.getElementById('hud-heat-pill');
+            const statusChip = document.getElementById('panel-status-chip');
+            const nextBtn = document.getElementById('next-step-btn');
+
+            const tInt = Math.round(state.panTemp);
+            const oInt = Math.round(state.oilLevel);
+            if (tempEl) tempEl.textContent = `${tInt}°C`;
+            if (oilEl) oilEl.textContent = `${oInt}%`;
+
+            const heatLabels = ['꺼짐', '🔹 약불', '🔸 중불', '🔥 강불'];
+            if (heatPill) heatPill.textContent = heatLabels[state.heat];
+
+            if (state.step === 1) {
+                if (statusChip) statusChip.textContent = `기름 ${oInt}% · ${tInt}°C`;
+                const oilCheck = document.getElementById('step1-oil-check');
+                const tempCheck = document.getElementById('step1-temp-check');
+                const oilOk = state.oilLevel >= 30;
+                const tempOk = state.panTemp >= 130;
+                if (oilCheck) {
+                    oilCheck.textContent = oilOk ? '✅ 기름 OK' : `기름 ${oInt}/30%`;
+                    oilCheck.className = oilOk ? 'text-emerald-400' : 'text-stone-400';
+                }
+                if (tempCheck) {
+                    tempCheck.textContent = tempOk ? '✅ 예열 OK' : `${tInt}/130°C`;
+                    tempCheck.className = tempOk ? 'text-emerald-400' : 'text-stone-400';
+                }
+                if (nextBtn) {
+                    const ready = oilOk && tempOk;
+                    nextBtn.disabled = !ready;
+                    nextBtn.textContent = ready ? '🔥 예열 완료! 2단계 반죽 굽기로 이동 →' : '식용유 30%+ & 팬 130°C 예열 필요';
+                }
+            } else if (state.step === 2) {
+                const a = Math.min(100, Math.round(state.cookSideA));
+                const b = Math.min(100, Math.round(state.cookSideB));
+                if (statusChip) statusChip.textContent = `앞 ${a}% · 뒤 ${b}%`;
+                const la = document.getElementById('gauge-a-label');
+                const lb = document.getElementById('gauge-b-label');
+                const va = document.getElementById('gauge-a-val');
+                const vb = document.getElementById('gauge-b-val');
+                const ba = document.getElementById('gauge-a-bar');
+                const bb = document.getElementById('gauge-b-bar');
+                if (la) la.textContent = state.activeSide === 0 ? '🔥 앞면 굽는중' : '앞면 굽기';
+                if (lb) lb.textContent = state.activeSide === 1 ? '🔥 뒷면 굽는중' : '뒷면 굽기';
+                if (va) va.textContent = `${a}%`;
+                if (vb) vb.textContent = `${b}%`;
+                if (ba) ba.style.width = `${a}%`;
+                if (bb) bb.style.width = `${b}%`;
+
+                const ready = state.doughPlaced && state.cookSideA >= 65 && state.cookSideB >= 65;
+                if (nextBtn) {
+                    nextBtn.disabled = !ready;
+                    nextBtn.textContent = ready ? '✨ 황금 반죽 완성! 3단계 계란 입히기 →' : '앞·뒷면 모두 65%+ 노릇하게 구우세요';
+                }
+            } else if (state.step === 3) {
+                const sp = Math.round(state.eggSpread);
+                const ec = Math.round(state.eggCook);
+                if (statusChip) statusChip.textContent = `펴바름 ${sp}% · 익힘 ${ec}%`;
+                const la = document.getElementById('gauge-a-label');
+                const lb = document.getElementById('gauge-b-label');
+                const va = document.getElementById('gauge-a-val');
+                const vb = document.getElementById('gauge-b-val');
+                const ba = document.getElementById('gauge-a-bar');
+                const bb = document.getElementById('gauge-b-bar');
+                if (la) la.textContent = '계란 펴바름';
+                if (lb) lb.textContent = state.eggFaceDown ? '🔥 계란 면 굽는중' : '계란 익힘';
+                if (va) va.textContent = `${sp}%`;
+                if (vb) vb.textContent = `${ec}%`;
+                if (ba) ba.style.width = `${sp}%`;
+                if (bb) bb.style.width = `${ec}%`;
+
+                const ready = state.eggCracked && state.eggSpread >= 55 && state.eggFlipped && state.eggCook >= 75;
+                if (nextBtn) {
+                    nextBtn.disabled = !ready;
+                    if (!state.eggCracked) {
+                        nextBtn.textContent = '계란을 깨뜨려 올려주세요';
+                    } else if (state.eggSpread < 55) {
+                        nextBtn.textContent = '노른자를 골고루 펴발라주세요 (55%+)';
+                    } else if (!state.eggFlipped) {
+                        nextBtn.textContent = '🔄 반죽을 뒤집어 계란 면을 익혀주세요!';
+                    } else if (state.eggCook < 75) {
+                        nextBtn.textContent = `계란 면을 75%+ 노릇하게 구우세요 (${ec}%)`;
+                    } else {
+                        nextBtn.textContent = '🍳 계란 완성! 4단계 접시로 옮기기 →';
+                    }
+                }
+            } else if (state.step === 4) {
+                const sCount = state.usedSauces.size;
+                const tCount = (state.hasLettuce ? 1 : 0) + (state.hasCheese ? 1 : 0) + (state.hasSausage ? 1 : 0);
+                if (statusChip) statusChip.textContent = `소스 ${sCount}종 · 토핑 ${tCount}종`;
+                const ready = state.sauceStrokes.length > 0 || tCount > 0;
+                if (nextBtn) {
+                    nextBtn.disabled = !ready;
+                    nextBtn.textContent = ready ? '🥟 소스·토핑 완료! 5단계 접기 & 포장 →' : '소스를 뿌리거나 토핑을 올려주세요';
+                }
+            } else if (state.step === 5) {
+                if (statusChip) statusChip.textContent = `포장 ${state.foldStage}/4`;
+                if (nextBtn) {
+                    nextBtn.disabled = !state.completed;
+                    nextBtn.textContent = state.completed ? '📸 완성작 결과 & 포토 레시피 카드 열기' : '위 버튼으로 4단계까지 접어주세요';
+                }
+            }
+        }
+
+        // =========================================================================
+        // 11. 점수 계산, 결과 모달 & 5단계 과정 사진 포함 포토 레시피 카드 저장
+        // =========================================================================
+        function calculateCookingScore() {
+            let score = 70;
+            if (state.oilLevel >= 28 && state.oilLevel <= 75) score += 8; else score += 4;
+            const avg = (state.cookSideA + state.cookSideB) / 2;
+            if (avg >= 72 && avg <= 112) score += 10; else if (avg > 120) score += 3; else score += 6;
+            if (state.eggSpread >= 75 && state.eggCook >= 80) score += 6; else score += 3;
+            if (state.usedSauces.size >= 1) score += 3;
+            if (state.hasLettuce && state.hasCheese && state.hasSausage) score += 3;
+            else if (state.hasLettuce || state.hasCheese || state.hasSausage) score += 2;
+
+            score = Math.min(100, Math.max(68, Math.round(score)));
+            let grade = 'A+ 야시장 단골 셰프';
+            if (score >= 96) grade = 'S+ 대만 야시장 전설의 셰프';
+            else if (score >= 90) grade = 'S 미슐랭 길거리 장인';
+            return { score, grade };
+        }
+
+        function openResultModal() {
+            const modal = document.getElementById('result-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+
+            const { score, grade } = calculateCookingScore();
+            document.getElementById('result-score').textContent = `${score}점`;
+            document.getElementById('result-grade').textContent = grade;
+
+            const sauceNames = Array.from(state.usedSauces).map(k => SAUCE_CONFIG[k]?.name).filter(Boolean).join('·') || '기본 특제';
+            const toppings = [];
+            if (state.hasLettuce) toppings.push('상추 1장');
+            if (state.hasCheese) toppings.push('체다 치즈');
+            if (state.hasSausage) toppings.push('칼집 소세지');
+
+            document.getElementById('result-summary').innerHTML = `
+                <div>🔥 <strong class="text-amber-300">굽기:</strong> 앞 ${Math.round(state.cookSideA)}% / 뒤 ${Math.round(state.cookSideB)}%</div>
+                <div>🥚 <strong class="text-amber-300">계란:</strong> 고소한 지단 ${Math.round(state.eggCook)}%</div>
+                <div>🍾 <strong class="text-amber-300">소스:</strong> ${sauceNames}</div>
+                <div>🌭 <strong class="text-amber-300">토핑:</strong> ${toppings.length ? toppings.join(', ') : '플레인'}</div>
+            `;
+
+            const resImg = document.getElementById('result-snapshot');
+            const resBadge = document.getElementById('result-ai-badge');
+
+            if (aiStudio.latestDishPhotoUrl) {
+                resImg.src = aiStudio.latestDishPhotoUrl;
+                resBadge.textContent = '🍌 나노바나나 실사';
+                resBadge.classList.remove('hidden');
+            } else {
+                resImg.src = canvas.toDataURL('image/png');
+                resBadge.classList.add('hidden');
+                generateRealDishPhoto(true);
+            }
+        }
+
+        function closeResultModal() {
+            document.getElementById('result-modal')?.classList.add('hidden');
+        }
+        function openAiStudioModal() {
+            document.getElementById('ai-studio-modal')?.classList.remove('hidden');
+        }
+        function closeAiStudioModal() {
+            document.getElementById('ai-studio-modal')?.classList.add('hidden');
+        }
+        function openGuideModal() {
+            document.getElementById('guide-modal')?.classList.remove('hidden');
+        }
+        function closeGuideModal() {
+            document.getElementById('guide-modal')?.classList.add('hidden');
+        }
+
+        function drawImageCover(targetCtx, img, x, y, w, h) {
+            const iw = img.naturalWidth || img.width || 1;
+            const ih = img.naturalHeight || img.height || 1;
+            const scale = Math.max(w / iw, h / ih);
+            const sw = w / scale;
+            const sh = h / scale;
+            const sx = (iw - sw) / 2;
+            const sy = (ih - sh) / 2;
+            targetCtx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        async function downloadRecipeCard() {
+            try {
+                if (aiStudio.generatingPhoto && aiStudio.photoPromise) {
+                    showToast('🍌 나노바나나 완성 사진을 카드에 담는 중...');
+                    await aiStudio.photoPromise;
+                } else if ((state.foldStage === 4 || state.completed) && !aiStudio.latestDishPhotoUrl) {
+                    showToast('🍌 완성작 나노바나나 실사 사진을 촬영해 카드에 담는 중...');
+                    await generateRealDishPhoto(true);
+                }
+
+                if (!state.stepPhotos[state.step]) {
+                    captureStepPhoto(state.step);
+                }
+
+                const W = 1000, H = 1660;
+                const card = document.createElement('canvas');
+                card.width = W; card.height = H;
+                const cctx = card.getContext('2d');
+
+                cctx.fillStyle = '#f6f1e6';
+                cctx.fillRect(0, 0, W, H);
+
+                cctx.fillStyle = '#1f3b30';
+                cctx.fillRect(0, 0, W, 178);
+                cctx.fillStyle = '#e5c17b';
+                cctx.font = 'bold 18px Georgia, serif';
+                cctx.fillText('NANO BANANA REAL KITCHEN JOURNAL · FULL PHOTO RECIPE', 54, 60);
+                cctx.fillStyle = '#fff9ec';
+                cctx.font = '900 46px "Noto Sans KR", sans-serif';
+                cctx.fillText('대만식 쇼좌빙 (手抓饼) 포토 레시피', 54, 126);
+
+                cctx.save();
+                cctx.shadowColor = 'rgba(0,0,0,0.22)';
+                cctx.shadowBlur = 24;
+                cctx.shadowOffsetY = 8;
+                cctx.fillStyle = '#ffffff';
+                cctx.beginPath(); cctx.roundRect(54, 210, 434, 434, 20); cctx.fill();
+                cctx.restore();
+
+                let mainDishImg = null;
+                if (aiStudio.latestDishPhotoUrl) {
+                    try { mainDishImg = await loadImageFromDataUrl(aiStudio.latestDishPhotoUrl); } catch (e) {}
+                }
+
+                cctx.save();
+                cctx.beginPath(); cctx.roundRect(68, 224, 406, 406, 14); cctx.clip();
+                if (mainDishImg) {
+                    drawImageCover(cctx, mainDishImg, 68, 224, 406, 406);
+                } else {
+                    cctx.drawImage(canvas, 68, 224, 406, 406);
+                }
+                cctx.restore();
+
+                cctx.fillStyle = 'rgba(28, 25, 23, 0.82)';
+                cctx.beginPath(); cctx.roundRect(298, 586, 164, 32, 99); cctx.fill();
+                cctx.fillStyle = '#fcd34d';
+                cctx.font = '900 14px "Noto Sans KR", sans-serif';
+                cctx.fillText(mainDishImg ? '🍌 나노바나나 실사' : '📸 리얼 쿠킹 완성작', 316, 607);
+
+                const { score, grade } = calculateCookingScore();
+                const sauceNames = Array.from(state.usedSauces).map(k => SAUCE_CONFIG[k]?.fullName).filter(Boolean).join(', ') || '특제 소스';
+                const tops = [];
+                if (state.hasLettuce) tops.push('아삭한 상추 1장');
+                if (state.hasCheese) tops.push('체다 치즈');
+                if (state.hasSausage) tops.push('칼집 소세지');
+
+                cctx.fillStyle = '#ffffff';
+                cctx.beginPath(); cctx.roundRect(514, 210, 432, 434, 20); cctx.fill();
+                cctx.strokeStyle = '#e6decb';
+                cctx.lineWidth = 2;
+                cctx.stroke();
+
+                cctx.fillStyle = '#92400e';
+                cctx.font = '900 18px "Noto Sans KR", sans-serif';
+                cctx.fillText('CHEF RATING', 546, 260);
+                cctx.fillStyle = '#d97706';
+                cctx.font = '900 66px "Noto Sans KR", sans-serif';
+                cctx.fillText(`${score}점`, 544, 336);
+                cctx.fillStyle = '#1f3b30';
+                cctx.font = '800 22px "Noto Sans KR", sans-serif';
+                cctx.fillText(grade, 546, 376);
+
+                cctx.strokeStyle = '#ece5d6';
+                cctx.beginPath(); cctx.moveTo(546, 404); cctx.lineTo(914, 404); cctx.stroke();
+
+                cctx.fillStyle = '#44403c';
+                cctx.font = '700 19px "Noto Sans KR", sans-serif';
+                cctx.fillText(`🔥 굽기 상태: 앞면 ${Math.round(state.cookSideA)}% · 뒷면 ${Math.round(state.cookSideB)}%`, 546, 448);
+                cctx.fillText(`🥚 계란 지단: 펴바름 ${Math.round(state.eggSpread)}% · 익힘 ${Math.round(state.eggCook)}%`, 546, 492);
+                cctx.fillText(`🍾 선택 소스: ${sauceNames}`, 546, 536);
+                cctx.fillText(`🌭 속재료 토핑: ${tops.length ? tops.join(', ') : '플레인 에그'}`, 546, 580);
+
+                cctx.fillStyle = '#78716c';
+                cctx.font = '500 15px "Noto Sans KR", sans-serif';
+                cctx.fillText(`조리 일자: ${new Date().toLocaleDateString('ko-KR')}`, 546, 622);
+
+                cctx.fillStyle = '#1f3b30';
+                cctx.font = '900 26px "Noto Sans KR", sans-serif';
+                cctx.fillText('📸 STEP-BY-STEP 조리 과정 포토 로그', 54, 706);
+
+                const stepCards = [
+                    {
+                        step: 1,
+                        title: 'STEP 1 · 식용유 얇게 코팅 & 주물 팬 예열',
+                        desc: `주물 팬에 식용유를 얇게(${Math.round(state.oilLevel)}%) 두르고 중불로 130°C 이상 예열해 바삭한 베이스를 준비했습니다.`
+                    },
+                    {
+                        step: 2,
+                        title: 'STEP 2 · 파 반죽 앞·뒷면 황금빛 굽기',
+                        desc: `겹겹이 파 반죽을 올려 앞면 ${Math.round(state.cookSideA)}%, 뒷면 ${Math.round(state.cookSideB)}% 먹음직스러운 황금 노릇 갈색으로 구웠습니다.`
+                    },
+                    {
+                        step: 3,
+                        title: 'STEP 3 · 계란 깨뜨려 노른자 펴바르기',
+                        desc: `신선한 계란을 깨뜨려 노른자를 골고루 펴바르고(${Math.round(state.eggSpread)}%) 고소한 계란 지단으로 익혔습니다.`
+                    },
+                    {
+                        step: 4,
+                        title: 'STEP 4 · 4종 특제 소스 격자 뿌리기 & 토핑',
+                        desc: `${sauceNames}를 격자 모양으로 풍성하게 뿌리고 ${tops.length ? tops.join(', ') : '계란 지단'}을 올렸습니다.`
+                    },
+                    {
+                        step: 5,
+                        title: 'STEP 5 · 깔끔한 3단 접기 & 야시장 종이컵 완성',
+                        desc: '아랫면→왼쪽→오른쪽 순서로 깔끔하게 접어 크래프트 종이컵에 담아 대만식 리얼 쇼좌빙을 완성했습니다!'
+                    }
+                ];
+
+                const loadedStepImgs = await Promise.all(stepCards.map(async (item) => {
+                    if (item.step === 5 && mainDishImg) return mainDishImg;
+                    const savedUrl = state.stepPhotos[item.step];
+                    if (savedUrl) {
+                        try { return await loadImageFromDataUrl(savedUrl); } catch (e) {}
+                    }
+                    return null;
+                }));
+
+                stepCards.forEach((item, idx) => {
+                    const y = 732 + idx * 172;
+                    cctx.fillStyle = '#ffffff';
+                    cctx.beginPath(); cctx.roundRect(54, y, W - 108, 152, 18); cctx.fill();
+                    cctx.strokeStyle = '#e6decb';
+                    cctx.lineWidth = 1.5;
+                    cctx.stroke();
+
+                    const imgX = 68, imgY = y + 12, imgS = 128;
+                    cctx.save();
+                    cctx.beginPath(); cctx.roundRect(imgX, imgY, imgS, imgS, 12); cctx.clip();
+                    const sImg = loadedStepImgs[idx];
+                    if (sImg) {
+                        drawImageCover(cctx, sImg, imgX, imgY, imgS, imgS);
+                    } else {
+                        cctx.fillStyle = '#292524';
+                        cctx.fillRect(imgX, imgY, imgS, imgS);
+                        cctx.fillStyle = '#fcd34d';
+                        cctx.font = '900 26px sans-serif';
+                        cctx.textAlign = 'center';
+                        cctx.fillText(`#${item.step}`, imgX + imgS / 2, imgY + imgS / 2 + 10);
+                        cctx.textAlign = 'left';
+                    }
+                    cctx.restore();
+
+                    cctx.fillStyle = '#1f3b30';
+                    cctx.font = '900 22px "Noto Sans KR", sans-serif';
+                    cctx.fillText(item.title, 220, y + 54);
+
+                    cctx.fillStyle = '#57534e';
+                    cctx.font = '500 17px "Noto Sans KR", sans-serif';
+                    const maxChars = 40;
+                    if (item.desc.length > maxChars) {
+                        cctx.fillText(item.desc.slice(0, maxChars), 220, y + 92);
+                        cctx.fillText(item.desc.slice(maxChars), 220, y + 120);
+                    } else {
+                        cctx.fillText(item.desc, 220, y + 96);
+                    }
+                });
+
+                cctx.fillStyle = '#78716c';
+                cctx.font = '600 15px Georgia, serif';
+                cctx.textAlign = 'center';
+                cctx.fillText('CRAFTED WITH NANO BANANA REAL KITCHEN · SHOUZHUABING (手抓饼)', W / 2, H - 24);
+                cctx.textAlign = 'left';
+
+                const link = document.createElement('a');
+                link.download = `쇼좌빙_포토레시피카드_${score}점.png`;
+                link.href = card.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('📸 5단계 과정 사진이 모두 담긴 포토 레시피 카드 저장 완료!');
+            } catch (err) {
+                showToast('카드 저장 중 오류가 발생했습니다. 다시 시도해주세요.');
+            }
+        }
+
+        // =========================================================================
+        // 12. 초기화, 리셋 & 토스트 유틸리티
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('opacity-0', 'scale-95');
+            box.classList.add('opacity-100', 'scale-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100', 'scale-100');
+                box.classList.add('opacity-0', 'scale-95');
+            }, 2200);
+        }
+
+        function resetKitchen() {
+            closeResultModal();
+            closeAiStudioModal();
+            state.step = 1;
+            state.heat = 0;
+            state.panTemp = 25;
+            state.oilLevel = 0;
+            state.oilDrops = [];
+            state.oilPourAnim = 0;
+            state.oilPourPos = { x: PAN_CX, y: PAN_CY };
+            state.doughPlaced = false;
+            state.activeSide = 0;
+            state.cookSideA = 0;
+            state.cookSideB = 0;
+            state.flipAnim = 0;
+            state.eggCracked = false;
+            state.eggSpread = 0;
+            state.eggFlipped = false;
+            state.eggFaceDown = false;
+            state.eggCook = 0;
+            state.yolkOffset = { x: 0, y: 0 };
+            state.eggSwirls = [];
+            state.onPlate = false;
+            state.selectedSauce = 'mayo';
+            state.sauceStrokes = [];
+            state.usedSauces.clear();
+            state.hasLettuce = false;
+            state.hasCheese = false;
+            state.cheeseMelt = 0;
+            state.hasSausage = false;
+            state.foldStage = 0;
+            state.foldProgress = [0, 0, 0, 0];
+            state.completed = false;
+            state.stepPhotos = { 1: null, 2: null, 3: null, 4: null, 5: null };
+            state.steamParticles = [];
+            state.sizzleSparks = [];
+
+            aiStudio.latestDishPhotoUrl = null;
+            aiStudio.photoChatHistory = [];
+            aiStudio.photoPromise = null;
+            aiStudio.finalStageImg = null;
+            aiStudio.finalStageFade = 0;
+
+            const preview = document.getElementById('ai-photo-preview');
+            const empty = document.getElementById('ai-photo-empty');
+            const mtBox = document.getElementById('ai-multiturn-box');
+            if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+            if (empty) empty.classList.remove('hidden');
+            if (mtBox) mtBox.classList.add('hidden');
+
+            setHeat(0);
+            renderStepUI();
+            showToast('🔄 주방을 새것처럼 정리했어요! 다시 요리해봐요!');
+        }
+
+        window.setHeat = setHeat;
+        window.cycleHeatLevel = cycleHeatLevel;
+        window.addOilQuick = addOilQuick;
+        window.placeDough = placeDough;
+        window.flipDough = flipDough;
+        window.crackEgg = crackEgg;
+        window.spreadEggQuick = spreadEggQuick;
+        window.selectSauce = selectSauce;
+        window.drizzleCrisscrossSauce = drizzleCrisscrossSauce;
+        window.clearSauce = clearSauce;
+        window.toggleTopping = toggleTopping;
+        window.advanceFoldStage = advanceFoldStage;
+        window.handleNextStep = handleNextStep;
+        window.toggleSound = toggleSound;
+        window.resetKitchen = resetKitchen;
+        window.openAiStudioModal = openAiStudioModal;
+        window.closeAiStudioModal = closeAiStudioModal;
+        window.generateRealDishPhoto = generateRealDishPhoto;
+        window.editRealDishPhoto = editRealDishPhoto;
+        window.submitCustomPhotoEdit = submitCustomPhotoEdit;
+        window.openResultModal = openResultModal;
+        window.closeResultModal = closeResultModal;
+        window.downloadRecipeCard = downloadRecipeCard;
+        window.openGuideModal = openGuideModal;
+        window.closeGuideModal = closeGuideModal;
+
+        function bootApp() {
+            try {
+                buildBaseTextures();
+                resizeStageToFit();
+                setHeat(0);
+                renderStepUI();
+
+                if (typeof ResizeObserver !== 'undefined' && stageWrapper) {
+                    new ResizeObserver(() => resizeStageToFit()).observe(stageWrapper);
+                }
+                window.addEventListener('resize', resizeStageToFit);
+                window.addEventListener('load', resizeStageToFit);
+                setTimeout(resizeStageToFit, 120);
+
+                requestAnimationFrame(mainLoop);
+                startNanoBananaAssetGeneration();
+            } catch (e) {}
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+    })();
+    </script>
+</body>
+</html>
